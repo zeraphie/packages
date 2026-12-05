@@ -29,6 +29,7 @@ import {
   firstPageOf,
   leafCount,
   leavesBetween,
+  pagesOpenAt,
   pagesToShow,
   spreadCount,
   spreadOf,
@@ -45,14 +46,14 @@ import { WHEEL_LEAST, WHEEL_REST, scrollsFurther } from "./wheel.js";
 import type { BookView, PageTurnerView } from "./view.js";
 
 /**
- * What a `zpt-turn` event carries: the spread now lying open, from 0, how many there are, and
- * how many pages lie open at once.
+ * What a `zpt-turn` event carries: the pages now lying open, how many pages the book has, and
+ * how many lie open at once.
  */
 export interface PageTurnerTurnDetail {
-  /** The spread now lying open, from 0. */
-  readonly spread: number;
-  /** How many spreads the book has. */
-  readonly spreads: number;
+  /** The pages now lying open, from 0: two, or one. */
+  readonly currentPage: readonly number[];
+  /** How many pages the book has. */
+  readonly totalPages: number;
   /** How many pages lie open at once. */
   readonly pagesPerView: PageTurnerPagesPerView;
 }
@@ -141,13 +142,18 @@ export class Book {
     this.settle();
   }
 
-  /** The spread lying open, from 0. */
-  get spread(): number {
-    return this.open;
+  /** The pages lying open, from 0: two, or one. */
+  get currentPage(): readonly number[] {
+    return pagesOpenAt(this.open, this.pages.length, this.shows);
+  }
+
+  /** How many pages the book has. */
+  get totalPages(): number {
+    return this.pages.length;
   }
 
   /** How many spreads the book has. */
-  get spreads(): number {
+  private get spreads(): number {
     return spreadCount(this.pages.length, this.shows);
   }
 
@@ -186,9 +192,15 @@ export class Book {
     this.play(1);
   }
 
-  /** Turns one spread forward or back. */
-  turn(dir: 1 | -1): void {
-    this.goTo(this.open + dir);
+  /** Turns so many spreads forward, or back when fewer than none; past an end, to that end. */
+  turn(by: number): void {
+    this.goTo(this.open + by);
+  }
+
+  /** Turns to where a page lies open; a page past either end is the page at that end. */
+  goToPage(page: number): void {
+    const held = Math.max(0, Math.min(page, this.pages.length - 1));
+    this.goTo(spreadOf(held, this.shows));
   }
 
   /** Takes the book apart: the pages go back into the book's element as they were given. */
@@ -383,7 +395,11 @@ export class Book {
   private tell(): void {
     this.book.dispatchEvent(
       new CustomEvent<PageTurnerTurnDetail>("zpt-turn", {
-        detail: { spread: this.open, spreads: this.spreads, pagesPerView: this.shows },
+        detail: {
+          currentPage: this.currentPage,
+          totalPages: this.totalPages,
+          pagesPerView: this.shows,
+        },
         bubbles: true,
         composed: true,
       })

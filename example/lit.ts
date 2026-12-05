@@ -166,17 +166,16 @@ export class ExampleBook extends LitElement {
   private open(): void {
     this.turner.attach(this.book);
     this.say({
-      spread: this.turner.spread,
-      spreads: this.turner.spreads,
+      currentPage: this.turner.currentPage,
+      totalPages: this.turner.totalPages,
       pagesPerView: this.turner.pagesPerView,
     });
   }
 
-  private say({ spread, spreads, pagesPerView }: PageTurnerTurnDetail): void {
-    this.shown =
-      pagesPerView === 2
-        ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
-        : `Page ${spread + 1} of ${spreads}`;
+  private say({ currentPage, totalPages }: PageTurnerTurnDetail): void {
+    // Pages count from 0; a reader counts from 1.
+    const open = currentPage.map((page) => page + 1).join(" and ");
+    this.shown = `${currentPage.length === 2 ? "Pages" : "Page"} ${open} of ${totalPages}`;
   }
 
   private pick(event: Event): void {

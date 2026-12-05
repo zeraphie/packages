@@ -41,17 +41,20 @@ setInterval(() => {
 const turner = new PageTurner({ pages: ".page" });
 turner.attach(book);
 
-function say({ spread, spreads, pagesPerView }: PageTurnerTurnDetail): void {
-  shown.textContent =
-    pagesPerView === 2
-      ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
-      : `Page ${spread + 1} of ${spreads}`;
+function say({ currentPage, totalPages }: PageTurnerTurnDetail): void {
+  // Pages count from 0; a reader counts from 1.
+  const open = currentPage.map((page) => page + 1).join(" and ");
+  shown.textContent = `${currentPage.length === 2 ? "Pages" : "Page"} ${open} of ${totalPages}`;
   drawn.textContent =
     book.dataset["zptView"] === "mesh"
       ? "Drawn as a mesh: the leaf bends."
       : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
-say({ spread: turner.spread, spreads: turner.spreads, pagesPerView: turner.pagesPerView });
+say({
+  currentPage: turner.currentPage,
+  totalPages: turner.totalPages,
+  pagesPerView: turner.pagesPerView,
+});
 book.addEventListener("zpt-turn", (event) => say(event.detail));
 
 shape.addEventListener("change", () => turner.set("shape", shape.value as PageTurnerShape));

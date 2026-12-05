@@ -9,12 +9,12 @@ test("a page turner holds the usual options, with no page turner made", () => {
 
 describe("a page turner with no book attached", () => {
   test.each([
-    ["its spread", (turner: PageTurner) => turner.spread],
-    ["its spreads", (turner: PageTurner) => turner.spreads],
+    ["its current page", (turner: PageTurner) => turner.currentPage],
+    ["its total pages", (turner: PageTurner) => turner.totalPages],
     ["its pages per view", (turner: PageTurner) => turner.pagesPerView],
     ["its view", (turner: PageTurner) => turner.view],
     ["a turn on", (turner: PageTurner) => turner.turn("next")],
-    ["a turn to a spread", (turner: PageTurner) => turner.turn(3)],
+    ["a turn to a page", (turner: PageTurner) => turner.turn(3)],
   ])("refuses %s until a book is attached", (_name, ask) => {
     expect(() => ask(new PageTurner())).toThrow();
   });
@@ -37,6 +37,6 @@ describe("a page turner with no book attached", () => {
 test("a page turner refuses a turn to nowhere it knows, and says where it can turn", () => {
   expect(() => new PageTurner().turn("middle" as PageTurnerTurnTo)).toThrow(
     'The page turner cannot turn to "middle". ' +
-      "It turns to: next, previous, first, last, or a spread by its number."
+      "It turns to: next, previous, first, last, or a page by its number."
   );
 });

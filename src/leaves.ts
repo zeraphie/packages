@@ -53,6 +53,20 @@ export function firstPageOf(spread: number, perView: PageTurnerPagesPerView): nu
   return spread * perView;
 }
 
+/** The pages lying open at a spread, from 0: two, or one where one lies open or the book ends. */
+export function pagesOpenAt(
+  spread: number,
+  pages: number,
+  perView: PageTurnerPagesPerView
+): readonly number[] {
+  const first = firstPageOf(spread, perView);
+  const open: number[] = [];
+  for (let page = first; page < Math.min(pages, first + perView); page += 1) {
+    open.push(page);
+  }
+  return open;
+}
+
 /**
  * The leaves that turn between two spreads, in the order they lift: turning forward lifts the
  * nearest leaf on the right first, turning back the nearest on the left.

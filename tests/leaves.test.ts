@@ -11,6 +11,7 @@ import {
   leafPages,
   leafPose,
   leavesBetween,
+  pagesOpenAt,
   pagesToShow,
   spreadCount,
   spreadOf,
@@ -238,5 +239,24 @@ describe("leafPose", () => {
     expect(first).toBeGreaterThan(last ?? 0);
     const [firstAfter, , lastAfter] = depths(0.8);
     expect(lastAfter).toBeGreaterThan(firstAfter ?? 0);
+  });
+});
+
+describe("the pages lying open", () => {
+  test("are two on a spread, counted from 0", () => {
+    expect(pagesOpenAt(0, 8, 2)).toEqual([0, 1]);
+    expect(pagesOpenAt(2, 8, 2)).toEqual([4, 5]);
+  });
+
+  test("are one where one page lies open", () => {
+    expect(pagesOpenAt(4, 8, 1)).toEqual([4]);
+  });
+
+  test("are one on the last spread of a book with an odd number of pages", () => {
+    expect(pagesOpenAt(3, 7, 2)).toEqual([6]);
+  });
+
+  test("are none in a book with no pages", () => {
+    expect(pagesOpenAt(0, 0, 2)).toEqual([]);
   });
 });

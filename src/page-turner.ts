@@ -31,7 +31,7 @@ export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
 /**
  * Turns the pages of a book like paper, each leaf the pages themselves.
  *
- * The book sends `zpt-turn`, with a `PageTurnerTurnDetail`, each time another spread comes to lie
+ * The book sends `zpt-turn`, with a `PageTurnerTurnDetail`, each time other pages come to lie
  * open, and when it goes between two pages open and one.
  *
  * @example
@@ -138,21 +138,27 @@ export class PageTurner {
   }
 
   /**
-   * The spread lying open, from 0.
+   * The pages lying open, counted from 0: two, or one where one page lies open or the book ends
+   * on an odd page. Text for a reader adds 1.
    *
    * @throws With no book attached.
+   * @example
+   * turner.currentPage; // [4, 5]
+   * turner.currentPage.map((page) => page + 1).join("-"); // "5-6"
    */
-  get spread(): number {
-    return this.attached("say its spread").spread;
+  get currentPage(): readonly number[] {
+    return this.attached("say its current page").currentPage;
   }
 
   /**
-   * How many spreads the book has.
+   * How many pages the book has.
    *
    * @throws With no book attached.
+   * @example
+   * turner.totalPages; // 8
    */
-  get spreads(): number {
-    return this.attached("say its spreads").spreads;
+  get totalPages(): number {
+    return this.attached("say its total pages").totalPages;
   }
 
   /**
@@ -179,34 +185,33 @@ export class PageTurner {
   }
 
   /**
-   * Turns the book. Past either end it turns to the end, and a turn across several spreads fans
-   * its leaves. Nothing happens during a turn.
+   * Turns the book. Past either end it turns to the end, and a turn past several leaves fans
+   * them. Nothing happens during a turn.
    *
-   * @param to - Where to turn: `"next"` or `"previous"` by so many spreads, `"first"` or
-   *   `"last"` to either end, or a spread by its number, from 0.
-   * @param count - How many spreads `"next"` or `"previous"` goes; 1 when left out.
+   * @param to - Where to turn: `"next"` or `"previous"` by so many turns, `"first"` or `"last"`
+   *   to either end, or a page by its number, from 0, to where that page lies open.
+   * @param count - How many turns `"next"` or `"previous"` makes; 1 when left out.
    * @throws When `to` is neither a number nor one of the four it knows, and with no book
    *   attached.
    * @example
    * turner.turn("next");
    * turner.turn("previous", 2);
    * turner.turn("last");
-   * turner.turn(3);
+   * turner.turn(4);
    */
   turn(to: PageTurnerTurnTo | number, count = 1): void {
     if (typeof to === "number") {
-      this.attached("turn").goTo(to);
+      this.attached("turn").goToPage(to);
       return;
     }
     const by = { next: count, previous: -count, first: -Infinity, last: Infinity }[to];
     if (by === undefined) {
       throw new Error(
         `The page turner cannot turn to "${String(to)}". ` +
-          "It turns to: next, previous, first, last, or a spread by its number."
+          "It turns to: next, previous, first, last, or a page by its number."
       );
     }
-    const book = this.attached("turn");
-    book.goTo(book.spread + by);
+    this.attached("turn").turn(by);
   }
 
   /**
