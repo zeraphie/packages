@@ -4,7 +4,8 @@
  * One stylesheet for every book, adopted once by the document or the
  * shadow root a book is in. Colours and the eye's distance are custom
  * properties a user may set on the book: --zpt-perspective,
- * --zpt-shade-colour and --zpt-tint-colour.
+ * --zpt-shade-colour, --zpt-tint-colour, and --zpt-paper for the blank
+ * back of a leaf where one page lies open.
  */
 
 /** How far a corner reaches in from the book's edges, in pixels. */
@@ -13,6 +14,7 @@ const CORNER_REACH = 72;
 const STYLES = `
   .zpt-book {
     position: relative;
+    max-width: var(--zpt-book-most);
     perspective: var(--zpt-perspective, 2400px);
   }
 
@@ -25,8 +27,10 @@ const STYLES = `
     width: 50%;
     z-index: var(--zpt-depth, 0);
     transform-origin: 0 50%;
-    transform: rotateY(calc(var(--zpt-turned, 0) * -180deg));
+    transform: rotateY(var(--zpt-angle, 0deg));
     transform-style: preserve-3d;
+    /* A leaf is only its faces: its own box, turned, would lie over what is beside the book. */
+    pointer-events: none;
   }
 
   .zpt-face {
@@ -36,10 +40,30 @@ const STYLES = `
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     overflow: hidden;
     backface-visibility: hidden;
+    pointer-events: auto;
   }
 
   .zpt-face[data-side="back"] {
     transform: rotateY(180deg);
+  }
+
+  /* One page open: a leaf is the whole book wide, and turns about the top edge. */
+  .zpt-book[data-zpt-pages="1"] .zpt-leaf {
+    left: 0;
+    width: 100%;
+    transform-origin: 50% 0;
+    transform: rotateX(var(--zpt-angle, 0deg));
+  }
+
+  /* Its back is blank paper, seen as it goes over the top. */
+  .zpt-book[data-zpt-pages="1"] .zpt-face[data-side="back"] {
+    transform: rotateX(180deg);
+    background: var(--zpt-paper, rgb(240 234 220));
+  }
+
+  /* Turned, it lies behind the book: nothing is pressed through to it. */
+  .zpt-book[data-zpt-pages="1"] .zpt-leaf[data-turned] .zpt-face {
+    pointer-events: none;
   }
 
   /* The shade on a turning leaf, deepest at the spine. */
@@ -64,6 +88,18 @@ const STYLES = `
     );
   }
 
+  .zpt-book[data-zpt-pages="1"] .zpt-face::after {
+    background: linear-gradient(
+      to bottom,
+      var(--zpt-shade-colour, rgb(40 25 10)),
+      transparent 140%
+    );
+  }
+
+  .zpt-book[data-zpt-pages="1"] .zpt-face[data-side="back"]::after {
+    background: linear-gradient(to top, var(--zpt-shade-colour, rgb(40 25 10)), transparent 140%);
+  }
+
   /* A corner takes a drag only while it has a leaf to turn. */
   .zpt-corner {
     position: absolute;
@@ -72,6 +108,7 @@ const STYLES = `
     height: ${CORNER_REACH}px;
     pointer-events: none;
     touch-action: none;
+    user-select: none;
   }
 
   .zpt-corner[data-corner^="t"] {

@@ -6,6 +6,8 @@
  * over and back takes the mirrored shape.
  */
 
+import { OVER_THE_TOP } from "./leaves.js";
+
 /** Which way a corner turns: right or left of the spine on a spread, bottom or top of one page. */
 export function dirForCorner(corner: string, perView: number): 1 | -1 {
   if (perView > 1) {
@@ -39,6 +41,18 @@ export function dragProgress(geometry: TurnGeometry, x: number, y: number): numb
     return degrees(((x - spine) / half) * sign) / 180;
   }
   return degrees(((y - geometry.top) / geometry.height) * sign) / 180;
+}
+
+/**
+ * How far over a dragged leaf lies, 0 to 1, with the pointer riding its free edge. On one page the
+ * pointer can take it up and over the top, and no further: round behind the book it goes alone.
+ */
+export function dragTurned(geometry: TurnGeometry, x: number, y: number): number {
+  if (geometry.isSpread) {
+    const own = dragProgress(geometry, x, y);
+    return geometry.dir > 0 ? own : 1 - own;
+  }
+  return OVER_THE_TOP * dragProgress({ ...geometry, dir: 1 }, x, y);
 }
 
 /** How far a drag comes back before the leaf turns over, as a share of the turn: past a wobble. */

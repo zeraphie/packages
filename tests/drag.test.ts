@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { dirForCorner, dragProgress, leanAt, startLean } from "../src/index.js";
+import {
+  OVER_THE_TOP,
+  dirForCorner,
+  dragProgress,
+  dragTurned,
+  leanAt,
+  startLean,
+} from "../src/index.js";
 
 describe("dirForCorner", () => {
   test("turns from the corner beside the spine on a spread", () => {
@@ -40,6 +47,32 @@ describe("dragProgress", () => {
     const pad = { isSpread: false, dir: 1 as const, left: 0, top: 50, width: 600, height: 800 };
     expect(dragProgress(pad, 0, 850)).toBe(0);
     expect(dragProgress(pad, 0, 50)).toBeCloseTo(0.5, 12);
+  });
+});
+
+describe("dragTurned", () => {
+  const spread = { isSpread: true, dir: 1 as const, left: 100, top: 0, width: 600, height: 800 };
+  const pad = { isSpread: false, dir: 1 as const, left: 0, top: 100, width: 600, height: 800 };
+
+  test("on a spread, says how far over the leaf lies whichever way it is turning", () => {
+    expect(dragTurned(spread, 700, 0)).toBe(0);
+    expect(dragTurned(spread, 100, 0)).toBeCloseTo(1, 12);
+    expect(dragTurned({ ...spread, dir: -1 }, 700, 0)).toBeCloseTo(0, 12);
+    expect(dragTurned({ ...spread, dir: -1 }, 100, 0)).toBeCloseTo(1, 12);
+  });
+
+  test("on one page, takes the leaf from the bottom to upright at the top edge", () => {
+    expect(dragTurned(pad, 0, 900)).toBe(0);
+    expect(dragTurned(pad, 0, 100)).toBeCloseTo(OVER_THE_TOP / 2, 12);
+  });
+
+  test("on one page, takes it no further than flat above the book", () => {
+    expect(dragTurned(pad, 0, -700)).toBeCloseTo(OVER_THE_TOP, 12);
+    expect(dragTurned(pad, 0, -5000)).toBeCloseTo(OVER_THE_TOP, 12);
+  });
+
+  test("on one page, reads the same whichever way the leaf is turning", () => {
+    expect(dragTurned({ ...pad, dir: -1 }, 0, 100)).toBeCloseTo(OVER_THE_TOP / 2, 12);
   });
 });
 

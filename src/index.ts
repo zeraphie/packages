@@ -1,6 +1,7 @@
 export {
   dirForCorner,
   dragProgress,
+  dragTurned,
   leanAt,
   startLean,
   type Lean,
@@ -8,13 +9,20 @@ export {
 } from "./drag.js";
 export { isForControl, keyIntent, type KeyIntent } from "./keys.js";
 export {
+  OVER_THE_TOP,
+  firstPageOf,
+  isBehind,
+  leafAngle,
   leafCount,
   leafPages,
   leafPose,
   leavesBetween,
+  pagesToShow,
   spreadCount,
   spreadOf,
+  uprightAt,
   type LeafPose,
+  type PerView,
   type Turn,
 } from "./leaves.js";
 export { isMotionReduced } from "./motion.js";

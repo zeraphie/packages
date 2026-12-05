@@ -1,39 +1,56 @@
 /**
  * ─ The leaves of a book ─
  *
- * A book's arithmetic, without a browser. Pages are numbered from 0,
- * two to a spread. A leaf is one sheet: leaf `n` lies between spread
- * `n - 1` and spread `n`, with the right page of the one on its front
- * and the left page of the other on its back. The first leaf has only
- * a back and the last may have only a front.
+ * A book's arithmetic, without a browser. Pages are numbered from 0.
+ * A spread is what lies open at once: two pages, or one where two do
+ * not fit. A leaf is one sheet: leaf `n` lies between spread `n - 1`
+ * and spread `n`. With two pages open it has the right page of the one
+ * on its front and the left page of the other on its back; with one
+ * page open it has that page on its front and nothing on its back,
+ * and turns as a notebook's does: up from the bottom, over the top
+ * edge, and round behind the book.
  */
 
+/** How many pages lie open at once. */
+export type PerView = 1 | 2;
+
+/** How many pages lie open at once in so much room: two when two of the least page width fit. */
+export function pagesToShow(room: number, leastPageWidth: number): PerView {
+  return room >= 2 * leastPageWidth ? 2 : 1;
+}
+
 /** How many spreads a book of so many pages has; never fewer than one. */
-export function spreadCount(pages: number): number {
-  return Math.max(1, Math.ceil(pages / 2));
+export function spreadCount(pages: number, perView: PerView): number {
+  return Math.max(1, Math.ceil(pages / perView));
 }
 
 /** How many leaves a book of so many pages has: one between each two spreads, and one at each end. */
-export function leafCount(pages: number): number {
-  return spreadCount(pages) + 1;
+export function leafCount(pages: number, perView: PerView): number {
+  return spreadCount(pages, perView) + 1;
 }
 
 /** The pages on a leaf, front and back; undefined where the book has no such page. */
 export function leafPages(
   leaf: number,
-  pages: number
+  pages: number,
+  perView: PerView
 ): { readonly front: number | undefined; readonly back: number | undefined } {
-  const front = 2 * leaf - 1;
+  const front = perView === 2 ? 2 * leaf - 1 : leaf - 1;
   const back = 2 * leaf;
   return {
     front: front >= 0 && front < pages ? front : undefined,
-    back: back < pages ? back : undefined,
+    back: perView === 2 && back < pages ? back : undefined,
   };
 }
 
 /** The spread a page lies open at. */
-export function spreadOf(page: number): number {
-  return Math.floor(page / 2);
+export function spreadOf(page: number, perView: PerView): number {
+  return Math.floor(page / perView);
+}
+
+/** The first page lying open at a spread. */
+export function firstPageOf(spread: number, perView: PerView): number {
+  return spread * perView;
 }
 
 /**
@@ -49,6 +66,37 @@ export function leavesBetween(from: number, to: number): number[] {
     leaves.push(leaf);
   }
   return leaves;
+}
+
+/**
+ * The share of a one-page turn a leaf spends swinging up and over the top edge. The rest takes it
+ * on round behind the book, where a pointer cannot follow.
+ */
+export const OVER_THE_TOP = 0.6;
+
+/**
+ * The angle a leaf stands at, in degrees, for how far over it lies, 0 to 1. With two pages open it
+ * swings half a circle about the spine, from the right to the left. With one it swings about the
+ * top edge toward the eye: half a circle over the top by {@link OVER_THE_TOP}, then the other half
+ * round behind the book.
+ */
+export function leafAngle(turned: number, perView: PerView): number {
+  if (perView === 2) {
+    return -180 * turned;
+  }
+  return turned <= OVER_THE_TOP
+    ? (180 * turned) / OVER_THE_TOP
+    : 180 + (180 * (turned - OVER_THE_TOP)) / (1 - OVER_THE_TOP);
+}
+
+/** Whether a leaf has gone over the top and behind the book, where the pages still open hide it. */
+export function isBehind(turned: number, perView: PerView): boolean {
+  return perView === 1 && turned > OVER_THE_TOP;
+}
+
+/** How far over a leaf let go must lie to fall on rather than back: upright. */
+export function uprightAt(perView: PerView): number {
+  return perView === 2 ? 0.5 : OVER_THE_TOP / 2;
 }
 
 /** A turn under way. */

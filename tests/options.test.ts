@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { DEFAULT_OPTIONS } from "../src/index.js";
 
-test("the starting options are the ones judged in the example", () => {
+test("the starting options are the ones judged in the example, and the journal's page widths", () => {
   expect(DEFAULT_OPTIONS).toEqual({
     duration: 760,
     ease: "in-out",
@@ -12,5 +12,7 @@ test("the starting options are the ones judged in the example", () => {
     cornerTint: 0.35,
     shade: 0.45,
     shadow: 0.4,
+    leastPageWidth: 360,
+    mostPageWidth: 500,
   });
 });

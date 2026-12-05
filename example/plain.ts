@@ -36,10 +36,13 @@ setInterval(() => {
 
 const turner = new PageTurner(book, [...book.querySelectorAll<HTMLElement>(".page")]);
 
-function say({ spread, spreads }: PageTurnDetail): void {
-  shown.textContent = `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`;
+function say({ spread, spreads, perView }: PageTurnDetail): void {
+  shown.textContent =
+    perView === 2
+      ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
+      : `Page ${spread + 1} of ${spreads}`;
 }
-say({ spread: turner.spread, spreads: turner.spreads });
+say({ spread: turner.spread, spreads: turner.spreads, perView: turner.perView });
 book.addEventListener("z-page-turn", (event) => {
   say((event as CustomEvent<PageTurnDetail>).detail);
 });

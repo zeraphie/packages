@@ -27,18 +27,20 @@
         margin: 8px 0 28px;
       }
 
-      .cover {
-        width: 920px;
+      /* The room the book has: as wide as the window lets it be. */
+      .room {
         padding: 18px;
-        border-radius: 10px;
-        background: #4a2f1f;
-        box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
       }
 
+      /* The book takes its width from the page turner; its cover is drawn round it. */
       #book {
-        width: 920px;
         height: 600px;
+        margin-inline: auto;
         outline: none;
+        --zpt-paper: #e9d6aa;
+        box-shadow:
+          0 0 0 18px #4a2f1f,
+          0 18px 40px 18px rgb(0 0 0 / 50%);
       }
 
       .page {
@@ -107,14 +109,17 @@
   </head>
   <body>
     <h1>z-page-turner: a plain example</h1>
-    <p>Drag a corner, or click the book and press the arrow keys, Home or End.</p>
+    <p>
+      Drag a corner, or click the book and press the arrow keys, Home or End. Narrow the window and
+      the book goes to one page.
+    </p>
     <div class="bar">
       <button id="back" type="button">Back</button>
       <button id="forward" type="button">Forward</button>
       <span id="shown"></span>
     </div>
 
-    <div class="cover">
+    <div class="room">
       <div id="book" tabindex="0">
         <section class="page">
           <h2>You</h2>
