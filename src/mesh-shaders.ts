@@ -21,6 +21,7 @@ export const VERTEX = `
   uniform float u_eye;      // the eye's height over the book
   uniform float u_turn;     // how far through its bend the leaf is, 0 to 1
   uniform float u_behind;   // past the bend, its angle round behind the book; else 0
+  uniform float u_clear;    // how far the leaf is held off what it lies on
   uniform float u_mirror, u_bend, u_twist, u_lead, u_shape;
   varying vec2 v_uv;
   varying float v_facing, v_light, v_along;
@@ -95,7 +96,7 @@ export const VERTEX = `
       }
       // Clear of the page it lifts from; and, round behind the book, of the page it goes under,
       // or it would show through that page as it comes to rest.
-      p.z += u_behind > 0.0 ? -0.6 : 0.6;
+      p.z += u_behind > 0.0 ? -u_clear : u_clear;
     }
     v_along = u_axis < 0.5 ? p.x - u_page.x : p.y;
     vec3 eye = vec3(u_foot, u_eye);

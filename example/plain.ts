@@ -20,6 +20,8 @@ const book = need<HTMLElement>("#book");
 const shown = need<HTMLElement>("#shown");
 const drawn = need<HTMLElement>("#drawn");
 const shape = need<HTMLSelectElement>("#shape");
+const duration = need<HTMLInputElement>("#duration");
+const fan = need<HTMLInputElement>("#fan");
 const clock = need<HTMLElement>(".clock");
 const lines = need<HTMLElement>("#lines");
 
@@ -54,5 +56,11 @@ book.addEventListener("z-page-turn", (event) => {
 });
 
 shape.addEventListener("change", () => turner.configure({ shape: shape.value as Shape }));
+duration.addEventListener("input", () => turner.configure({ duration: Number(duration.value) }));
+fan.addEventListener("input", () => turner.configure({ fanGap: Number(fan.value) }));
+// The book hears keys pressed inside it; these are the ones pressed anywhere else on the page.
+document.addEventListener("keydown", turner.handleKey);
+need("#first").addEventListener("click", () => turner.goTo(0));
+need("#last").addEventListener("click", () => turner.goTo(turner.spreads - 1));
 need("#back").addEventListener("click", () => turner.turn(-1));
 need("#forward").addEventListener("click", () => turner.turn(1));

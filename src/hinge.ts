@@ -51,7 +51,7 @@ export function buildHinge(
   return {
     pose({ spread, turn, options }) {
       leaves.forEach((leaf, at) => {
-        const { turned, depth, isTurning } = leafPose(at, leaves.length, spread, turn);
+        const { turned, depth, isTurning } = leafPose(at, leaves.length, spread, turn, perView);
         const angle = leafAngle(turned, perView);
         leaf.style.setProperty("--zpt-angle", `${angle.toFixed(2)}deg`);
         leaf.toggleAttribute("data-turned", turned === 1 && !isTurning);

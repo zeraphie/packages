@@ -21,6 +21,7 @@
 | `cornerTint`     | `0.35`    | The tint over a corner that turns, 0 to 1                           |
 | `shade`          | `0.45`    | How dark the leaf gets where it turns from the light, 0 to 1        |
 | `shadow`         | `0.4`     | How dark the leaf's shadow is on the pages under it, 0 to 1         |
+| `fanGap`         | `0.2`     | How long after one leaf the next lifts, as a share of a leaf's turn |
 | `leastPageWidth` | `360`     | The narrowest a page may be, in pixels; two lie open where two fit  |
 | `mostPageWidth`  | `500`     | The widest a page may be, in pixels; the book stops widening there  |
 

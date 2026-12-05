@@ -106,38 +106,86 @@ export interface Turn {
   readonly dir: 1 | -1;
   /** How far the turn has gone its own way, 0 to 1. */
   readonly progress: number;
+  /** How long after one leaf the next lifts, as a share of one leaf's turn; they turn as one at 0. */
+  readonly gap?: number;
+  /** How each leaf's own share of the turn is eased; none when the turn's progress is eased already. */
+  readonly ease?: (t: number) => number;
+}
+
+/**
+ * How far one of several leaves turning together has gone its own way, 0 to 1, when the whole turn
+ * has gone `progress`. Each lifts `gap` of a leaf's turn after the one before, so the whole turn is
+ * that much longer for every leaf after the first.
+ */
+export function fannedProgress(progress: number, at: number, count: number, gap: number): number {
+  // The ends are exact, whatever the arithmetic between them rounds to.
+  if (progress <= 0 || progress >= 1) {
+    return progress <= 0 ? 0 : 1;
+  }
+  return Math.max(0, Math.min(1, progress * (1 + gap * (count - 1)) - at * gap));
+}
+
+/** How long a turn of several leaves lasts, in turns of one leaf. */
+export function fannedLength(count: number, gap: number): number {
+  return 1 + gap * Math.max(0, count - 1);
 }
 
 /** Where a leaf is at a moment. */
 export interface LeafPose {
-  /** How far over it lies, 0 flat on the right to 1 flat on the left. */
+  /** How far over it lies, 0 flat where it started to 1 flat where it ends. */
   readonly turned: number;
   /** Its place in the pile, from 1: the higher lies over the lower. */
   readonly depth: number;
   readonly isTurning: boolean;
 }
 
+/** How far over the leaf at a place in a turn's order lies, 0 to 1. */
+function turnedIn(turn: Turn, at: number): number {
+  const own = fannedProgress(turn.progress, at, turn.leaves.length, turn.gap ?? 0);
+  const eased = turn.ease === undefined ? own : turn.ease(own);
+  return turn.dir > 0 ? eased : 1 - eased;
+}
+
 /**
- * Where a leaf is, with the book open at a spread or a turn under way. On each side the leaf
- * nearest the open pages lies on top. Turning leaves lie over every other, the first to lift on
- * top until they stand upright and the last from then on, so the page that shows is the right one
- * on each side of upright.
+ * Where a leaf is, with the book open at a spread or a turn under way. Among leaves lying flat,
+ * the one nearest the open pages is on top of its side. A leaf in the air lies over every flat
+ * one, and of several in the air the nearer upright lies over the further, as leaves fanned on
+ * one hinge do. Leaves turning as one count the first to lift as nearer until they stand upright,
+ * and the last from then on, so the page that shows is the right one on each side of upright.
  */
 export function leafPose(
   leaf: number,
   leaves: number,
   spread: number,
-  turn: Turn | undefined
+  turn: Turn | undefined,
+  perView: PerView
 ): LeafPose {
   const at = turn?.leaves.indexOf(leaf) ?? -1;
-  if (turn !== undefined && at >= 0) {
-    const over = turn.progress < 0.5 ? turn.leaves.length - at : at + 1;
+  if (turn === undefined || at < 0) {
+    const isTurned = turn === undefined ? leaf <= spread : leaf < Math.min(...turn.leaves);
     return {
-      turned: turn.dir > 0 ? turn.progress : 1 - turn.progress,
-      depth: leaves + over,
-      isTurning: true,
+      turned: isTurned ? 1 : 0,
+      depth: isTurned ? leaf + 1 : leaves - leaf,
+      isTurning: false,
     };
   }
-  const isTurned = turn === undefined ? leaf <= spread : leaf < Math.min(...turn.leaves);
-  return { turned: isTurned ? 1 : 0, depth: isTurned ? leaf + 1 : leaves - leaf, isTurning: false };
+  const turned = turnedIn(turn, at);
+  if (turned === 0 || turned === 1) {
+    return { turned, depth: turned === 1 ? leaf + 1 : leaves - leaf, isTurning: true };
+  }
+  const upright = uprightAt(perView);
+  const mine = Math.abs(turned - upright);
+  let under = 0;
+  turn.leaves.forEach((_, other) => {
+    const theirs = turnedIn(turn, other);
+    if (other === at || theirs === 0 || theirs === 1) {
+      return;
+    }
+    const far = Math.abs(theirs - upright);
+    const isFurther = far > mine || (far === mine && (turned < upright ? other > at : other < at));
+    if (isFurther) {
+      under += 1;
+    }
+  });
+  return { turned, depth: leaves + 1 + under, isTurning: true };
 }

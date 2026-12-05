@@ -24,6 +24,7 @@ import { buildHinge } from "./hinge.js";
 import { isForControl, keyIntent } from "./keys.js";
 import {
   OVER_THE_TOP,
+  fannedLength,
   firstPageOf,
   leafCount,
   leavesBetween,
@@ -119,7 +120,7 @@ export class PageTurner {
       return corner;
     });
     book.append(...this.corners);
-    book.addEventListener("keydown", this.key);
+    book.addEventListener("keydown", this.handleKey);
     book.addEventListener("focusin", this.follow);
     if (book.parentElement !== null) {
       this.room.observe(book.parentElement);
@@ -175,7 +176,7 @@ export class PageTurner {
   destroy(): void {
     this.turning = undefined;
     this.room.disconnect();
-    this.book.removeEventListener("keydown", this.key);
+    this.book.removeEventListener("keydown", this.handleKey);
     this.book.removeEventListener("focusin", this.follow);
     for (const corner of this.corners) {
       corner.remove();
@@ -229,7 +230,12 @@ export class PageTurner {
   private begin(to: number, progress: number, lead: 1 | -1): void {
     const from = this.open;
     const dir = to > from ? 1 : -1;
-    this.turning = { from, to, leaves: leavesBetween(from, to), dir, progress };
+    const leaves = leavesBetween(from, to);
+    // Several leaves fan: each is eased by itself, a gap after the one before. One leaf's turn
+    // is eased as a whole, so a leaf let go mid-drag carries on from where it is.
+    const fan =
+      leaves.length > 1 ? { gap: this.options.fanGap, ease: EASES[this.options.ease] } : {};
+    this.turning = { from, to, leaves, dir, progress, ...fan };
     this.lean = startLean(dir);
     this.mirror = this.lean.isMirrored ? 1 : 0;
     this.lead = lead;
@@ -294,8 +300,9 @@ export class PageTurner {
   /** Plays the turn under way to its end or back to its start, then lets the book rest there. */
   private play(target: 0 | 1): void {
     const start = this.turning?.progress ?? 0;
-    const duration = turnDuration(Math.abs(target - start), this.options.duration);
-    const ease = EASES[this.options.ease];
+    const length = fannedLength(this.turning?.leaves.length ?? 1, this.turning?.gap ?? 0);
+    const duration = turnDuration(Math.abs(target - start), this.options.duration) * length;
+    const ease = this.turning?.ease === undefined ? EASES[this.options.ease] : (t: number) => t;
     const startAt = performance.now();
     const tick = (now: number) => {
       const turning = this.turning;
@@ -349,8 +356,13 @@ export class PageTurner {
     }
   };
 
-  private readonly key = (event: KeyboardEvent): void => {
-    if (isForControl(event)) {
+  /**
+   * Turns the book for a turning key: the arrows, Page Up and Down, Space, Home and End. A key
+   * meant for a control, or one already taken, is left alone. The book hears its own keys; call
+   * this for keys pressed elsewhere, such as on the page around it.
+   */
+  readonly handleKey = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || isForControl(event)) {
       return;
     }
     const intent = keyIntent(event.key, event.shiftKey);

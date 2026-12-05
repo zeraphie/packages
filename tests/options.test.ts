@@ -13,6 +13,7 @@ test("the starting options are the ones judged in the example, and the journal's
     cornerTint: 0.35,
     shade: 0.45,
     shadow: 0.4,
+    fanGap: 0.2,
     leastPageWidth: 360,
     mostPageWidth: 500,
   });

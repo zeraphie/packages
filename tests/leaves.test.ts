@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import {
   OVER_THE_TOP,
+  fannedLength,
+  fannedProgress,
   firstPageOf,
   isBehind,
   leafAngle,
@@ -63,7 +65,7 @@ describe("a book's leaves, one page open", () => {
   });
 
   test("lays the pages turned past out of the way, and the open page on top", () => {
-    const poses = [1, 2, 3, 4].map((leaf) => leafPose(leaf, 5, 1, undefined));
+    const poses = [1, 2, 3, 4].map((leaf) => leafPose(leaf, 5, 1, undefined, 1));
     expect(poses.map((pose) => pose.turned)).toEqual([1, 0, 0, 0]);
     expect(poses[1]?.depth).toBeGreaterThan(poses[2]?.depth ?? 0);
   });
@@ -76,6 +78,61 @@ describe("a book's leaves, one page open", () => {
   test("keeps the same page open when the book goes from two pages to one and back", () => {
     expect(spreadOf(firstPageOf(2, 2), 1)).toBe(4);
     expect(spreadOf(firstPageOf(5, 1), 2)).toBe(2);
+  });
+});
+
+describe("leaves fanned", () => {
+  const fan = (progress: number) => ({ leaves: [1, 2, 3], dir: 1 as const, progress, gap: 0.2 });
+  const turned = (progress: number) =>
+    [1, 2, 3].map((leaf) => leafPose(leaf, 4, 0, fan(progress), 2).turned);
+
+  test("lifts each leaf a gap after the one before", () => {
+    expect(fannedProgress(0.5, 0, 3, 0.2)).toBeCloseTo(0.7, 12);
+    expect(fannedProgress(0.5, 1, 3, 0.2)).toBeCloseTo(0.5, 12);
+    expect(fannedProgress(0.5, 2, 3, 0.2)).toBeCloseTo(0.3, 12);
+  });
+
+  test("starts with the first leaf alone, and ends with the last", () => {
+    expect(turned(0.05).map((t) => t > 0)).toEqual([true, false, false]);
+    expect(turned(0.95).map((t) => t < 1)).toEqual([false, false, true]);
+    expect(turned(1)).toEqual([1, 1, 1]);
+  });
+
+  test("lasts a gap longer for every leaf after the first", () => {
+    expect(fannedLength(1, 0.2)).toBe(1);
+    expect(fannedLength(3, 0.2)).toBeCloseTo(1.4, 12);
+  });
+
+  test("turns them as one when there is no gap", () => {
+    expect(fannedProgress(0.4, 2, 3, 0)).toBe(0.4);
+  });
+
+  test("lays the leaf nearer upright over the further, on both sides of upright", () => {
+    const depth = (leaf: number, progress: number) => leafPose(leaf, 4, 0, fan(progress), 2).depth;
+    // Early: all short of upright, the first to lift nearest it.
+    expect(depth(1, 0.3)).toBeGreaterThan(depth(2, 0.3));
+    // Late: the first two past upright, the second nearer it than the first.
+    expect(depth(2, 0.75)).toBeGreaterThan(depth(1, 0.75));
+  });
+
+  test("keeps a leaf waiting to lift on top of its side, under the ones in the air", () => {
+    const waiting = leafPose(3, 4, 0, fan(0.1), 2);
+    expect(waiting.turned).toBe(0);
+    expect(waiting.depth).toBeLessThan(leafPose(1, 4, 0, fan(0.1), 2).depth);
+  });
+
+  test("eases each leaf by itself when the turn names an ease", () => {
+    const eased = { ...fan(0.5), ease: (t: number) => t * t };
+    expect(leafPose(2, 4, 0, eased, 2).turned).toBeCloseTo(0.25, 12);
+  });
+
+  test("fans a turn back the other way", () => {
+    const back = { leaves: [3, 2, 1], dir: -1 as const, progress: 0.5, gap: 0.2 };
+    expect([3, 2, 1].map((leaf) => leafPose(leaf, 4, 3, back, 2).turned)).toEqual([
+      expect.closeTo(0.3, 12),
+      expect.closeTo(0.5, 12),
+      expect.closeTo(0.7, 12),
+    ]);
   });
 });
 
@@ -137,44 +194,46 @@ describe("leavesBetween", () => {
 
 describe("leafPose", () => {
   test("at rest, lays the leaves up to the open spread on the left", () => {
-    expect([0, 1, 2, 3].map((leaf) => leafPose(leaf, 4, 1, undefined).turned)).toEqual([
+    expect([0, 1, 2, 3].map((leaf) => leafPose(leaf, 4, 1, undefined, 2).turned)).toEqual([
       1, 1, 0, 0,
     ]);
   });
 
   test("at rest, puts the leaf nearest the open pages on top of each side", () => {
-    const depth = (leaf: number) => leafPose(leaf, 4, 1, undefined).depth;
+    const depth = (leaf: number) => leafPose(leaf, 4, 1, undefined, 2).depth;
     expect(depth(1)).toBeGreaterThan(depth(0));
     expect(depth(2)).toBeGreaterThan(depth(3));
   });
 
   test("turns a leaf forward from the right to the left", () => {
-    const pose = leafPose(2, 4, 1, { leaves: [2], dir: 1, progress: 0.25 });
+    const pose = leafPose(2, 4, 1, { leaves: [2], dir: 1, progress: 0.25 }, 2);
     expect(pose).toMatchObject({ turned: 0.25, isTurning: true });
   });
 
   test("turns a leaf back from the left to the right", () => {
-    const pose = leafPose(1, 4, 1, { leaves: [1], dir: -1, progress: 0.25 });
+    const pose = leafPose(1, 4, 1, { leaves: [1], dir: -1, progress: 0.25 }, 2);
     expect(pose).toMatchObject({ turned: 0.75, isTurning: true });
   });
 
   test("keeps a turning leaf over every leaf at rest", () => {
     const turn = { leaves: [2], dir: 1 as const, progress: 0.5 };
-    const turning = leafPose(2, 4, 1, turn).depth;
+    const turning = leafPose(2, 4, 1, turn, 2).depth;
     for (const leaf of [0, 1, 3]) {
-      expect(turning).toBeGreaterThan(leafPose(leaf, 4, 1, turn).depth);
+      expect(turning).toBeGreaterThan(leafPose(leaf, 4, 1, turn, 2).depth);
     }
   });
 
   test("during a turn, leaves the others where the turn leaves from", () => {
     const turn = { leaves: [2, 3], dir: 1 as const, progress: 0.4 };
-    expect(leafPose(1, 5, 1, turn).turned).toBe(1);
-    expect(leafPose(4, 5, 1, turn).turned).toBe(0);
+    expect(leafPose(1, 5, 1, turn, 2).turned).toBe(1);
+    expect(leafPose(4, 5, 1, turn, 2).turned).toBe(0);
   });
 
   test("of several turning leaves, shows the first to lift until upright and the last after", () => {
     const depths = (progress: number) =>
-      [1, 2, 3].map((leaf) => leafPose(leaf, 4, 0, { leaves: [1, 2, 3], dir: 1, progress }).depth);
+      [1, 2, 3].map(
+        (leaf) => leafPose(leaf, 4, 0, { leaves: [1, 2, 3], dir: 1, progress }, 2).depth
+      );
     const [first, , last] = depths(0.2);
     expect(first).toBeGreaterThan(last ?? 0);
     const [firstAfter, , lastAfter] = depths(0.8);

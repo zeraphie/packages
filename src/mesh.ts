@@ -265,13 +265,14 @@ export function buildMesh(
     }
     const { spread, turn, mirror, lead, options } = last;
     const leaves = leafCount(pages.length, perView);
-    const poses = Array.from({ length: leaves }, (_, leaf) => leafPose(leaf, leaves, spread, turn));
-    const turning = poses.flatMap((pose, leaf) => (pose.isTurning ? [leaf] : []));
-    const resting = poses.flatMap((pose, leaf) => (pose.isTurning ? [] : [{ leaf, ...pose }]));
-    // On each side the leaf nearest the open pages shows: its back on the left, its front on the
-    // right. On one page there is no left: what is turned is behind the book.
-    const onLeft = resting.findLast((pose) => pose.turned === 1);
-    const onRight = resting.find((pose) => pose.turned === 0);
+    const poses = Array.from({ length: leaves }, (_, leaf) => ({
+      leaf,
+      ...leafPose(leaf, leaves, spread, turn, perView),
+    }));
+    // On each side the flat leaf nearest the open pages shows: its back on the left, its front on
+    // the right. On one page there is no left: what is turned is behind the book.
+    const onLeft = poses.findLast((pose) => pose.turned === 1);
+    const onRight = poses.find((pose) => pose.turned === 0);
     const flat: { page: number; left: number }[] = [];
     const leftPage =
       perView === 2 && onLeft !== undefined
@@ -303,12 +304,19 @@ export function buildMesh(
       });
     }
 
-    const first = turning[0];
-    const turned = first === undefined ? 0 : (poses[first]?.turned ?? 0);
+    // The leaves in the air, the lowest in the pile first.
+    const inAir = poses
+      .filter((pose) => pose.turned > 0 && pose.turned < 1)
+      .sort((a, b) => a.depth - b.depth);
     // Two pages: the bend lasts the whole turn. One page: the bend takes the leaf over the top,
     // and from there it goes round behind the book flat.
-    const isOver = perView === 1 && turned > OVER_THE_TOP;
-    const bend = perView === 2 ? turned : Math.min(1, turned / OVER_THE_TOP);
+    const bendOf = (turned: number) =>
+      perView === 2 ? turned : Math.min(1, turned / OVER_THE_TOP);
+    const behindOf = (turned: number) =>
+      perView === 1 && turned > OVER_THE_TOP ? (leafAngle(turned, perView) * Math.PI) / 180 : 0;
+    // The shadow on the flat pages is the topmost leaf's that is not behind the book.
+    const casting = inAir.findLast((pose) => behindOf(pose.turned) === 0);
+    const cast = casting === undefined ? 0 : bendOf(casting.turned);
     const span = perView === 2 ? width : height;
     const isPeel = options.shape === "peel";
 
@@ -323,29 +331,30 @@ export function buildMesh(
     set("book", side, above);
     set("foot", book.clientWidth / 2, height / 2);
     set("eye", eye);
-    set("turn", bend);
-    set("behind", isOver ? (leafAngle(turned, perView) * Math.PI) / 180 : 0);
     set("mirror", mirror);
     set("bend", options.bend);
     set("twist", options.twist);
     set("lead", lead);
     set("shape", isPeel ? 1 : 0);
     set("shade", options.shade);
-    set("shadow", first === undefined || isOver ? 0 : options.shadow);
-    set("edge", span * Math.cos(Math.PI * bend));
-    set("lift", span * Math.sin(Math.PI * bend) * (isPeel ? 0.3 : 0.9));
+    set("shadow", casting === undefined ? 0 : options.shadow);
+    set("edge", span * Math.cos(Math.PI * cast));
+    set("lift", span * Math.sin(Math.PI * cast) * (isPeel ? 0.3 : 0.9));
     set("paper", ...paper);
     for (const { page, left } of flat) {
       sheet(0, page, undefined, left);
     }
-    // Leaves turning together show as one: the front of the first to lift, the back of the last.
-    if (first !== undefined) {
-      const front = leafPages(Math.min(...turning), pages.length, perView).front;
-      const back = leafPages(Math.max(...turning), pages.length, perView).back;
-      if (front !== undefined) {
-        sheet(1, front, back, 0);
+    inAir.forEach((pose, rank) => {
+      const { front, back } = leafPages(pose.leaf, pages.length, perView);
+      if (front === undefined) {
+        return;
       }
-    }
+      set("turn", bendOf(pose.turned));
+      set("behind", behindOf(pose.turned));
+      // Each clear of the one under it, by the same hair that clears a leaf of its page.
+      set("clear", 0.6 * (rank + 1));
+      sheet(1, front, back, 0);
+    });
   }
 
   const paint = (event: Event): void => {

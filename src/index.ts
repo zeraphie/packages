@@ -10,6 +10,8 @@ export {
 export { isForControl, keyIntent, type KeyIntent } from "./keys.js";
 export {
   OVER_THE_TOP,
+  fannedLength,
+  fannedProgress,
   firstPageOf,
   isBehind,
   leafAngle,

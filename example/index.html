@@ -25,8 +25,15 @@
         font-size: 18px;
       }
 
+      .bar label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
       .bar {
         display: flex;
+        flex-wrap: wrap;
         gap: 12px;
         align-items: center;
         margin: 8px 0 28px;
@@ -115,12 +122,15 @@
   <body>
     <h1>z-page-turner: a plain example</h1>
     <p>
-      Drag a corner, or click the book and press the arrow keys, Home or End. Narrow the window and
-      the book goes to one page.
+      Drag a corner, or press the arrow keys, Home or End, anywhere but in a field or on a slider.
+      First and Last turn several leaves at once, fanned. Narrow the window and the book goes to one
+      page.
     </p>
     <div class="bar">
+      <button id="first" type="button">First</button>
       <button id="back" type="button">Back</button>
       <button id="forward" type="button">Forward</button>
+      <button id="last" type="button">Last</button>
       <label
         >Shape
         <select id="shape">
@@ -128,6 +138,11 @@
           <option value="peel">Peel</option>
         </select>
       </label>
+      <label
+        >Time
+        <input id="duration" type="range" min="200" max="4000" step="20" value="760" />
+      </label>
+      <label>Fan <input id="fan" type="range" min="0" max="0.6" step="0.02" value="0.2" /></label>
       <span id="shown"></span>
       <span id="drawn"></span>
     </div>
