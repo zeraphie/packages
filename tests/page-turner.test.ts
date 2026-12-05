@@ -20,10 +20,12 @@ describe("a page turner with no book attached", () => {
   });
 
   test("takes its config set and unset", () => {
-    const turner = new PageTurner({ pages: ".page", shape: "peel" });
+    const turner = new PageTurner({ pages: ".page", turnAnimation: { shape: "peel" } });
     turner.set("pages", ".page");
-    turner.set("duration", 600);
-    turner.unset("duration");
+    turner.set("turnAnimation", { duration: 600 });
+    turner.set("turnAnimation", { duration: null });
+    turner.unset("turnAnimation");
+    turner.set("wheel", null);
     turner.unset("pages");
   });
 

@@ -325,7 +325,7 @@ export function buildMesh(
     const casting = inAir.findLast((pose) => behindOf(pose.turned) === 0);
     const cast = casting === undefined ? 0 : bendOf(casting.turned);
     const span = perView === 2 ? width : height;
-    const isPeel = options.shape === "peel";
+    const isPeel = options.turnAnimation.shape === "peel";
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -339,12 +339,12 @@ export function buildMesh(
     set("foot", book.clientWidth / 2, height / 2);
     set("eye", eye);
     set("mirror", mirror);
-    set("bend", options.bend);
-    set("twist", options.twist);
+    set("bend", options.turnAnimation.bend);
+    set("twist", options.turnAnimation.twist);
     set("lead", lead);
     set("shape", isPeel ? 1 : 0);
-    set("shade", options.shade);
-    set("shadow", casting === undefined ? 0 : options.shadow);
+    set("shade", options.turnAnimation.shade);
+    set("shadow", casting === undefined ? 0 : options.turnAnimation.shadow);
     set("edge", span * Math.cos(Math.PI * cast));
     set("lift", span * Math.sin(Math.PI * cast) * (isPeel ? 0.3 : 0.9));
     set("paper", ...paper);

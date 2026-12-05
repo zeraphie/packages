@@ -7,23 +7,12 @@
  */
 
 import { Book } from "./book.js";
+import { configWith, optionsOf, type PageTurnerConfig, type PageTurnerSetting } from "./config.js";
 import type { PageTurnerPagesPerView } from "./leaves.js";
 import { canDrawPages } from "./mesh.js";
 import { isMotionReduced } from "./motion.js";
 import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 import type { PageTurnerView } from "./view.js";
-
-/** What a page turner is made with: which of the book's children are its pages, and any options. */
-export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
-  /** A selector for the pages among the book's own children; every child when it is left out. */
-  readonly pages?: string;
-  /**
-   * The page the book opens at, from 0; the first when it is left out. It is read once, each time
-   * a book is attached: set afterwards, it waits for the next `attach` and turns nothing. To move
-   * an attached book, use `turn`.
-   */
-  readonly openAt?: number;
-}
 
 /** Where a turn goes: on or back by turns, or to either end of the book. */
 export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
@@ -37,17 +26,17 @@ export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
  * and one it sends `zpt-layout`, with a `PageTurnerLayoutDetail`.
  *
  * @example
- * const turner = new PageTurner({ pages: ".page", shape: "peel" });
+ * const turner = new PageTurner({ pages: ".page", turnAnimation: { shape: "peel" } });
  * turner.attach(document.querySelector("#book"));
  * turner.turn("next");
- * turner.set("duration", 600);
+ * turner.set("turnAnimation", { duration: 600 });
  */
 export class PageTurner {
   /**
    * The options a page turner starts with, before any are set.
    *
    * @example
-   * PageTurner.defaults.duration; // 760
+   * PageTurner.defaults.turnAnimation.duration; // 760
    */
   static readonly defaults: PageTurnerOptions = DEFAULT_OPTIONS;
 
@@ -76,32 +65,23 @@ export class PageTurner {
     return isMotionReduced();
   }
 
-  /** What has been set apart from the usual, by its name in the config. */
-  private readonly chosen = new Map<keyof PageTurnerConfig, unknown>();
+  /** What has been set apart from the usual. */
+  private config: PageTurnerConfig = {};
   private element: HTMLElement | undefined;
   private book: Book | undefined;
 
   /**
    * @param config - Which children are pages, and any options to set apart from the usual.
    * @example
-   * const turner = new PageTurner({ pages: ".page", duration: 600 });
+   * const turner = new PageTurner({ pages: ".page", pageWidth: { min: 320 } });
    */
   constructor(config: PageTurnerConfig = {}) {
-    for (const [key, value] of Object.entries(config)) {
+    for (const key of Object.keys(config) as (keyof PageTurnerConfig)[]) {
+      const value = config[key];
       if (value !== undefined) {
-        this.chosen.set(key as keyof PageTurnerConfig, value);
+        this.config = configWith(this.config, key, value);
       }
     }
-  }
-
-  /** The options as they stand: the usual ones, with what has been set over them. */
-  private get options(): PageTurnerOptions {
-    const {
-      pages: _pages,
-      openAt: _openAt,
-      ...chosen
-    } = Object.fromEntries(this.chosen) as PageTurnerConfig;
-    return { ...DEFAULT_OPTIONS, ...chosen };
   }
 
   /**
@@ -115,18 +95,13 @@ export class PageTurner {
    */
   attach(book: HTMLElement): void {
     this.detach();
-    const selector = this.chosen.get("pages") as string | undefined;
+    const selector = this.config.pages;
     const pages = [...book.children].filter(
       (child): child is HTMLElement =>
         child instanceof HTMLElement && (selector === undefined || child.matches(selector))
     );
     this.element = book;
-    this.book = new Book(
-      book,
-      pages,
-      this.options,
-      this.chosen.get("openAt") as number | undefined
-    );
+    this.book = new Book(book, pages, optionsOf(this.config), this.config.openAt);
   }
 
   /**
@@ -217,34 +192,35 @@ export class PageTurner {
   }
 
   /**
-   * Sets one thing in the config, attached or not. Setting `pages` on an attached book attaches
-   * it again, since its pages have changed. `openAt` is only read when a book is attached, so
-   * setting it on an attached book changes nothing until the next `attach`.
+   * Sets one thing in the config, attached or not. A group, `turnAnimation` or `pageWidth`, takes
+   * only what is named and keeps the rest. `null` puts back the usual, for the key or for one
+   * value of a group. Setting `pages` on an attached book attaches it again, since its pages have
+   * changed. `openAt` is only read when a book is attached, so setting it on an attached book
+   * changes nothing until the next `attach`.
    *
-   * @param key - The option's name, or `"pages"`.
-   * @param value - What to set it to.
+   * @param key - A key of the config.
+   * @param value - What to set it to; for a group, any of its values.
    * @example
-   * turner.set("shape", "peel");
-   * turner.set("pages", ".page");
+   * turner.set("wheel", true);
+   * turner.set("turnAnimation", { shape: "peel", duration: 600 });
+   * turner.set("turnAnimation", { duration: null }); // the usual time again; still a peel
+   * turner.set("pageWidth", { min: 320 });
    */
-  set<Key extends keyof PageTurnerConfig>(
-    key: Key,
-    value: NonNullable<PageTurnerConfig[Key]>
-  ): void {
-    this.chosen.set(key, value);
+  set<Key extends keyof PageTurnerConfig>(key: Key, value: PageTurnerSetting<Key>): void {
+    this.config = configWith(this.config, key, value);
     this.apply(key);
   }
 
   /**
    * Unsets one thing in the config, so it goes back to the usual: an option to the value it
-   * starts with, and `pages` to every child of the book.
+   * starts with, a group to all of its usual values, and `pages` to every child of the book.
    *
-   * @param key - The option's name, or `"pages"`.
+   * @param key - A key of the config.
    * @example
-   * turner.unset("shape");
+   * turner.unset("turnAnimation");
    */
   unset(key: keyof PageTurnerConfig): void {
-    this.chosen.delete(key);
+    this.config = configWith(this.config, key, null);
     this.apply(key);
   }
 
@@ -278,7 +254,7 @@ export class PageTurner {
     if (key === "pages" && this.element !== undefined) {
       this.attach(this.element);
     } else {
-      this.book?.configure(this.options);
+      this.book?.configure(optionsOf(this.config));
     }
   }
 }

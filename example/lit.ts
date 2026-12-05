@@ -181,7 +181,7 @@ export class ExampleBook extends LitElement {
 
   private pick(event: Event): void {
     this.shape = (event.target as HTMLSelectElement).value as PageTurnerShape;
-    this.turner.set("shape", this.shape);
+    this.turner.set("turnAnimation", { shape: this.shape });
   }
 
   override render() {

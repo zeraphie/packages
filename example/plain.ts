@@ -69,9 +69,13 @@ book.addEventListener("zpt-layout", ({ detail }) => {
   say(detail.currentPage, detail.totalPages);
 });
 
-shape.addEventListener("change", () => turner.set("shape", shape.value as PageTurnerShape));
-duration.addEventListener("input", () => turner.set("duration", Number(duration.value)));
-fan.addEventListener("input", () => turner.set("fanGap", Number(fan.value)));
+shape.addEventListener("change", () =>
+  turner.set("turnAnimation", { shape: shape.value as PageTurnerShape })
+);
+duration.addEventListener("input", () =>
+  turner.set("turnAnimation", { duration: Number(duration.value) })
+);
+fan.addEventListener("input", () => turner.set("turnAnimation", { fanGap: Number(fan.value) }));
 // The book hears keys pressed inside it; these are the ones pressed anywhere else on the page.
 document.addEventListener("keydown", turner.turnOnKeydown);
 need("#first").addEventListener("click", () => turner.turn("first"));

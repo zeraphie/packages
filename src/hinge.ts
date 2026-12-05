@@ -67,7 +67,9 @@ export function buildHinge(
         leaf.style.setProperty("--zpt-depth", String(isBehind(turned, perView) ? 0 : depth));
         leaf.style.setProperty(
           "--zpt-shade",
-          isTurning ? (Math.abs(Math.sin((Math.PI * angle) / 180)) * options.shade).toFixed(3) : "0"
+          isTurning
+            ? (Math.abs(Math.sin((Math.PI * angle) / 180)) * options.turnAnimation.shade).toFixed(3)
+            : "0"
         );
       });
     },

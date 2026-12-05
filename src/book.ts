@@ -259,8 +259,8 @@ export class Book {
   /** How many pages the room shows, and the book capped at so many of the widest page. */
   private fitting(): PageTurnerPagesPerView {
     const parent = this.book.parentElement;
-    const shows = parent === null ? 2 : pagesToShow(roomIn(parent), this.options.leastPageWidth);
-    this.book.style.setProperty("--zpt-book-most", `${shows * this.options.mostPageWidth}px`);
+    const shows = parent === null ? 2 : pagesToShow(roomIn(parent), this.options.pageWidth.min);
+    this.book.style.setProperty("--zpt-book-most", `${shows * this.options.pageWidth.max}px`);
     return shows;
   }
 
@@ -327,7 +327,9 @@ export class Book {
     // Several leaves fan: each is eased by itself, a gap after the one before. One leaf's turn
     // is eased as a whole, so a leaf let go mid-drag carries on from where it is.
     const fan =
-      leaves.length > 1 ? { gap: this.options.fanGap, ease: EASES[this.options.ease] } : {};
+      leaves.length > 1
+        ? { gap: this.options.turnAnimation.fanGap, ease: EASES[this.options.turnAnimation.ease] }
+        : {};
     this.turning = { from, to, leaves, dir, progress, ...fan };
     this.lean = startLean(dir);
     this.mirror = this.lean.isMirrored ? 1 : 0;
@@ -395,8 +397,10 @@ export class Book {
   private play(target: 0 | 1): void {
     const start = this.turning?.progress ?? 0;
     const length = fannedLength(this.turning?.leaves.length ?? 1, this.turning?.gap ?? 0);
-    const duration = turnDuration(Math.abs(target - start), this.options.duration) * length;
-    const ease = this.turning?.ease === undefined ? EASES[this.options.ease] : (t: number) => t;
+    const duration =
+      turnDuration(Math.abs(target - start), this.options.turnAnimation.duration) * length;
+    const ease =
+      this.turning?.ease === undefined ? EASES[this.options.turnAnimation.ease] : (t: number) => t;
     const startAt = performance.now();
     const tick = (now: number) => {
       const turning = this.turning;
@@ -519,7 +523,7 @@ export class Book {
       height: box.height,
     };
     const turnedAt = (moved: PointerEvent) =>
-      dragTurned(geometry, moved.clientX, moved.clientY, this.options.shape);
+      dragTurned(geometry, moved.clientX, moved.clientY, this.options.turnAnimation.shape);
     // The end of the free edge that is held leads: the bottom on two pages, the right on one.
     const lead = (this.shows === 2 ? name.startsWith("b") : name.endsWith("r")) ? 1 : -1;
     const first = turnedAt(event);
