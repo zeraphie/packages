@@ -1,0 +1,48 @@
+/**
+ * ─ A plain example ─
+ *
+ * The page turner over six ordinary pages, with no framework: live
+ * things on the pages to carry through a turn, two buttons, and the
+ * pages shown said in words.
+ */
+
+import { PageTurner, type PageTurnDetail } from "../src/index.js";
+
+function need<T extends Element>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (found === null) {
+    throw new Error(`The example has no ${selector}.`);
+  }
+  return found;
+}
+
+const book = need<HTMLElement>("#book");
+const shown = need<HTMLElement>("#shown");
+const clock = need<HTMLElement>(".clock");
+const lines = need<HTMLElement>("#lines");
+
+for (let line = 1; line <= 30; line++) {
+  const text = document.createElement("p");
+  text.textContent = `Line ${line} of a long page.`;
+  lines.append(text);
+}
+
+const startedAt = performance.now();
+setInterval(() => {
+  const seconds = (performance.now() - startedAt) / 1000;
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  clock.textContent = `${minutes}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
+}, 100);
+
+const turner = new PageTurner(book, [...book.querySelectorAll<HTMLElement>(".page")]);
+
+function say({ spread, spreads }: PageTurnDetail): void {
+  shown.textContent = `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`;
+}
+say({ spread: turner.spread, spreads: turner.spreads });
+book.addEventListener("z-page-turn", (event) => {
+  say((event as CustomEvent<PageTurnDetail>).detail);
+});
+
+need("#back").addEventListener("click", () => turner.turn(-1));
+need("#forward").addEventListener("click", () => turner.turn(1));

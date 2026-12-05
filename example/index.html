@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>z-page-turner: a plain example</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #3b332b;
+        color: #eadfc8;
+        font:
+          15px/1.4 Georgia,
+          serif;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+
+      .bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 8px 0 28px;
+      }
+
+      .cover {
+        width: 920px;
+        padding: 18px;
+        border-radius: 10px;
+        background: #4a2f1f;
+        box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+      }
+
+      #book {
+        width: 920px;
+        height: 600px;
+        outline: none;
+      }
+
+      .page {
+        box-sizing: border-box;
+        padding: 36px 40px;
+        overflow: hidden auto;
+        background: #e9d6aa
+          radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 18%), transparent 60%);
+        color: #2b2118;
+      }
+
+      .page h2 {
+        margin: 0 0 14px;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #7a4a22;
+      }
+
+      .page label {
+        display: block;
+        margin: 0 0 14px;
+      }
+
+      .page input[type="text"],
+      .page textarea,
+      .page select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 4px 0;
+        border: 0;
+        border-bottom: 2px solid #7a4a22;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+
+      .page textarea {
+        height: 190px;
+        resize: none;
+      }
+
+      .clock {
+        font:
+          34px/1 ui-monospace,
+          monospace;
+      }
+
+      .seal {
+        width: 54px;
+        height: 54px;
+        margin: 24px 0;
+        border-radius: 50%;
+        background: #a3271f;
+        animation: pulse 1.6s ease-in-out infinite alternate;
+      }
+
+      @keyframes pulse {
+        to {
+          transform: scale(1.35) rotate(40deg);
+          background: #d0642f;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>z-page-turner: a plain example</h1>
+    <p>Drag a corner, or click the book and press the arrow keys, Home or End.</p>
+    <div class="bar">
+      <button id="back" type="button">Back</button>
+      <button id="forward" type="button">Forward</button>
+      <span id="shown"></span>
+    </div>
+
+    <div class="cover">
+      <div id="book" tabindex="0">
+        <section class="page">
+          <h2>You</h2>
+          <label>Name <input type="text" value="Izzy" /></label>
+          <label
+            >Theme
+            <select>
+              <option>Guild hall</option>
+              <option>Tavern</option>
+            </select>
+          </label>
+          <label><input type="checkbox" checked /> Show quests as a board</label>
+        </section>
+        <section class="page">
+          <h2>Write here</h2>
+          <label
+            >Type something and do not save it
+            <textarea>Half a quest, not kept anywhere.</textarea>
+          </label>
+          <p>Turn the page with this still in it.</p>
+        </section>
+        <section class="page">
+          <h2>The back of that leaf</h2>
+          <p>This clock keeps running while the leaf turns:</p>
+          <p class="clock">00:00.0</p>
+          <p>This seal never restarts:</p>
+          <div class="seal"></div>
+        </section>
+        <section class="page">
+          <h2>A list</h2>
+          <label><input type="checkbox" /> Film night</label>
+          <label><input type="checkbox" checked /> Climbing</label>
+          <label><input type="checkbox" /> Board games at mine</label>
+        </section>
+        <section class="page">
+          <h2>A long page</h2>
+          <p>A page is never taller than the book. This one scrolls inside itself.</p>
+          <div id="lines"></div>
+        </section>
+        <section class="page">
+          <h2>The last page</h2>
+          <label>Where <input type="text" placeholder="A place or a link" /></label>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="./plain.ts"></script>
+  </body>
+</html>
