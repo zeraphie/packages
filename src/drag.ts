@@ -1,0 +1,75 @@
+/**
+ * ─ A leaf dragged ─
+ *
+ * A drag's arithmetic, without a browser: which way a corner turns,
+ * how far the pointer has turned the leaf, and when a leaf dragged
+ * over and back takes the mirrored shape.
+ */
+
+/** Which way a corner turns: right or left of the spine on a spread, bottom or top of one page. */
+export function dirForCorner(corner: string, perView: number): 1 | -1 {
+  if (perView > 1) {
+    return corner.endsWith("r") ? 1 : -1;
+  }
+  return corner.startsWith("b") ? 1 : -1;
+}
+
+/** One turn's fixed geometry, as the drag needs it. */
+export interface TurnGeometry {
+  readonly isSpread: boolean;
+  readonly dir: 1 | -1;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const degrees = (cosine: number) => (Math.acos(Math.max(-1, Math.min(1, cosine))) * 180) / Math.PI;
+
+/**
+ * How far a dragged leaf has turned, 0 to 1. The pointer rides the leaf's free edge, so the turn
+ * is the angle recovered from where it is: around the spine on a spread, over the top edge on one
+ * page. A pointer past the edge stays on the arc.
+ */
+export function dragProgress(geometry: TurnGeometry, x: number, y: number): number {
+  const sign = geometry.dir > 0 ? 1 : -1;
+  if (geometry.isSpread) {
+    const half = geometry.width / 2;
+    const spine = geometry.left + half;
+    return degrees(((x - spine) / half) * sign) / 180;
+  }
+  return degrees(((y - geometry.top) / geometry.height) * sign) / 180;
+}
+
+/** How far a drag comes back before the leaf turns over, as a share of the turn: past a wobble. */
+const COME_BACK = 0.03;
+
+/** The shape a dragged leaf holds, and the furthest its drag has gone the way of that shape. */
+export interface Lean {
+  /** Whether the leaf bows as a turn back does: the mirror of a turn forward. */
+  readonly isMirrored: boolean;
+  /** How far of the turn, 0 to 1. */
+  readonly far: number;
+}
+
+/** The lean a drag starts with: a turn forward from the right, its mirror from the left. */
+export function startLean(dir: 1 | -1): Lean {
+  return { isMirrored: dir < 0, far: dir > 0 ? 0 : 1 };
+}
+
+/**
+ * The lean once a drag reaches a point of the turn, 0 to 1. A leaf dragged past `turnOverPast` and
+ * then back is being turned back, so it takes the other shape; the same holds the other way round.
+ */
+export function leanAt(lean: Lean, progress: number, turnOverPast: number): Lean {
+  if (!lean.isMirrored) {
+    const far = Math.max(lean.far, progress);
+    return far > turnOverPast && progress < far - COME_BACK
+      ? { isMirrored: true, far: progress }
+      : { isMirrored: false, far };
+  }
+  const far = Math.min(lean.far, progress);
+  return far < 1 - turnOverPast && progress > far + COME_BACK
+    ? { isMirrored: false, far: progress }
+    : { isMirrored: true, far };
+}
