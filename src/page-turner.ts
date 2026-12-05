@@ -27,9 +27,14 @@ export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
  *
  * @example
  * const turner = new PageTurner({ pages: ".page", turnAnimation: { shape: "peel" } });
- * turner.attach(document.querySelector("#book"));
- * turner.turn("next");
- * turner.set("turnAnimation", { duration: 600 });
+ *
+ * const book = document.querySelector<HTMLElement>("#book");
+ *
+ * if (book !== null) {
+ *   turner.attach(book);
+ *   turner.turn("next");
+ *   turner.set("turnAnimation", { duration: 600 });
+ * }
  */
 export class PageTurner {
   /**
@@ -91,7 +96,10 @@ export class PageTurner {
    * @param book - The element to be the book. It must be in a document, inside an element whose
    *   width is its own: that width is the room the book has.
    * @example
-   * turner.attach(document.querySelector("#book"));
+   * const book = document.querySelector<HTMLElement>("#book");
+   * if (book !== null) {
+   *   turner.attach(book);
+   * }
    */
   attach(book: HTMLElement): void {
     this.detach();
