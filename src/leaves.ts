@@ -43,6 +43,14 @@ export function leafPages(
   };
 }
 
+/**
+ * Whether a book ends on a blank page: two pages lie open and its pages are odd in number, so its
+ * last page has an empty side beside it. The blank is the front of the last leaf.
+ */
+export function endsOnBlank(pages: number, perView: PageTurnerPagesPerView): boolean {
+  return perView === 2 && pages % 2 === 1;
+}
+
 /** The spread a page lies open at. */
 export function spreadOf(page: number, perView: PageTurnerPagesPerView): number {
   return Math.floor(page / perView);

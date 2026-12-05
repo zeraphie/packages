@@ -5,11 +5,13 @@
  * on its front and its back, so a turning leaf is the pages themselves
  * and nothing is copied. With two pages open a leaf hangs on the spine;
  * with one it hangs on the top edge, with a blank back to show as it
- * goes over. A leaf is one flat plane: it turns, and does not bend.
+ * goes over. A book of an odd number of pages ends on a blank page. A
+ * leaf is one flat plane: it turns, and does not bend.
  */
 
 import { place } from "./dom.js";
 import {
+  endsOnBlank,
   isBehind,
   leafAngle,
   leafCount,
@@ -18,6 +20,15 @@ import {
   type PageTurnerPagesPerView,
 } from "./leaves.js";
 import type { BookView } from "./view.js";
+
+/** A face with no page on it: blank paper. */
+function blankFace(side: "front" | "back"): HTMLElement {
+  const face = document.createElement("div");
+  face.className = "zpt-face";
+  face.dataset["side"] = side;
+  face.toggleAttribute("data-blank", true);
+  return face;
+}
 
 /** Builds a book's leaves inside it, and moves its pages onto them. */
 export function buildHinge(
@@ -47,12 +58,13 @@ export function buildHinge(
       }
     }
     if (perView === 1 && front !== undefined) {
-      const blank = document.createElement("div");
-      blank.className = "zpt-face";
-      blank.dataset["side"] = "back";
-      leaf.append(blank);
+      leaf.append(blankFace("back"));
     }
     leaves.push(leaf);
+  }
+  // A book of an odd number of pages ends on a blank one: the front of its last leaf.
+  if (endsOnBlank(pages.length, perView)) {
+    leaves.at(-1)?.append(blankFace("front"));
   }
 
   return {

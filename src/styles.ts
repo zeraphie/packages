@@ -4,8 +4,8 @@
  * One stylesheet for every book, adopted once by the document or the
  * shadow root a book is in. Colours and the eye's distance are custom
  * properties a user may set on the book: --zpt-perspective,
- * --zpt-shade-colour, --zpt-tint-colour, and --zpt-paper for the blank
- * back of a leaf where one page lies open.
+ * --zpt-shade-colour, --zpt-tint-colour, and --zpt-paper for a face
+ * with no page on it.
  */
 
 /** How far a corner reaches in from the book's edges, in pixels. */
@@ -58,6 +58,10 @@ const STYLES = `
   /* Its back is blank paper, seen as it goes over the top. */
   .zpt-book[data-zpt-pages="1"] .zpt-face[data-side="back"] {
     transform: rotateX(180deg);
+  }
+
+  /* A face with no page on it: the back of a leaf on one page, and the end of an odd book. */
+  .zpt-face[data-blank] {
     background: var(--zpt-paper, rgb(240 234 220));
   }
 

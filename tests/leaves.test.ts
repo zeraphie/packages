@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   OVER_THE_TOP,
+  endsOnBlank,
   fannedLength,
   fannedProgress,
   firstPageOf,
@@ -258,5 +259,21 @@ describe("the pages lying open", () => {
 
   test("are none in a book with no pages", () => {
     expect(pagesOpenAt(0, 0, 2)).toEqual([]);
+  });
+});
+
+describe("a book that ends on a blank page", () => {
+  test("has two pages open and an odd number of pages", () => {
+    expect(endsOnBlank(7, 2)).toBe(true);
+    expect(endsOnBlank(1, 2)).toBe(true);
+  });
+
+  test("is not one with an even number of pages, or none", () => {
+    expect(endsOnBlank(8, 2)).toBe(false);
+    expect(endsOnBlank(0, 2)).toBe(false);
+  });
+
+  test("is not one with one page open, where every page lies alone", () => {
+    expect(endsOnBlank(7, 1)).toBe(false);
   });
 });

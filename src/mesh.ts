@@ -12,6 +12,7 @@
 import { place } from "./dom.js";
 import {
   OVER_THE_TOP,
+  endsOnBlank,
   leafAngle,
   leafCount,
   leafPages,
@@ -160,8 +161,8 @@ export function buildMesh(
   });
   const paper = colourOf(getComputedStyle(book).getPropertyValue("--zpt-paper")) ?? PAPER;
 
-  // A texture a page, paper until the page is drawn into it.
-  const textures = sheets.map(() => {
+  /** A texture of blank paper: what a page's is until the page is drawn into it. */
+  const paperTexture = () => {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(
@@ -184,7 +185,14 @@ export function buildMesh(
     );
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     return { texture, width: 1, height: 1, isDrawn: false };
-  });
+  };
+  const textures = sheets.map(paperTexture);
+  // A book of an odd number of pages ends on a blank one: paper, numbered as the page after the
+  // last.
+  const hasBlank = endsOnBlank(pages.length, perView);
+  if (hasBlank) {
+    textures.push(paperTexture());
+  }
 
   /** Draws a page into its texture as it now looks. */
   function upload(page: number): void {
@@ -350,6 +358,10 @@ export function buildMesh(
     set("paper", ...paper);
     for (const { page, left } of flat) {
       sheet(0, page, undefined, left);
+    }
+    // The blank lies on the right once the last leaf is the nearest there.
+    if (hasBlank && onRight?.leaf === leaves - 1) {
+      sheet(0, pages.length, undefined, width);
     }
     inAir.forEach((pose, rank) => {
       const { front, back } = leafPages(pose.leaf, pages.length, perView);

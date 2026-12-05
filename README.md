@@ -133,12 +133,12 @@ The following keys are used to turn pages when the book has focus, use `turnOnKe
 
 ## Styling
 
-| Custom property      | Defaults           | Description                                        |
-| -------------------- | ------------------ | -------------------------------------------------- |
-| `--zpt-perspective`  | `2400px`           | The eye's distance from the book                   |
-| `--zpt-shade-colour` | `rgb(40 25 10)`    | The shade on a turning leaf                        |
-| `--zpt-tint-colour`  | `rgb(122 74 34)`   | The tint over a corner that turns                  |
-| `--zpt-paper`        | `rgb(240 234 220)` | The blank back of a leaf, where one page lies open |
+| Custom property      | Defaults           | Description                                                       |
+| -------------------- | ------------------ | ----------------------------------------------------------------- |
+| `--zpt-perspective`  | `2400px`           | The eye's distance from the book                                  |
+| `--zpt-shade-colour` | `rgb(40 25 10)`    | The shade on a turning leaf                                       |
+| `--zpt-tint-colour`  | `rgb(122 74 34)`   | The tint over a corner that turns                                 |
+| `--zpt-paper`        | `rgb(240 234 220)` | A side with no page: a leaf's back on one page, an odd book's end |
 
 | Attribute on the book | Values            |
 | --------------------- | ----------------- |
