@@ -27,3 +27,12 @@
 | `mostPageWidth`  | `500`     | The widest a page may be, in pixels; the book stops widening there  |
 
 ## What each browser gets
+
+| Browser                                 | The book is                         | A leaf                                    | Options it reads                           |
+| --------------------------------------- | ----------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| Chrome 157 and later, by HTML-in-canvas | A WebGL mesh, its pages as textures | Bends as an arc or a peel, casts a shadow | All                                        |
+| Every other browser                     | Its pages on CSS 3D hinges          | Turns flat                                | All but `shape`, `bend`, `twist`, `shadow` |
+| Any browser asking for reduced motion   | As above                            | Does not turn: the pages change           | `wheel`, `leastPageWidth`, `mostPageWidth` |
+
+- Which one a browser gets is tested by feature, not by version: `canDrawPages()`.
+- A book says which it got: `data-zpt-view="mesh"` or `"hinge"`, and `data-zpt-pages="1"` or `"2"`.
