@@ -1,0 +1,16 @@
+import { expect, test } from "bun:test";
+
+import { DEFAULT_OPTIONS } from "../src/index.js";
+
+test("the starting options are the ones judged in the example", () => {
+  expect(DEFAULT_OPTIONS).toEqual({
+    duration: 760,
+    ease: "in-out",
+    bend: 0.9,
+    twist: 0.24,
+    turnOverPast: 0.5,
+    cornerTint: 0.35,
+    shade: 0.45,
+    shadow: 0.4,
+  });
+});

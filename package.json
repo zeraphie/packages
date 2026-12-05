@@ -1,0 +1,12 @@
+{
+  "name": "z-page-turner",
+  "version": "0.0.0",
+  "private": true,
+  "description": "That's a real page turner: pages that turn like paper, each leaf the page itself.",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,33 @@
+/** How a turn moves through its time: slow at both ends, or fast first and slowing. */
+export type Ease = "in-out" | "out";
+
+/** What a user of the page turner sets. */
+export interface PageTurnerOptions {
+  /** How long a whole turn takes, in milliseconds. */
+  readonly duration: number;
+  readonly ease: Ease;
+  /** How far the leaf bows as it turns, in radians at its most; 0 is flat. */
+  readonly bend: number;
+  /** How far the dragged corner leads the rest of the leaf; 0 is none. */
+  readonly twist: number;
+  /** How far a drag goes, 0 to 1 of the turn, before coming back turns the leaf over. */
+  readonly turnOverPast: number;
+  /** How strong the tint is over a corner that turns, 0 to 1. */
+  readonly cornerTint: number;
+  /** How dark the leaf gets where it turns from the light, 0 to 1. */
+  readonly shade: number;
+  /** How dark the leaf's shadow is on the pages under it, 0 to 1. */
+  readonly shadow: number;
+}
+
+/** The options a page turner starts with. */
+export const DEFAULT_OPTIONS: PageTurnerOptions = {
+  duration: 760,
+  ease: "in-out",
+  bend: 0.9,
+  twist: 0.24,
+  turnOverPast: 0.5,
+  cornerTint: 0.35,
+  shade: 0.45,
+  shadow: 0.4,
+};
