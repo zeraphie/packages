@@ -52,7 +52,7 @@ function say({ spread, spreads, perView }: PageTurnDetail): void {
       : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
 say({ spread: turner.spread, spreads: turner.spreads, perView: turner.perView });
-book.addEventListener("z-page-turn", (event) => say(event.detail));
+book.addEventListener("zpt-turn", (event) => say(event.detail));
 
 shape.addEventListener("change", () => turner.set("shape", shape.value as Shape));
 duration.addEventListener("input", () => turner.set("duration", Number(duration.value)));

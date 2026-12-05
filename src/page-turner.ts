@@ -14,7 +14,11 @@ import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
   /** A selector for the pages among the book's own children; every child when it is left out. */
   readonly pages?: string;
-  /** The page the book opens at when it is attached, from 0; the first when it is left out. */
+  /**
+   * The page the book opens at, from 0; the first when it is left out. It is read once, each time
+   * a book is attached: set afterwards, it waits for the next `attach` and turns nothing. To move
+   * an attached book, use `turn`.
+   */
   readonly openAt?: number;
 }
 
@@ -24,7 +28,7 @@ export type TurnTo = "next" | "previous" | "first" | "last";
 /**
  * Turns the pages of a book like paper, each leaf the pages themselves.
  *
- * The book sends `z-page-turn`, with a `PageTurnDetail`, each time another spread comes to lie
+ * The book sends `zpt-turn`, with a `PageTurnDetail`, each time another spread comes to lie
  * open, and when it goes between two pages open and one.
  *
  * @example
@@ -143,7 +147,8 @@ export class PageTurner {
 
   /**
    * Sets one thing in the config, attached or not. Setting `pages` on an attached book attaches
-   * it again, since its pages have changed. `openAt` is read when a book is attached.
+   * it again, since its pages have changed. `openAt` is only read when a book is attached, so
+   * setting it on an attached book changes nothing until the next `attach`.
    *
    * @param key - The option's name, or `"pages"`.
    * @param value - What to set it to.

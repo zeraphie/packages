@@ -45,7 +45,7 @@ import { WHEEL_LEAST, WHEEL_REST, scrollsFurther } from "./wheel.js";
 import type { BookView } from "./view.js";
 
 /**
- * What a `z-page-turn` event carries: the spread now lying open, from 0, how many there are, and
+ * What a `zpt-turn` event carries: the spread now lying open, from 0, how many there are, and
  * how many pages lie open at once.
  */
 export interface PageTurnDetail {
@@ -59,7 +59,7 @@ export interface PageTurnDetail {
 
 declare global {
   interface HTMLElementEventMap {
-    "z-page-turn": CustomEvent<PageTurnDetail>;
+    "zpt-turn": CustomEvent<PageTurnDetail>;
   }
 }
 
@@ -377,7 +377,7 @@ export class Book {
 
   private tell(): void {
     this.book.dispatchEvent(
-      new CustomEvent<PageTurnDetail>("z-page-turn", {
+      new CustomEvent<PageTurnDetail>("zpt-turn", {
         detail: { spread: this.open, spreads: this.spreads, perView: this.shows },
         bubbles: true,
         composed: true,

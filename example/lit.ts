@@ -203,7 +203,7 @@ export class ExampleBook extends LitElement {
         <div
           class="book"
           tabindex="0"
-          @z-page-turn=${(event: CustomEvent<PageTurnDetail>) => this.say(event.detail)}
+          @zpt-turn=${(event: CustomEvent<PageTurnDetail>) => this.say(event.detail)}
         >
           <zpt-example-page heading="You">
             <p>A page with a heading from a property, and this in its slot.</p>
