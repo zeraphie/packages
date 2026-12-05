@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { PageTurner, type TurnTo } from "../src/index.js";
+import { DEFAULT_OPTIONS } from "../src/options.js";
+
+test("a page turner holds the usual options, with no page turner made", () => {
+  expect(PageTurner.defaults).toBe(DEFAULT_OPTIONS);
+});
 
 describe("a page turner with no book attached", () => {
   test("starts on the first spread of one", () => {

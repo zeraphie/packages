@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { EASES, easeInOutCubic, easeOutCubic, turnDuration } from "../src/index.js";
+import { EASES, easeInOutCubic, easeOutCubic, turnDuration } from "../src/timing.js";
 
 test("a turn from partway takes its share of a whole turn", () => {
   expect(turnDuration(1, 760)).toBe(760);

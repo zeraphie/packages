@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { DEFAULT_OPTIONS } from "../src/index.js";
+import { DEFAULT_OPTIONS } from "../src/options.js";
 
 test("the starting options are the ones judged in the example, and the journal's page widths", () => {
   expect(DEFAULT_OPTIONS).toEqual({

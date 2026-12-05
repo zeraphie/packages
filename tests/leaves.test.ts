@@ -15,7 +15,7 @@ import {
   spreadCount,
   spreadOf,
   uprightAt,
-} from "../src/index.js";
+} from "../src/leaves.js";
 
 describe("a book's leaves, two pages open", () => {
   test("counts two pages to a spread, and a leaf more than the spreads", () => {

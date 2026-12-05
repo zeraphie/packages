@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  OVER_THE_TOP,
-  dirForCorner,
-  dragProgress,
-  dragTurned,
-  leanAt,
-  startLean,
-} from "../src/index.js";
+import { dirForCorner, dragProgress, dragTurned, leanAt, startLean } from "../src/drag.js";
+import { OVER_THE_TOP } from "../src/leaves.js";
 
 describe("dirForCorner", () => {
   test("turns from the corner beside the spine on a spread", () => {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { keyIntent } from "../src/index.js";
+import { keyIntent } from "../src/keys.js";
 
 test("reads the reading keys", () => {
   expect(keyIntent("ArrowRight", false)).toBe("forward");

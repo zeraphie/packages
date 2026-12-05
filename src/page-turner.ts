@@ -8,6 +8,8 @@
 
 import { Book } from "./book.js";
 import type { PerView } from "./leaves.js";
+import { canDrawPages } from "./mesh.js";
+import { isMotionReduced } from "./motion.js";
 import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 
 /** What a page turner is made with: which of the book's children are its pages, and any options. */
@@ -38,6 +40,39 @@ export type TurnTo = "next" | "previous" | "first" | "last";
  * turner.set("duration", 600);
  */
 export class PageTurner {
+  /**
+   * The options a page turner starts with, before any are set.
+   *
+   * @example
+   * PageTurner.defaults.duration; // 760
+   */
+  static readonly defaults: PageTurnerOptions = DEFAULT_OPTIONS;
+
+  /**
+   * Whether this browser can bend a leaf: draw live elements into WebGL textures. Where it
+   * cannot, a book turns on flat leaves, and `shape`, `bend`, `twist` and `shadow` change nothing.
+   *
+   * @example
+   * if (PageTurner.canDrawPages()) {
+   *   showTheShapeSetting();
+   * }
+   */
+  static canDrawPages(): boolean {
+    return canDrawPages();
+  }
+
+  /**
+   * Whether this browser asks for less motion. Where it does, a book changes pages with no turn.
+   *
+   * @example
+   * if (!PageTurner.isMotionReduced()) {
+   *   openWithASwing();
+   * }
+   */
+  static isMotionReduced(): boolean {
+    return isMotionReduced();
+  }
+
   /** What has been set apart from the usual, by its name in the config. */
   private readonly chosen = new Map<keyof PageTurnerConfig, unknown>();
   private element: HTMLElement | undefined;
