@@ -14,6 +14,8 @@ import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
   /** A selector for the pages among the book's own children; every child when it is left out. */
   readonly pages?: string;
+  /** The page the book opens at when it is attached, from 0; the first when it is left out. */
+  readonly openAt?: number;
 }
 
 /** Where a turn goes: on or back by spreads, or to either end of the book. */
@@ -52,7 +54,11 @@ export class PageTurner {
 
   /** The options as they stand: the usual ones, with what has been set over them. */
   private get options(): PageTurnerOptions {
-    const { pages: _pages, ...chosen } = Object.fromEntries(this.chosen) as PageTurnerConfig;
+    const {
+      pages: _pages,
+      openAt: _openAt,
+      ...chosen
+    } = Object.fromEntries(this.chosen) as PageTurnerConfig;
     return { ...DEFAULT_OPTIONS, ...chosen };
   }
 
@@ -73,7 +79,12 @@ export class PageTurner {
         child instanceof HTMLElement && (selector === undefined || child.matches(selector))
     );
     this.element = book;
-    this.book = new Book(book, pages, this.options);
+    this.book = new Book(
+      book,
+      pages,
+      this.options,
+      this.chosen.get("openAt") as number | undefined
+    );
   }
 
   /**
@@ -132,7 +143,7 @@ export class PageTurner {
 
   /**
    * Sets one thing in the config, attached or not. Setting `pages` on an attached book attaches
-   * it again, since its pages have changed.
+   * it again, since its pages have changed. `openAt` is read when a book is attached.
    *
    * @param key - The option's name, or `"pages"`.
    * @param value - What to set it to.

@@ -29,6 +29,11 @@ export interface PageTurnerOptions {
   readonly shadow: number;
   /** How long after one leaf the next lifts in a turn of several, as a share of a leaf's turn. */
   readonly fanGap: number;
+  /**
+   * Whether the wheel turns the book. Over a page that scrolls inside itself the wheel scrolls it,
+   * and turns the book once it is at its end.
+   */
+  readonly wheel: boolean;
   /** The narrowest a page may be, in pixels: two pages lie open only where two of these fit. */
   readonly leastPageWidth: number;
   /** The widest a page may be, in pixels: the book stops widening there. */
@@ -47,6 +52,7 @@ export const DEFAULT_OPTIONS: PageTurnerOptions = {
   shade: 0.45,
   shadow: 0.4,
   fanGap: 0.2,
+  wheel: false,
   // The journal on izelya.me: its narrowest page of a spread, and its widest.
   leastPageWidth: 360,
   mostPageWidth: 500,

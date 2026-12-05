@@ -41,6 +41,7 @@ import { isMotionReduced } from "./motion.js";
 import type { PageTurnerOptions } from "./options.js";
 import { adoptStyles } from "./styles.js";
 import { EASES, turnDuration } from "./timing.js";
+import { WHEEL_LEAST, WHEEL_REST, scrollsFurther } from "./wheel.js";
 import type { BookView } from "./view.js";
 
 /**
@@ -101,22 +102,27 @@ export class Book {
   private isPassing = false;
   /** The pages that take focus only because a turn moved it to them. */
   private readonly given = new Set<HTMLElement>();
+  /** When the wheel last scrolled a page or turned the book, so one notch does one thing. */
+  private wheeledAt = 0;
 
   /**
    * @param book - The element that becomes the book. It must be in a document, inside an element
    *   whose width is its own: that width is the room the book has.
    * @param pages - The pages in reading order. They are moved into the book's leaves.
+   * @param openAt - The page the book opens at, from 0.
    */
   constructor(
     private readonly book: HTMLElement,
     private readonly pages: readonly HTMLElement[],
-    options: PageTurnerOptions
+    options: PageTurnerOptions,
+    openAt = 0
   ) {
     this.options = options;
     adoptStyles(book.getRootNode() as Document | ShadowRoot);
     book.classList.add("zpt-book");
     book.style.setProperty("--zpt-corner-tint", String(this.options.cornerTint));
     this.shows = this.fitting();
+    this.open = spreadOf(Math.max(0, Math.min(openAt, pages.length - 1)), this.shows);
     this.view = this.build();
     this.corners = CORNERS.map((name) => {
       const corner = document.createElement("div");
@@ -128,6 +134,7 @@ export class Book {
     book.append(...this.corners);
     book.addEventListener("keydown", this.handleKey);
     book.addEventListener("focusin", this.follow);
+    book.addEventListener("wheel", this.wheel, { passive: false });
     if (book.parentElement !== null) {
       this.room.observe(book.parentElement);
     }
@@ -185,6 +192,7 @@ export class Book {
     this.room.disconnect();
     this.book.removeEventListener("keydown", this.handleKey);
     this.book.removeEventListener("focusin", this.follow);
+    this.book.removeEventListener("wheel", this.wheel);
     for (const corner of this.corners) {
       corner.remove();
     }
@@ -389,6 +397,27 @@ export class Book {
     } else {
       this.wanted = spreadOf(page, this.shows);
     }
+  };
+
+  /**
+   * The wheel, where the option has it turn the book. A page that scrolls inside itself takes the
+   * wheel until it is at its end; then, a notch later, the book turns.
+   */
+  private readonly wheel = (event: WheelEvent): void => {
+    if (!this.options.wheel || Math.abs(event.deltaY) < WHEEL_LEAST) {
+      return;
+    }
+    const now = performance.now();
+    if (scrollsFurther(event, this.book)) {
+      this.wheeledAt = now;
+      return;
+    }
+    event.preventDefault();
+    if (now - this.wheeledAt < WHEEL_REST) {
+      return;
+    }
+    this.wheeledAt = now;
+    this.turn(event.deltaY > 0 ? 1 : -1);
   };
 
   /** Turns the book for a turning key; one meant for a control, or already taken, is left alone. */
