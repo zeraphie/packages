@@ -27,6 +27,7 @@ export {
   type PerView,
   type Turn,
 } from "./leaves.js";
+export { canDrawPages } from "./mesh.js";
 export { isMotionReduced } from "./motion.js";
 export { DEFAULT_OPTIONS, type Ease, type PageTurnerOptions, type Shape } from "./options.js";
 export type { PageTurnDetail } from "./book.js";
