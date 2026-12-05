@@ -25,14 +25,16 @@ export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
   readonly openAt?: number;
 }
 
-/** Where a turn goes: on or back by spreads, or to either end of the book. */
+/** Where a turn goes: on or back by turns, or to either end of the book. */
 export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
 
 /**
  * Turns the pages of a book like paper, each leaf the pages themselves.
  *
- * The book sends `zpt-turn`, with a `PageTurnerTurnDetail`, each time other pages come to lie
- * open, and when it goes between two pages open and one.
+ * The book sends `zpt-turn-start` when a leaf begins to turn and `zpt-turn-end` when it comes to
+ * rest, each with a `PageTurnerTurnDetail`: the pages left and the pages turned to. A corner let
+ * go that falls back ends on the pages it began on. When the book goes between two pages open
+ * and one it sends `zpt-layout`, with a `PageTurnerLayoutDetail`.
  *
  * @example
  * const turner = new PageTurner({ pages: ".page", shape: "peel" });

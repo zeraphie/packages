@@ -46,10 +46,28 @@ import { WHEEL_LEAST, WHEEL_REST, scrollsFurther } from "./wheel.js";
 import type { BookView, PageTurnerView } from "./view.js";
 
 /**
- * What a `zpt-turn` event carries: the pages now lying open, how many pages the book has, and
- * how many lie open at once.
+ * What `zpt-turn-start` and `zpt-turn-end` carry: the pages a turn leaves and the pages it goes
+ * to, each counted from 0 and two or one, so the two say which way it went.
  */
 export interface PageTurnerTurnDetail {
+  /** The pages lying open when the turn began. */
+  readonly from: readonly number[];
+  /**
+   * At the start, the pages the turn is headed for. At the end, the pages now lying open: the
+   * same as `from` when a corner let go fell back.
+   */
+  readonly to: readonly number[];
+  /** How many pages the book has. */
+  readonly totalPages: number;
+  /** How many pages lie open at once. */
+  readonly pagesPerView: PageTurnerPagesPerView;
+}
+
+/**
+ * What `zpt-layout` carries: the pages lying open, and how many lie open at once, now that the
+ * book has gone between two pages and one.
+ */
+export interface PageTurnerLayoutDetail {
   /** The pages now lying open, from 0: two, or one. */
   readonly currentPage: readonly number[];
   /** How many pages the book has. */
@@ -60,7 +78,9 @@ export interface PageTurnerTurnDetail {
 
 declare global {
   interface HTMLElementEventMap {
-    "zpt-turn": CustomEvent<PageTurnerTurnDetail>;
+    "zpt-turn-start": CustomEvent<PageTurnerTurnDetail>;
+    "zpt-turn-end": CustomEvent<PageTurnerTurnDetail>;
+    "zpt-layout": CustomEvent<PageTurnerLayoutDetail>;
   }
 }
 
@@ -182,9 +202,11 @@ export class Book {
       return;
     }
     if (isMotionReduced()) {
+      const from = this.open;
+      this.tellTurn("zpt-turn-start", from, to);
       this.open = to;
       this.settle();
-      this.tell();
+      this.tellTurn("zpt-turn-end", from, to);
       this.keepFocus();
       return;
     }
@@ -205,7 +227,7 @@ export class Book {
 
   /** Takes the book apart: the pages go back into the book's element as they were given. */
   destroy(): void {
-    this.turning = undefined;
+    this.abandon();
     this.room.disconnect();
     this.book.removeEventListener("keydown", this.turnOnKeydown);
     this.book.removeEventListener("focusin", this.follow);
@@ -271,7 +293,7 @@ export class Book {
     if (shows === this.shows) {
       return;
     }
-    this.turning = undefined;
+    this.abandon();
     this.wanted = undefined;
     this.view.destroy();
     this.shows = shows;
@@ -280,7 +302,21 @@ export class Book {
     // The corners stay the last of the book's children, after what the view built.
     this.book.append(...this.corners);
     this.settle();
-    this.tell();
+    this.send<PageTurnerLayoutDetail>("zpt-layout", {
+      currentPage: this.currentPage,
+      totalPages: this.totalPages,
+      pagesPerView: this.shows,
+    });
+  }
+
+  /** Drops a turn under way where the book stands, and says it ended where it began. */
+  private abandon(): void {
+    const turning = this.turning;
+    if (turning === undefined) {
+      return;
+    }
+    this.turning = undefined;
+    this.tellTurn("zpt-turn-end", turning.from, turning.from);
   }
 
   /** Starts a turn to a spread, a way through it, with one end of the leaf's free edge leading. */
@@ -297,6 +333,7 @@ export class Book {
     this.mirror = this.lean.isMirrored ? 1 : 0;
     this.lead = lead;
     this.settle();
+    this.tellTurn("zpt-turn-start", from, to);
   }
 
   /** Draws the book as it stands. */
@@ -374,12 +411,9 @@ export class Book {
       }
       this.turning = undefined;
       const landed = target === 1 ? turning.to : turning.from;
-      const hasTurned = landed !== this.open;
       this.open = landed;
       this.settle();
-      if (hasTurned) {
-        this.tell();
-      }
+      this.tellTurn("zpt-turn-end", turning.from, landed);
       const wanted = this.wanted;
       this.wanted = undefined;
       if (wanted === undefined) {
@@ -392,18 +426,21 @@ export class Book {
     requestAnimationFrame(tick);
   }
 
-  private tell(): void {
+  /** Sends an event from the book, out through any shadow root it is in. */
+  private send<Detail>(name: string, detail: Detail): void {
     this.book.dispatchEvent(
-      new CustomEvent<PageTurnerTurnDetail>("zpt-turn", {
-        detail: {
-          currentPage: this.currentPage,
-          totalPages: this.totalPages,
-          pagesPerView: this.shows,
-        },
-        bubbles: true,
-        composed: true,
-      })
+      new CustomEvent<Detail>(name, { detail, bubbles: true, composed: true })
     );
+  }
+
+  /** Says a turn has started or ended, with the pages at the spreads it goes between. */
+  private tellTurn(name: "zpt-turn-start" | "zpt-turn-end", from: number, to: number): void {
+    this.send<PageTurnerTurnDetail>(name, {
+      from: pagesOpenAt(from, this.pages.length, this.shows),
+      to: pagesOpenAt(to, this.pages.length, this.shows),
+      totalPages: this.totalPages,
+      pagesPerView: this.shows,
+    });
   }
 
   /** Turns to the page focus has moved onto; during a turn, once it lands. */

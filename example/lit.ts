@@ -10,7 +10,12 @@
 
 import { LitElement, css, html } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
-import { PageTurner, type PageTurnerTurnDetail, type PageTurnerShape } from "../src/index.js";
+import {
+  PageTurner,
+  type PageTurnerLayoutDetail,
+  type PageTurnerShape,
+  type PageTurnerTurnDetail,
+} from "../src/index.js";
 
 /** What every page of the example shares: its paper, and room to scroll inside itself. */
 const sheet = css`
@@ -165,14 +170,10 @@ export class ExampleBook extends LitElement {
   /** Attaches the page turner to the book the template drew. */
   private open(): void {
     this.turner.attach(this.book);
-    this.say({
-      currentPage: this.turner.currentPage,
-      totalPages: this.turner.totalPages,
-      pagesPerView: this.turner.pagesPerView,
-    });
+    this.say(this.turner.currentPage, this.turner.totalPages);
   }
 
-  private say({ currentPage, totalPages }: PageTurnerTurnDetail): void {
+  private say(currentPage: readonly number[], totalPages: number): void {
     // Pages count from 0; a reader counts from 1.
     const open = currentPage.map((page) => page + 1).join(" and ");
     this.shown = `${currentPage.length === 2 ? "Pages" : "Page"} ${open} of ${totalPages}`;
@@ -202,7 +203,10 @@ export class ExampleBook extends LitElement {
         <div
           class="book"
           tabindex="0"
-          @zpt-turn=${(event: CustomEvent<PageTurnerTurnDetail>) => this.say(event.detail)}
+          @zpt-turn-end=${({ detail }: CustomEvent<PageTurnerTurnDetail>) =>
+            this.say(detail.to, detail.totalPages)}
+          @zpt-layout=${({ detail }: CustomEvent<PageTurnerLayoutDetail>) =>
+            this.say(detail.currentPage, detail.totalPages)}
         >
           <zpt-example-page heading="You">
             <p>A page with a heading from a property, and this in its slot.</p>

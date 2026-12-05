@@ -6,7 +6,7 @@
  * pages shown said in words.
  */
 
-import { PageTurner, type PageTurnerTurnDetail, type PageTurnerShape } from "../src/index.js";
+import { PageTurner, type PageTurnerShape } from "../src/index.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -19,6 +19,7 @@ function need<T extends Element>(selector: string): T {
 const book = need<HTMLElement>("#book");
 const shown = need<HTMLElement>("#shown");
 const drawn = need<HTMLElement>("#drawn");
+const heard = need<HTMLElement>("#heard");
 const shape = need<HTMLSelectElement>("#shape");
 const duration = need<HTMLInputElement>("#duration");
 const fan = need<HTMLInputElement>("#fan");
@@ -41,21 +42,32 @@ setInterval(() => {
 const turner = new PageTurner({ pages: ".page" });
 turner.attach(book);
 
-function say({ currentPage, totalPages }: PageTurnerTurnDetail): void {
-  // Pages count from 0; a reader counts from 1.
-  const open = currentPage.map((page) => page + 1).join(" and ");
-  shown.textContent = `${currentPage.length === 2 ? "Pages" : "Page"} ${open} of ${totalPages}`;
+/** Pages count from 0; a reader counts from 1. */
+function asRead(pages: readonly number[], joint: string): string {
+  return pages.map((page) => page + 1).join(joint);
+}
+
+function say(currentPage: readonly number[], totalPages: number): void {
+  const pages = `${currentPage.length === 2 ? "Pages" : "Page"} ${asRead(currentPage, " and ")}`;
+  shown.textContent = `${pages} of ${totalPages}`;
   drawn.textContent =
-    book.dataset["zptView"] === "mesh"
+    turner.view === "mesh"
       ? "Drawn as a mesh: the leaf bends."
       : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
-say({
-  currentPage: turner.currentPage,
-  totalPages: turner.totalPages,
-  pagesPerView: turner.pagesPerView,
+say(turner.currentPage, turner.totalPages);
+
+book.addEventListener("zpt-turn-start", ({ detail }) => {
+  heard.textContent = `Heard zpt-turn-start, from ${asRead(detail.from, "-")} to ${asRead(detail.to, "-")}.`;
 });
-book.addEventListener("zpt-turn", (event) => say(event.detail));
+book.addEventListener("zpt-turn-end", ({ detail }) => {
+  heard.textContent = `Heard zpt-turn-end, from ${asRead(detail.from, "-")} to ${asRead(detail.to, "-")}.`;
+  say(detail.to, detail.totalPages);
+});
+book.addEventListener("zpt-layout", ({ detail }) => {
+  heard.textContent = `Heard zpt-layout, ${detail.pagesPerView} to a view.`;
+  say(detail.currentPage, detail.totalPages);
+});
 
 shape.addEventListener("change", () => turner.set("shape", shape.value as PageTurnerShape));
 duration.addEventListener("input", () => turner.set("duration", Number(duration.value)));
