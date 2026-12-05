@@ -44,6 +44,15 @@
         padding: 18px;
       }
 
+      /* The book alone, with "?bare" on the address: nothing above it, and room for a leaf to rise. */
+      body[data-bare] > :is(h1, p, .bar) {
+        display: none;
+      }
+
+      body[data-bare] .room {
+        padding-block: 110px;
+      }
+
       /* The book takes its width from the page turner; its cover is drawn round it. */
       #book {
         height: 600px;
@@ -59,9 +68,25 @@
         box-sizing: border-box;
         padding: 36px 40px;
         overflow: hidden auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(122 74 34 / 45%) transparent;
         background: #e9d6aa
           radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 18%), transparent 60%);
         color: #2b2118;
+      }
+
+      /* The fold: each page darkens toward the spine, where two lie open. */
+      #book[data-zpt-pages="2"] .page[data-side="left"] {
+        box-shadow: inset -30px 0 30px -20px rgb(58 42 28 / 45%);
+      }
+
+      #book[data-zpt-pages="2"] .page[data-side="right"] {
+        box-shadow: inset 30px 0 30px -20px rgb(58 42 28 / 45%);
+      }
+
+      .page h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
       }
 
       .page h2 {
@@ -72,50 +97,56 @@
         color: #7a4a22;
       }
 
-      .page label {
-        display: block;
-        margin: 0 0 14px;
+      .page h1 ~ h2 {
+        margin-top: 22px;
       }
 
-      .page input[type="text"],
-      .page textarea,
-      .page select {
-        display: block;
-        box-sizing: border-box;
-        width: 100%;
-        padding: 4px 0;
-        border: 0;
-        border-bottom: 2px solid #7a4a22;
-        background: transparent;
-        color: inherit;
-        font: inherit;
+      .page p,
+      .page ul,
+      .page pre,
+      .page .table {
+        margin: 0 0 12px;
       }
 
-      .page textarea {
-        height: 190px;
-        resize: none;
+      .page ul {
+        padding-left: 18px;
       }
 
-      .clock {
+      .page code {
         font:
-          34px/1 ui-monospace,
+          0.86em ui-monospace,
           monospace;
       }
 
-      .seal {
-        width: 54px;
-        height: 54px;
-        margin: 24px 0;
-        border-radius: 50%;
-        background: #a3271f;
-        animation: pulse 1.6s ease-in-out infinite alternate;
+      .page pre {
+        padding: 10px 12px;
+        overflow-x: auto;
+        background: rgb(58 42 28 / 10%);
+        font:
+          12px/1.45 ui-monospace,
+          monospace;
       }
 
-      @keyframes pulse {
-        to {
-          transform: scale(1.35) rotate(40deg);
-          background: #d0642f;
-        }
+      .page pre code {
+        font: inherit;
+      }
+
+      /* A table wider than its page scrolls inside itself. */
+      .page .table {
+        overflow-x: auto;
+      }
+
+      .page table {
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .page th,
+      .page td {
+        padding: 4px 10px 4px 0;
+        border-bottom: 1px solid rgb(122 74 34 / 35%);
+        text-align: left;
+        vertical-align: top;
       }
     </style>
   </head>
@@ -149,50 +180,8 @@
     </div>
 
     <div class="room">
-      <div id="book" tabindex="0">
-        <section class="page">
-          <h2>You</h2>
-          <label>Name <input type="text" value="Izzy" /></label>
-          <label
-            >Theme
-            <select>
-              <option>Guild hall</option>
-              <option>Tavern</option>
-            </select>
-          </label>
-          <label><input type="checkbox" checked /> Show quests as a board</label>
-        </section>
-        <section class="page">
-          <h2>Write here</h2>
-          <label
-            >Type something and do not save it
-            <textarea>Half a quest, not kept anywhere.</textarea>
-          </label>
-          <p>Turn the page with this still in it.</p>
-        </section>
-        <section class="page">
-          <h2>The back of that leaf</h2>
-          <p>This clock keeps running while the leaf turns:</p>
-          <p class="clock">00:00.0</p>
-          <p>This seal never restarts:</p>
-          <div class="seal"></div>
-        </section>
-        <section class="page">
-          <h2>A list</h2>
-          <label><input type="checkbox" /> Film night</label>
-          <label><input type="checkbox" checked /> Climbing</label>
-          <label><input type="checkbox" /> Board games at mine</label>
-        </section>
-        <section class="page">
-          <h2>A long page</h2>
-          <p>A page is never taller than the book. This one scrolls inside itself.</p>
-          <div id="lines"></div>
-        </section>
-        <section class="page">
-          <h2>The last page</h2>
-          <label>Where <input type="text" placeholder="A place or a link" /></label>
-        </section>
-      </div>
+      <!-- Its pages are the README's sections, put here by plain.ts. -->
+      <div id="book" tabindex="0"></div>
     </div>
 
     <script type="module" src="./plain.ts"></script>

@@ -1,12 +1,15 @@
 /**
  * ─ A plain example ─
  *
- * The page turner over six ordinary pages, with no framework: live
- * things on the pages to carry through a turn, two buttons, and the
- * pages shown said in words.
+ * The page turner with no framework, over a book that is the package's
+ * own README: a page for each of its main headings, read when the
+ * example loads. Above the book, a few controls and what the book last
+ * said.
  */
 
+import readme from "../README.md?raw";
 import { PageTurner, type PageTurnerShape } from "../src/index.js";
+import { pagesOf } from "./markdown.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -23,21 +26,18 @@ const heard = need<HTMLElement>("#heard");
 const shape = need<HTMLSelectElement>("#shape");
 const duration = need<HTMLInputElement>("#duration");
 const fan = need<HTMLInputElement>("#fan");
-const clock = need<HTMLElement>(".clock");
-const lines = need<HTMLElement>("#lines");
 
-for (let line = 1; line <= 30; line++) {
-  const text = document.createElement("p");
-  text.textContent = `Line ${line} of a long page.`;
-  lines.append(text);
-}
+// Each page says which side of the fold it lies on, for the page's own CSS to shade it.
+pagesOf(readme).forEach((html, at) => {
+  const page = document.createElement("section");
+  page.className = "page";
+  page.dataset["side"] = at % 2 === 0 ? "left" : "right";
+  page.innerHTML = html;
+  book.append(page);
+});
 
-const startedAt = performance.now();
-setInterval(() => {
-  const seconds = (performance.now() - startedAt) / 1000;
-  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
-  clock.textContent = `${minutes}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
-}, 100);
+// "?bare" on the address shows the book alone.
+document.body.toggleAttribute("data-bare", new URLSearchParams(location.search).has("bare"));
 
 const turner = new PageTurner({ pages: ".page" });
 turner.attach(book);
