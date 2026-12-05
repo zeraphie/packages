@@ -33,7 +33,7 @@ import {
   spreadCount,
   spreadOf,
   uprightAt,
-  type PerView,
+  type PageTurnerPagesPerView,
   type Turn,
 } from "./leaves.js";
 import { buildMesh, canDrawPages } from "./mesh.js";
@@ -42,24 +42,24 @@ import type { PageTurnerOptions } from "./options.js";
 import { adoptStyles } from "./styles.js";
 import { EASES, turnDuration } from "./timing.js";
 import { WHEEL_LEAST, WHEEL_REST, scrollsFurther } from "./wheel.js";
-import type { BookView } from "./view.js";
+import type { BookView, PageTurnerView } from "./view.js";
 
 /**
  * What a `zpt-turn` event carries: the spread now lying open, from 0, how many there are, and
  * how many pages lie open at once.
  */
-export interface PageTurnDetail {
+export interface PageTurnerTurnDetail {
   /** The spread now lying open, from 0. */
   readonly spread: number;
   /** How many spreads the book has. */
   readonly spreads: number;
   /** How many pages lie open at once. */
-  readonly perView: PerView;
+  readonly pagesPerView: PageTurnerPagesPerView;
 }
 
 declare global {
   interface HTMLElementEventMap {
-    "zpt-turn": CustomEvent<PageTurnDetail>;
+    "zpt-turn": CustomEvent<PageTurnerTurnDetail>;
   }
 }
 
@@ -90,7 +90,7 @@ export class Book {
   private view: BookView;
   private readonly corners: readonly HTMLElement[];
   private readonly room = new ResizeObserver(() => this.fit());
-  private shows: PerView;
+  private shows: PageTurnerPagesPerView;
   private open = 0;
   private turning: Turning | undefined;
   /** The spread focus moved to during a turn, to turn to once it lands. */
@@ -132,7 +132,7 @@ export class Book {
       return corner;
     });
     book.append(...this.corners);
-    book.addEventListener("keydown", this.handleKey);
+    book.addEventListener("keydown", this.turnOnKeydown);
     book.addEventListener("focusin", this.follow);
     book.addEventListener("wheel", this.wheel, { passive: false });
     if (book.parentElement !== null) {
@@ -152,8 +152,13 @@ export class Book {
   }
 
   /** How many pages lie open at once. */
-  get perView(): PerView {
+  get pagesPerView(): PageTurnerPagesPerView {
     return this.shows;
+  }
+
+  /** How the book is drawn. */
+  get viewKind(): PageTurnerView {
+    return this.view.kind;
   }
 
   /** Takes the options as they now are, while the book is in use. */
@@ -190,7 +195,7 @@ export class Book {
   destroy(): void {
     this.turning = undefined;
     this.room.disconnect();
-    this.book.removeEventListener("keydown", this.handleKey);
+    this.book.removeEventListener("keydown", this.turnOnKeydown);
     this.book.removeEventListener("focusin", this.follow);
     this.book.removeEventListener("wheel", this.wheel);
     for (const corner of this.corners) {
@@ -218,7 +223,7 @@ export class Book {
   }
 
   /** How many pages the room shows, and the book capped at so many of the widest page. */
-  private fitting(): PerView {
+  private fitting(): PageTurnerPagesPerView {
     const parent = this.book.parentElement;
     const shows = parent === null ? 2 : pagesToShow(roomIn(parent), this.options.leastPageWidth);
     this.book.style.setProperty("--zpt-book-most", `${shows * this.options.mostPageWidth}px`);
@@ -377,8 +382,8 @@ export class Book {
 
   private tell(): void {
     this.book.dispatchEvent(
-      new CustomEvent<PageTurnDetail>("zpt-turn", {
-        detail: { spread: this.open, spreads: this.spreads, perView: this.shows },
+      new CustomEvent<PageTurnerTurnDetail>("zpt-turn", {
+        detail: { spread: this.open, spreads: this.spreads, pagesPerView: this.shows },
         bubbles: true,
         composed: true,
       })
@@ -421,7 +426,7 @@ export class Book {
   };
 
   /** Turns the book for a turning key; one meant for a control, or already taken, is left alone. */
-  readonly handleKey = (event: KeyboardEvent): void => {
+  readonly turnOnKeydown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || isForControl(event)) {
       return;
     }

@@ -7,10 +7,11 @@
  */
 
 import { Book } from "./book.js";
-import type { PerView } from "./leaves.js";
+import type { PageTurnerPagesPerView } from "./leaves.js";
 import { canDrawPages } from "./mesh.js";
 import { isMotionReduced } from "./motion.js";
 import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
+import type { PageTurnerView } from "./view.js";
 
 /** What a page turner is made with: which of the book's children are its pages, and any options. */
 export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
@@ -25,12 +26,12 @@ export interface PageTurnerConfig extends Partial<PageTurnerOptions> {
 }
 
 /** Where a turn goes: on or back by spreads, or to either end of the book. */
-export type TurnTo = "next" | "previous" | "first" | "last";
+export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
 
 /**
  * Turns the pages of a book like paper, each leaf the pages themselves.
  *
- * The book sends `zpt-turn`, with a `PageTurnDetail`, each time another spread comes to lie
+ * The book sends `zpt-turn`, with a `PageTurnerTurnDetail`, each time another spread comes to lie
  * open, and when it goes between two pages open and one.
  *
  * @example
@@ -136,38 +137,65 @@ export class PageTurner {
     this.element = undefined;
   }
 
-  /** The spread lying open, from 0; 0 with no book attached. */
+  /**
+   * The spread lying open, from 0.
+   *
+   * @throws With no book attached.
+   */
   get spread(): number {
-    return this.book?.spread ?? 0;
+    return this.attached("say its spread").spread;
   }
 
-  /** How many spreads the book has; 1 with no book attached. */
+  /**
+   * How many spreads the book has.
+   *
+   * @throws With no book attached.
+   */
   get spreads(): number {
-    return this.book?.spreads ?? 1;
+    return this.attached("say its spreads").spreads;
   }
 
-  /** How many pages lie open at once: 2, or 1 where two do not fit; 2 with no book attached. */
-  get perView(): PerView {
-    return this.book?.perView ?? 2;
+  /**
+   * How many pages lie open at once: 2, or 1 where two of the least page width do not fit.
+   *
+   * @throws With no book attached.
+   * @example
+   * turner.pagesPerView; // 2
+   */
+  get pagesPerView(): PageTurnerPagesPerView {
+    return this.attached("say its pages per view").pagesPerView;
+  }
+
+  /**
+   * How this book is drawn: `"mesh"` where the browser bends a leaf, else `"hinge"`. It is what
+   * this book got, where `PageTurner.canDrawPages()` is what the browser can do.
+   *
+   * @throws With no book attached.
+   * @example
+   * turner.view; // "mesh"
+   */
+  get view(): PageTurnerView {
+    return this.attached("say its view").viewKind;
   }
 
   /**
    * Turns the book. Past either end it turns to the end, and a turn across several spreads fans
-   * its leaves. Nothing happens during a turn, or with no book attached.
+   * its leaves. Nothing happens during a turn.
    *
    * @param to - Where to turn: `"next"` or `"previous"` by so many spreads, `"first"` or
    *   `"last"` to either end, or a spread by its number, from 0.
    * @param count - How many spreads `"next"` or `"previous"` goes; 1 when left out.
-   * @throws When `to` is neither a number nor one of the four it knows.
+   * @throws When `to` is neither a number nor one of the four it knows, and with no book
+   *   attached.
    * @example
    * turner.turn("next");
    * turner.turn("previous", 2);
    * turner.turn("last");
    * turner.turn(3);
    */
-  turn(to: TurnTo | number, count = 1): void {
+  turn(to: PageTurnerTurnTo | number, count = 1): void {
     if (typeof to === "number") {
-      this.book?.goTo(to);
+      this.attached("turn").goTo(to);
       return;
     }
     const by = { next: count, previous: -count, first: -Infinity, last: Infinity }[to];
@@ -177,7 +205,8 @@ export class PageTurner {
           "It turns to: next, previous, first, last, or a spread by its number."
       );
     }
-    this.book?.goTo(this.spread + by);
+    const book = this.attached("turn");
+    book.goTo(book.spread + by);
   }
 
   /**
@@ -215,15 +244,27 @@ export class PageTurner {
   /**
    * Turns the book for a turning key: the arrows, Page Up and Down, Space, Home and End. A key
    * meant for a control, or one already taken, is left alone. The book hears its own keys; pass
-   * this the keys pressed elsewhere, such as on the page around it.
+   * this the keys pressed elsewhere, such as on the page around it. With no book attached it
+   * does nothing.
    *
    * @param event - The `keydown` to act on.
    * @example
-   * document.addEventListener("keydown", turner.handleKey);
+   * document.addEventListener("keydown", turner.turnOnKeydown);
    */
-  readonly handleKey = (event: KeyboardEvent): void => {
-    this.book?.handleKey(event);
+  readonly turnOnKeydown = (event: KeyboardEvent): void => {
+    this.book?.turnOnKeydown(event);
   };
+
+  /** The book attached, for what cannot be done or said without one. */
+  private attached(to: string): Book {
+    if (this.book === undefined) {
+      throw new Error(
+        `The page turner has no book, so it cannot ${to}. ` +
+          "Attach one first: turner.attach(book)."
+      );
+    }
+    return this.book;
+  }
 
   /** Brings an attached book in line with a change to the config. */
   private apply(key: keyof PageTurnerConfig): void {

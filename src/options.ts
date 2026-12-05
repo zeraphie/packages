@@ -1,20 +1,20 @@
 /** How a turn moves through its time: slow at both ends, or fast first and slowing. */
-export type Ease = "in-out" | "out";
+export type PageTurnerEase = "in-out" | "out";
 
 /**
  * How a leaf bends where the browser can bend one: an arc, the whole leaf swinging on its hinge as
  * one bow, or a peel, the leaf rolling back over a crease from the corner held.
  */
-export type Shape = "arc" | "peel";
+export type PageTurnerShape = "arc" | "peel";
 
 /** What a user of the page turner sets. */
 export interface PageTurnerOptions {
   /** How a leaf bends where the browser can bend one. */
-  readonly shape: Shape;
+  readonly shape: PageTurnerShape;
   /** How long a whole turn takes, in milliseconds. */
   readonly duration: number;
   /** How a turn moves through its time. */
-  readonly ease: Ease;
+  readonly ease: PageTurnerEase;
   /** How far the leaf bows as it turns, in radians at its most; 0 is flat. */
   readonly bend: number;
   /** How far the dragged corner leads the rest of the leaf; 0 is none. */

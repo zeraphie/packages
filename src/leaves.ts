@@ -12,20 +12,20 @@
  */
 
 /** How many pages lie open at once. */
-export type PerView = 1 | 2;
+export type PageTurnerPagesPerView = 1 | 2;
 
 /** How many pages lie open at once in so much room: two when two of the least page width fit. */
-export function pagesToShow(room: number, leastPageWidth: number): PerView {
+export function pagesToShow(room: number, leastPageWidth: number): PageTurnerPagesPerView {
   return room >= 2 * leastPageWidth ? 2 : 1;
 }
 
 /** How many spreads a book of so many pages has; never fewer than one. */
-export function spreadCount(pages: number, perView: PerView): number {
+export function spreadCount(pages: number, perView: PageTurnerPagesPerView): number {
   return Math.max(1, Math.ceil(pages / perView));
 }
 
 /** How many leaves a book of so many pages has: one between each two spreads, and one at each end. */
-export function leafCount(pages: number, perView: PerView): number {
+export function leafCount(pages: number, perView: PageTurnerPagesPerView): number {
   return spreadCount(pages, perView) + 1;
 }
 
@@ -33,7 +33,7 @@ export function leafCount(pages: number, perView: PerView): number {
 export function leafPages(
   leaf: number,
   pages: number,
-  perView: PerView
+  perView: PageTurnerPagesPerView
 ): { readonly front: number | undefined; readonly back: number | undefined } {
   const front = perView === 2 ? 2 * leaf - 1 : leaf - 1;
   const back = 2 * leaf;
@@ -44,12 +44,12 @@ export function leafPages(
 }
 
 /** The spread a page lies open at. */
-export function spreadOf(page: number, perView: PerView): number {
+export function spreadOf(page: number, perView: PageTurnerPagesPerView): number {
   return Math.floor(page / perView);
 }
 
 /** The first page lying open at a spread. */
-export function firstPageOf(spread: number, perView: PerView): number {
+export function firstPageOf(spread: number, perView: PageTurnerPagesPerView): number {
   return spread * perView;
 }
 
@@ -80,7 +80,7 @@ export const OVER_THE_TOP = 0.6;
  * top edge toward the eye: half a circle over the top by {@link OVER_THE_TOP}, then the other half
  * round behind the book.
  */
-export function leafAngle(turned: number, perView: PerView): number {
+export function leafAngle(turned: number, perView: PageTurnerPagesPerView): number {
   if (perView === 2) {
     return -180 * turned;
   }
@@ -90,12 +90,12 @@ export function leafAngle(turned: number, perView: PerView): number {
 }
 
 /** Whether a leaf has gone over the top and behind the book, where the pages still open hide it. */
-export function isBehind(turned: number, perView: PerView): boolean {
+export function isBehind(turned: number, perView: PageTurnerPagesPerView): boolean {
   return perView === 1 && turned > OVER_THE_TOP;
 }
 
 /** How far over a leaf let go must lie to fall on rather than back: upright. */
-export function uprightAt(perView: PerView): number {
+export function uprightAt(perView: PageTurnerPagesPerView): number {
   return perView === 2 ? 0.5 : OVER_THE_TOP / 2;
 }
 
@@ -158,7 +158,7 @@ export function leafPose(
   leaves: number,
   spread: number,
   turn: Turn | undefined,
-  perView: PerView
+  perView: PageTurnerPagesPerView
 ): LeafPose {
   const at = turn?.leaves.indexOf(leaf) ?? -1;
   if (turn === undefined || at < 0) {

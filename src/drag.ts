@@ -7,7 +7,7 @@
  */
 
 import { OVER_THE_TOP } from "./leaves.js";
-import type { Shape } from "./options.js";
+import type { PageTurnerShape } from "./options.js";
 
 /** Which way a corner turns: right or left of the spine on a spread, bottom or top of one page. */
 export function dirForCorner(corner: string, perView: number): 1 | -1 {
@@ -50,7 +50,12 @@ export function dragProgress(geometry: TurnGeometry, x: number, y: number): numb
  * across the book, so the turn is how far across the pointer is. On one page the pointer can take
  * the leaf up and over the top, and no further: round behind the book it goes alone.
  */
-export function dragTurned(geometry: TurnGeometry, x: number, y: number, shape: Shape): number {
+export function dragTurned(
+  geometry: TurnGeometry,
+  x: number,
+  y: number,
+  shape: PageTurnerShape
+): number {
   const reach = geometry.isSpread ? 1 : OVER_THE_TOP;
   if (shape === "arc") {
     return reach * dragProgress({ ...geometry, dir: 1 }, x, y);

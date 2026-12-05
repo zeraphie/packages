@@ -13,8 +13,13 @@ export interface Pose {
   readonly options: PageTurnerOptions;
 }
 
+/** How a book is drawn: as a mesh that bends, or on flat leaves that hinge. */
+export type PageTurnerView = "mesh" | "hinge";
+
 /** A way of drawing a book: its pages are moved into it when it is built. */
 export interface BookView {
+  /** Which way of drawing this is. */
+  readonly kind: PageTurnerView;
   /** Draws the book as it stands. */
   pose(pose: Pose): void;
   /** Takes itself away and hands the pages back to the book, in order. */

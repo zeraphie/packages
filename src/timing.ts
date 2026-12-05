@@ -1,4 +1,4 @@
-import type { Ease } from "./options.js";
+import type { PageTurnerEase } from "./options.js";
 
 /** The least a turn takes, in milliseconds: a leaf let go a hair from rest still moves, not jumps. */
 const LEAST_TURN = 130;
@@ -22,7 +22,7 @@ export function easeInOutCubic(t: number): number {
 }
 
 /** The ease each option names. */
-export const EASES: Readonly<Record<Ease, (t: number) => number>> = {
+export const EASES: Readonly<Record<PageTurnerEase, (t: number) => number>> = {
   "in-out": easeInOutCubic,
   out: easeOutCubic,
 };

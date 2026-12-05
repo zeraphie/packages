@@ -9,14 +9,21 @@
  */
 
 import { place } from "./dom.js";
-import { isBehind, leafAngle, leafCount, leafPages, leafPose, type PerView } from "./leaves.js";
+import {
+  isBehind,
+  leafAngle,
+  leafCount,
+  leafPages,
+  leafPose,
+  type PageTurnerPagesPerView,
+} from "./leaves.js";
 import type { BookView } from "./view.js";
 
 /** Builds a book's leaves inside it, and moves its pages onto them. */
 export function buildHinge(
   book: HTMLElement,
   pages: readonly HTMLElement[],
-  perView: PerView
+  perView: PageTurnerPagesPerView
 ): BookView {
   book.dataset["zptPages"] = String(perView);
   book.dataset["zptView"] = "hinge";
@@ -49,6 +56,7 @@ export function buildHinge(
   }
 
   return {
+    kind: "hinge",
     pose({ spread, turn, options }) {
       leaves.forEach((leaf, at) => {
         const { turned, depth, isTurning } = leafPose(at, leaves.length, spread, turn, perView);

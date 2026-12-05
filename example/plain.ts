@@ -6,7 +6,7 @@
  * pages shown said in words.
  */
 
-import { PageTurner, type PageTurnDetail, type Shape } from "../src/index.js";
+import { PageTurner, type PageTurnerTurnDetail, type PageTurnerShape } from "../src/index.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -41,9 +41,9 @@ setInterval(() => {
 const turner = new PageTurner({ pages: ".page" });
 turner.attach(book);
 
-function say({ spread, spreads, perView }: PageTurnDetail): void {
+function say({ spread, spreads, pagesPerView }: PageTurnerTurnDetail): void {
   shown.textContent =
-    perView === 2
+    pagesPerView === 2
       ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
       : `Page ${spread + 1} of ${spreads}`;
   drawn.textContent =
@@ -51,14 +51,14 @@ function say({ spread, spreads, perView }: PageTurnDetail): void {
       ? "Drawn as a mesh: the leaf bends."
       : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
-say({ spread: turner.spread, spreads: turner.spreads, perView: turner.perView });
+say({ spread: turner.spread, spreads: turner.spreads, pagesPerView: turner.pagesPerView });
 book.addEventListener("zpt-turn", (event) => say(event.detail));
 
-shape.addEventListener("change", () => turner.set("shape", shape.value as Shape));
+shape.addEventListener("change", () => turner.set("shape", shape.value as PageTurnerShape));
 duration.addEventListener("input", () => turner.set("duration", Number(duration.value)));
 fan.addEventListener("input", () => turner.set("fanGap", Number(fan.value)));
 // The book hears keys pressed inside it; these are the ones pressed anywhere else on the page.
-document.addEventListener("keydown", turner.handleKey);
+document.addEventListener("keydown", turner.turnOnKeydown);
 need("#first").addEventListener("click", () => turner.turn("first"));
 need("#last").addEventListener("click", () => turner.turn("last"));
 need("#back").addEventListener("click", () => turner.turn("previous"));

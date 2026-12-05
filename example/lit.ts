@@ -10,7 +10,7 @@
 
 import { LitElement, css, html } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
-import { PageTurner, type PageTurnDetail, type Shape } from "../src/index.js";
+import { PageTurner, type PageTurnerTurnDetail, type PageTurnerShape } from "../src/index.js";
 
 /** What every page of the example shares: its paper, and room to scroll inside itself. */
 const sheet = css`
@@ -135,14 +135,14 @@ export class ExampleBook extends LitElement {
   `;
 
   @state() private shown = "";
-  @state() private shape: Shape = "arc";
+  @state() private shape: PageTurnerShape = "arc";
   @query(".book") private book!: HTMLElement;
   private readonly turner = new PageTurner();
 
   constructor() {
     super();
     // Keys pressed anywhere in the element turn the book, not only inside the book.
-    this.addEventListener("keydown", this.turner.handleKey);
+    this.addEventListener("keydown", this.turner.turnOnKeydown);
   }
 
   override firstUpdated(): void {
@@ -168,19 +168,19 @@ export class ExampleBook extends LitElement {
     this.say({
       spread: this.turner.spread,
       spreads: this.turner.spreads,
-      perView: this.turner.perView,
+      pagesPerView: this.turner.pagesPerView,
     });
   }
 
-  private say({ spread, spreads, perView }: PageTurnDetail): void {
+  private say({ spread, spreads, pagesPerView }: PageTurnerTurnDetail): void {
     this.shown =
-      perView === 2
+      pagesPerView === 2
         ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
         : `Page ${spread + 1} of ${spreads}`;
   }
 
   private pick(event: Event): void {
-    this.shape = (event.target as HTMLSelectElement).value as Shape;
+    this.shape = (event.target as HTMLSelectElement).value as PageTurnerShape;
     this.turner.set("shape", this.shape);
   }
 
@@ -203,7 +203,7 @@ export class ExampleBook extends LitElement {
         <div
           class="book"
           tabindex="0"
-          @zpt-turn=${(event: CustomEvent<PageTurnDetail>) => this.say(event.detail)}
+          @zpt-turn=${(event: CustomEvent<PageTurnerTurnDetail>) => this.say(event.detail)}
         >
           <zpt-example-page heading="You">
             <p>A page with a heading from a property, and this in its slot.</p>

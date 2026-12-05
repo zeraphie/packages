@@ -10,7 +10,14 @@
  */
 
 import { place } from "./dom.js";
-import { OVER_THE_TOP, leafAngle, leafCount, leafPages, leafPose, type PerView } from "./leaves.js";
+import {
+  OVER_THE_TOP,
+  leafAngle,
+  leafCount,
+  leafPages,
+  leafPose,
+  type PageTurnerPagesPerView,
+} from "./leaves.js";
 import { FRAGMENT, VERTEX } from "./mesh-shaders.js";
 import type { BookView, Pose } from "./view.js";
 
@@ -68,7 +75,7 @@ function colourOf(css: string): [number, number, number] | undefined {
 export function buildMesh(
   book: HTMLElement,
   pages: readonly HTMLElement[],
-  perView: PerView
+  perView: PageTurnerPagesPerView
 ): BookView {
   const canvas = document.createElement("canvas") as DrawingCanvas;
   const isTwo =
@@ -378,6 +385,7 @@ export function buildMesh(
   canvas.requestPaint();
 
   return {
+    kind: "mesh",
     pose(pose) {
       last = pose;
       draw();
