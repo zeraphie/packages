@@ -38,7 +38,8 @@ setInterval(() => {
   clock.textContent = `${minutes}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
 }, 100);
 
-const turner = new PageTurner(book, [...book.querySelectorAll<HTMLElement>(".page")]);
+const turner = new PageTurner({ pages: ".page" });
+turner.attach(book);
 
 function say({ spread, spreads, perView }: PageTurnDetail): void {
   shown.textContent =
@@ -51,16 +52,14 @@ function say({ spread, spreads, perView }: PageTurnDetail): void {
       : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
 say({ spread: turner.spread, spreads: turner.spreads, perView: turner.perView });
-book.addEventListener("z-page-turn", (event) => {
-  say((event as CustomEvent<PageTurnDetail>).detail);
-});
+book.addEventListener("z-page-turn", (event) => say(event.detail));
 
-shape.addEventListener("change", () => turner.configure({ shape: shape.value as Shape }));
-duration.addEventListener("input", () => turner.configure({ duration: Number(duration.value) }));
-fan.addEventListener("input", () => turner.configure({ fanGap: Number(fan.value) }));
+shape.addEventListener("change", () => turner.set("shape", shape.value as Shape));
+duration.addEventListener("input", () => turner.set("duration", Number(duration.value)));
+fan.addEventListener("input", () => turner.set("fanGap", Number(fan.value)));
 // The book hears keys pressed inside it; these are the ones pressed anywhere else on the page.
 document.addEventListener("keydown", turner.handleKey);
-need("#first").addEventListener("click", () => turner.goTo(0));
-need("#last").addEventListener("click", () => turner.goTo(turner.spreads - 1));
-need("#back").addEventListener("click", () => turner.turn(-1));
-need("#forward").addEventListener("click", () => turner.turn(1));
+need("#first").addEventListener("click", () => turner.turn("first"));
+need("#last").addEventListener("click", () => turner.turn("last"));
+need("#back").addEventListener("click", () => turner.turn("previous"));
+need("#forward").addEventListener("click", () => turner.turn("next"));

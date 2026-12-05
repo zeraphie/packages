@@ -9,9 +9,11 @@ export type Shape = "arc" | "peel";
 
 /** What a user of the page turner sets. */
 export interface PageTurnerOptions {
+  /** How a leaf bends where the browser can bend one. */
   readonly shape: Shape;
   /** How long a whole turn takes, in milliseconds. */
   readonly duration: number;
+  /** How a turn moves through its time. */
   readonly ease: Ease;
   /** How far the leaf bows as it turns, in radians at its most; 0 is flat. */
   readonly bend: number;
