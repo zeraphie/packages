@@ -12,6 +12,7 @@
 
 | Option           | Starts at | What it is                                                          |
 | ---------------- | --------- | ------------------------------------------------------------------- |
+| `shape`          | `arc`     | `arc` or `peel`: how a leaf bends where the browser can bend one    |
 | `duration`       | `760`     | A whole turn, in milliseconds                                       |
 | `ease`           | `in-out`  | `in-out` or `out`                                                   |
 | `bend`           | `0.9`     | How far the leaf bows, in radians at its most                       |

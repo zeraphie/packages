@@ -7,6 +7,7 @@
  */
 
 import { OVER_THE_TOP } from "./leaves.js";
+import type { Shape } from "./options.js";
 
 /** Which way a corner turns: right or left of the spine on a spread, bottom or top of one page. */
 export function dirForCorner(corner: string, perView: number): 1 | -1 {
@@ -44,15 +45,20 @@ export function dragProgress(geometry: TurnGeometry, x: number, y: number): numb
 }
 
 /**
- * How far over a dragged leaf lies, 0 to 1, with the pointer riding its free edge. On one page the
- * pointer can take it up and over the top, and no further: round behind the book it goes alone.
+ * How far over a dragged leaf lies, 0 to 1, with the pointer riding its free edge. An arc's edge
+ * goes round the hinge, so the turn is the angle the pointer is at; a peel's edge runs straight
+ * across the book, so the turn is how far across the pointer is. On one page the pointer can take
+ * the leaf up and over the top, and no further: round behind the book it goes alone.
  */
-export function dragTurned(geometry: TurnGeometry, x: number, y: number): number {
-  if (geometry.isSpread) {
-    const own = dragProgress(geometry, x, y);
-    return geometry.dir > 0 ? own : 1 - own;
+export function dragTurned(geometry: TurnGeometry, x: number, y: number, shape: Shape): number {
+  const reach = geometry.isSpread ? 1 : OVER_THE_TOP;
+  if (shape === "arc") {
+    return reach * dragProgress({ ...geometry, dir: 1 }, x, y);
   }
-  return OVER_THE_TOP * dragProgress({ ...geometry, dir: 1 }, x, y);
+  const from = geometry.isSpread
+    ? (x - geometry.left - geometry.width / 2) / (geometry.width / 2)
+    : (y - geometry.top) / geometry.height;
+  return (reach * (1 - Math.max(-1, Math.min(1, from)))) / 2;
 }
 
 /** How far a drag comes back before the leaf turns over, as a share of the turn: past a wobble. */

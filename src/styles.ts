@@ -100,6 +100,24 @@ const STYLES = `
     background: linear-gradient(to top, var(--zpt-shade-colour, rgb(40 25 10)), transparent 140%);
   }
 
+  /* The mesh's canvas reaches past the book, and only the pages in it are pressed. */
+  .zpt-canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .zpt-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--zpt-page-width);
+    height: var(--zpt-page-height);
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
   /* A corner takes a drag only while it has a leaf to turn. */
   .zpt-corner {
     position: absolute;

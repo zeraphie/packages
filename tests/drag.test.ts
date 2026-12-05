@@ -55,24 +55,39 @@ describe("dragTurned", () => {
   const pad = { isSpread: false, dir: 1 as const, left: 0, top: 100, width: 600, height: 800 };
 
   test("on a spread, says how far over the leaf lies whichever way it is turning", () => {
-    expect(dragTurned(spread, 700, 0)).toBe(0);
-    expect(dragTurned(spread, 100, 0)).toBeCloseTo(1, 12);
-    expect(dragTurned({ ...spread, dir: -1 }, 700, 0)).toBeCloseTo(0, 12);
-    expect(dragTurned({ ...spread, dir: -1 }, 100, 0)).toBeCloseTo(1, 12);
+    expect(dragTurned(spread, 700, 0, "arc")).toBe(0);
+    expect(dragTurned(spread, 100, 0, "arc")).toBeCloseTo(1, 12);
+    expect(dragTurned({ ...spread, dir: -1 }, 700, 0, "arc")).toBeCloseTo(0, 12);
+    expect(dragTurned({ ...spread, dir: -1 }, 100, 0, "arc")).toBeCloseTo(1, 12);
   });
 
   test("on one page, takes the leaf from the bottom to upright at the top edge", () => {
-    expect(dragTurned(pad, 0, 900)).toBe(0);
-    expect(dragTurned(pad, 0, 100)).toBeCloseTo(OVER_THE_TOP / 2, 12);
+    expect(dragTurned(pad, 0, 900, "arc")).toBe(0);
+    expect(dragTurned(pad, 0, 100, "arc")).toBeCloseTo(OVER_THE_TOP / 2, 12);
   });
 
   test("on one page, takes it no further than flat above the book", () => {
-    expect(dragTurned(pad, 0, -700)).toBeCloseTo(OVER_THE_TOP, 12);
-    expect(dragTurned(pad, 0, -5000)).toBeCloseTo(OVER_THE_TOP, 12);
+    expect(dragTurned(pad, 0, -700, "arc")).toBeCloseTo(OVER_THE_TOP, 12);
+    expect(dragTurned(pad, 0, -5000, "arc")).toBeCloseTo(OVER_THE_TOP, 12);
   });
 
   test("on one page, reads the same whichever way the leaf is turning", () => {
-    expect(dragTurned({ ...pad, dir: -1 }, 0, 100)).toBeCloseTo(OVER_THE_TOP / 2, 12);
+    expect(dragTurned({ ...pad, dir: -1 }, 0, 100, "arc")).toBeCloseTo(OVER_THE_TOP / 2, 12);
+  });
+
+  test("an arc follows the angle, so a quarter of the way across is a third of the turn", () => {
+    expect(dragTurned(spread, 550, 0, "arc")).toBeCloseTo(1 / 3, 12);
+  });
+
+  test("a peel follows the pointer straight across, so a quarter across is a quarter", () => {
+    expect(dragTurned(spread, 700, 0, "peel")).toBe(0);
+    expect(dragTurned(spread, 550, 0, "peel")).toBeCloseTo(0.25, 12);
+    expect(dragTurned(spread, 100, 0, "peel")).toBe(1);
+  });
+
+  test("a peel on one page follows the pointer up, no further than flat above the book", () => {
+    expect(dragTurned(pad, 0, 500, "peel")).toBeCloseTo(OVER_THE_TOP / 4, 12);
+    expect(dragTurned(pad, 0, -5000, "peel")).toBeCloseTo(OVER_THE_TOP, 12);
   });
 });
 

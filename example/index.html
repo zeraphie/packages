@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>z-page-turner: a plain example</title>
     <style>
+      /* The mesh's canvas reaches past the book; it should not make the window scroll sideways. */
+      html {
+        overflow-x: clip;
+      }
+
       body {
         margin: 0;
         padding: 16px;
@@ -116,7 +121,15 @@
     <div class="bar">
       <button id="back" type="button">Back</button>
       <button id="forward" type="button">Forward</button>
+      <label
+        >Shape
+        <select id="shape">
+          <option value="arc">Arc</option>
+          <option value="peel">Peel</option>
+        </select>
+      </label>
       <span id="shown"></span>
+      <span id="drawn"></span>
     </div>
 
     <div class="room">

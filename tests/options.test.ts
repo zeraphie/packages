@@ -4,6 +4,7 @@ import { DEFAULT_OPTIONS } from "../src/index.js";
 
 test("the starting options are the ones judged in the example, and the journal's page widths", () => {
   expect(DEFAULT_OPTIONS).toEqual({
+    shape: "arc",
     duration: 760,
     ease: "in-out",
     bend: 0.9,

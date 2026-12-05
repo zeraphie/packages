@@ -4,16 +4,26 @@
  * A book whose pages turn like paper. It is given an element to be the
  * book and the pages in reading order, and turns them by a call, the
  * turning keys, or a corner dragged: a drag turns the leaf as far as
- * the pointer, and finishes or falls back at halfway. Two pages lie
+ * the pointer, and finishes or falls back at upright. Two pages lie
  * open where two of the least page width fit the room the book is in,
  * and one where they do not. Focus that moves onto a page not lying
- * open turns the book to it, so Tab walks through every page.
+ * open turns the book to it, so Tab walks through every page. Where
+ * the browser can draw live pages into textures the leaf bends, as a
+ * mesh; elsewhere it turns flat, on a hinge.
  */
 
-import { dirForCorner, dragTurned, type TurnGeometry } from "./drag.js";
-import { buildHinge, type Hinge } from "./hinge.js";
+import {
+  dirForCorner,
+  dragTurned,
+  leanAt,
+  startLean,
+  type Lean,
+  type TurnGeometry,
+} from "./drag.js";
+import { buildHinge } from "./hinge.js";
 import { isForControl, keyIntent } from "./keys.js";
 import {
+  OVER_THE_TOP,
   firstPageOf,
   leafCount,
   leavesBetween,
@@ -24,10 +34,12 @@ import {
   type PerView,
   type Turn,
 } from "./leaves.js";
+import { buildMesh, canDrawPages } from "./mesh.js";
 import { isMotionReduced } from "./motion.js";
 import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 import { adoptStyles } from "./styles.js";
 import { EASES, turnDuration } from "./timing.js";
+import type { BookView } from "./view.js";
 
 /**
  * What a `z-page-turn` event carries: the spread now lying open, from 0, how many there are, and
@@ -40,6 +52,9 @@ export interface PageTurnDetail {
 }
 
 const CORNERS = ["tl", "tr", "bl", "br"] as const;
+
+/** How long a bent leaf takes to pass from one shape to its mirror, in milliseconds. */
+const SHAPE_TIME = 260;
 
 /** A turn under way, and the spreads it goes between. */
 interface Turning extends Turn {
@@ -64,8 +79,8 @@ function roomIn(element: Element): number {
  * comes to lie open, and when the book goes between two pages open and one.
  */
 export class PageTurner {
-  private readonly options: PageTurnerOptions;
-  private hinge: Hinge;
+  private options: PageTurnerOptions;
+  private view: BookView;
   private readonly corners: readonly HTMLElement[];
   private readonly room = new ResizeObserver(() => this.fit());
   private shows: PerView;
@@ -73,11 +88,16 @@ export class PageTurner {
   private turning: Turning | undefined;
   /** The spread focus moved to during a turn, to turn to once it lands. */
   private wanted: number | undefined;
+  /** The shape a bent leaf holds, and how far it has passed toward that shape's mirror, 0 to 1. */
+  private lean: Lean = startLean(1);
+  private mirror = 0;
+  private lead: 1 | -1 = 1;
+  private isPassing = false;
 
   /**
    * @param book - The element that becomes the book. It must be in a document, inside an element
    *   whose width is its own: that width is the room the book has.
-   * @param pages - The pages in reading order. They are moved onto the leaves.
+   * @param pages - The pages in reading order. They are moved into the book's leaves.
    * @param options - Any options to set apart from the ones it starts with.
    */
   constructor(
@@ -90,7 +110,7 @@ export class PageTurner {
     book.classList.add("zpt-book");
     book.style.setProperty("--zpt-corner-tint", String(this.options.cornerTint));
     this.shows = this.fitting();
-    this.hinge = buildHinge(book, pages, this.shows);
+    this.view = this.build();
     this.corners = CORNERS.map((name) => {
       const corner = document.createElement("div");
       corner.className = "zpt-corner";
@@ -122,6 +142,14 @@ export class PageTurner {
     return this.shows;
   }
 
+  /** Sets options while the book is in use; the ones not named stay as they are. */
+  configure(options: Partial<PageTurnerOptions>): void {
+    this.options = { ...this.options, ...options };
+    this.book.style.setProperty("--zpt-corner-tint", String(this.options.cornerTint));
+    this.fit();
+    this.pose();
+  }
+
   /** Turns to a spread; past either end it turns to the end. Nothing happens during a turn. */
   goTo(spread: number): void {
     const to = Math.max(0, Math.min(spread, this.spreads - 1));
@@ -134,7 +162,7 @@ export class PageTurner {
       this.tell();
       return;
     }
-    this.begin(to, 0);
+    this.begin(to, 0, 1);
     this.play(1);
   }
 
@@ -152,10 +180,22 @@ export class PageTurner {
     for (const corner of this.corners) {
       corner.remove();
     }
-    this.hinge.destroy();
+    this.view.destroy();
     this.book.classList.remove("zpt-book");
     this.book.style.removeProperty("--zpt-corner-tint");
     this.book.style.removeProperty("--zpt-book-most");
+  }
+
+  /** Builds what draws the book: the mesh where the browser can, and the hinge where it cannot. */
+  private build(): BookView {
+    if (canDrawPages()) {
+      try {
+        return buildMesh(this.book, this.pages, this.shows);
+      } catch {
+        // No WebGL after all: the book turns on the hinge.
+      }
+    }
+    return buildHinge(this.book, this.pages, this.shows);
   }
 
   /** How many pages the room shows, and the book capped at so many of the widest page. */
@@ -175,25 +215,42 @@ export class PageTurner {
     }
     this.turning = undefined;
     this.wanted = undefined;
-    this.hinge.destroy();
+    this.view.destroy();
     this.shows = shows;
     this.open = spreadOf(page, shows);
-    this.hinge = buildHinge(this.book, this.pages, shows);
-    // The corners stay the last of the book's children, after the new leaves.
+    this.view = this.build();
+    // The corners stay the last of the book's children, after what the view built.
     this.book.append(...this.corners);
     this.settle();
     this.tell();
   }
 
-  private begin(to: number, progress: number): void {
+  /** Starts a turn to a spread, a way through it, with one end of the leaf's free edge leading. */
+  private begin(to: number, progress: number, lead: 1 | -1): void {
     const from = this.open;
-    this.turning = { from, to, leaves: leavesBetween(from, to), dir: to > from ? 1 : -1, progress };
+    const dir = to > from ? 1 : -1;
+    this.turning = { from, to, leaves: leavesBetween(from, to), dir, progress };
+    this.lean = startLean(dir);
+    this.mirror = this.lean.isMirrored ? 1 : 0;
+    this.lead = lead;
     this.settle();
+  }
+
+  /** Draws the book as it stands. */
+  private pose(): void {
+    this.view.pose({
+      spread: this.open,
+      turn: this.turning,
+      // Eased, so the pass between the shapes starts and ends gently.
+      mirror: this.mirror * this.mirror * (3 - 2 * this.mirror),
+      lead: this.lead,
+      options: this.options,
+    });
   }
 
   /** Lays the book out as it now stands: its leaves, and which corners turn. */
   private settle(): void {
-    this.hinge.pose(this.open, this.turning, this.options.shade);
+    this.pose();
     for (const corner of this.corners) {
       const to = this.open + dirForCorner(corner.dataset["corner"] ?? "", this.shows);
       corner.toggleAttribute("data-turns", to >= 0 && to < this.spreads);
@@ -208,8 +265,30 @@ export class PageTurner {
   private setProgress(progress: number): void {
     if (this.turning !== undefined) {
       this.turning = { ...this.turning, progress };
-      this.hinge.pose(this.open, this.turning, this.options.shade);
+      this.pose();
     }
+  }
+
+  /** Passes a bent leaf toward the shape its lean asks for, a frame at a time, while a turn lasts. */
+  private pass(): void {
+    if (this.isPassing) {
+      return;
+    }
+    this.isPassing = true;
+    let before = performance.now();
+    const tick = (now: number) => {
+      const to = this.lean.isMirrored ? 1 : 0;
+      if (this.turning === undefined || this.mirror === to) {
+        this.isPassing = false;
+        return;
+      }
+      const step = (now - before) / SHAPE_TIME;
+      before = now;
+      this.mirror = Math.max(0, Math.min(1, this.mirror + Math.sign(to - this.mirror) * step));
+      this.pose();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   /** Plays the turn under way to its end or back to its start, then lets the book rest there. */
@@ -293,7 +372,8 @@ export class PageTurner {
     if (!(corner instanceof HTMLElement) || this.turning !== undefined || isMotionReduced()) {
       return;
     }
-    const dir = dirForCorner(corner.dataset["corner"] ?? "", this.shows);
+    const name = corner.dataset["corner"] ?? "";
+    const dir = dirForCorner(name, this.shows);
     const to = this.open + dir;
     if (to < 0 || to >= this.spreads) {
       return;
@@ -308,15 +388,22 @@ export class PageTurner {
       width: box.width,
       height: box.height,
     };
-    // The turn's own progress, from how far over the pointer holds the leaf.
-    const at = (moved: PointerEvent) => {
-      const turned = dragTurned(geometry, moved.clientX, moved.clientY);
-      return dir > 0 ? turned : 1 - turned;
-    };
-    this.begin(to, at(event));
+    const turnedAt = (moved: PointerEvent) =>
+      dragTurned(geometry, moved.clientX, moved.clientY, this.options.shape);
+    // The end of the free edge that is held leads: the bottom on two pages, the right on one.
+    const lead = (this.shows === 2 ? name.startsWith("b") : name.endsWith("r")) ? 1 : -1;
+    const first = turnedAt(event);
+    this.begin(to, dir > 0 ? first : 1 - first, lead);
     corner.setPointerCapture(event.pointerId);
     corner.toggleAttribute("data-held", true);
-    const move = (moved: PointerEvent) => this.setProgress(at(moved));
+    const move = (moved: PointerEvent) => {
+      const turned = turnedAt(moved);
+      // How far through its bend the leaf is: on one page the bend ends over the top.
+      const bent = this.shows === 2 ? turned : Math.min(1, turned / OVER_THE_TOP);
+      this.lean = leanAt(this.lean, bent, this.options.turnOverPast);
+      this.pass();
+      this.setProgress(dir > 0 ? turned : 1 - turned);
+    };
     const end = () => {
       corner.removeEventListener("pointermove", move);
       corner.removeEventListener("pointerup", end);

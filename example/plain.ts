@@ -6,7 +6,7 @@
  * pages shown said in words.
  */
 
-import { PageTurner, type PageTurnDetail } from "../src/index.js";
+import { PageTurner, type PageTurnDetail, type Shape } from "../src/index.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -18,6 +18,8 @@ function need<T extends Element>(selector: string): T {
 
 const book = need<HTMLElement>("#book");
 const shown = need<HTMLElement>("#shown");
+const drawn = need<HTMLElement>("#drawn");
+const shape = need<HTMLSelectElement>("#shape");
 const clock = need<HTMLElement>(".clock");
 const lines = need<HTMLElement>("#lines");
 
@@ -41,11 +43,16 @@ function say({ spread, spreads, perView }: PageTurnDetail): void {
     perView === 2
       ? `Pages ${spread * 2 + 1} and ${spread * 2 + 2}, spread ${spread + 1} of ${spreads}`
       : `Page ${spread + 1} of ${spreads}`;
+  drawn.textContent =
+    book.dataset["zptView"] === "mesh"
+      ? "Drawn as a mesh: the leaf bends."
+      : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
 say({ spread: turner.spread, spreads: turner.spreads, perView: turner.perView });
 book.addEventListener("z-page-turn", (event) => {
   say((event as CustomEvent<PageTurnDetail>).detail);
 });
 
+shape.addEventListener("change", () => turner.configure({ shape: shape.value as Shape }));
 need("#back").addEventListener("click", () => turner.turn(-1));
 need("#forward").addEventListener("click", () => turner.turn(1));

@@ -1,8 +1,15 @@
 /** How a turn moves through its time: slow at both ends, or fast first and slowing. */
 export type Ease = "in-out" | "out";
 
+/**
+ * How a leaf bends where the browser can bend one: an arc, the whole leaf swinging on its hinge as
+ * one bow, or a peel, the leaf rolling back over a crease from the corner held.
+ */
+export type Shape = "arc" | "peel";
+
 /** What a user of the page turner sets. */
 export interface PageTurnerOptions {
+  readonly shape: Shape;
   /** How long a whole turn takes, in milliseconds. */
   readonly duration: number;
   readonly ease: Ease;
@@ -26,6 +33,7 @@ export interface PageTurnerOptions {
 
 /** The options a page turner starts with. */
 export const DEFAULT_OPTIONS: PageTurnerOptions = {
+  shape: "arc",
   duration: 760,
   ease: "in-out",
   bend: 0.9,

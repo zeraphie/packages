@@ -8,49 +8,18 @@
  * goes over. A leaf is one flat plane: it turns, and does not bend.
  */
 
-import {
-  isBehind,
-  leafAngle,
-  leafCount,
-  leafPages,
-  leafPose,
-  type PerView,
-  type Turn,
-} from "./leaves.js";
-
-/** A book built as hinged leaves. */
-export interface Hinge {
-  /** Lays every leaf where the book's state puts it; `shade` is how dark a turning leaf gets, 0 to 1. */
-  pose(spread: number, turn: Turn | undefined, shade: number): void;
-  /** Takes the leaves away and hands the pages back to the book, in order. */
-  destroy(): void;
-}
-
-/**
- * Puts an element at the end of another. Where the browser can move it, it does, so what the
- * element holds keeps its state: focus, a running animation, a scroll.
- */
-function place(into: Element, moved: Element): void {
-  if ("moveBefore" in into && moved.isConnected && into.isConnected) {
-    try {
-      // A new parent the browser has not styled yet restarts animations moved into it.
-      void getComputedStyle(into).display;
-      into.moveBefore(moved, null);
-      return;
-    } catch {
-      // Not movable from where it is; it is put there afresh.
-    }
-  }
-  into.append(moved);
-}
+import { place } from "./dom.js";
+import { isBehind, leafAngle, leafCount, leafPages, leafPose, type PerView } from "./leaves.js";
+import type { BookView } from "./view.js";
 
 /** Builds a book's leaves inside it, and moves its pages onto them. */
 export function buildHinge(
   book: HTMLElement,
   pages: readonly HTMLElement[],
   perView: PerView
-): Hinge {
+): BookView {
   book.dataset["zptPages"] = String(perView);
+  book.dataset["zptView"] = "hinge";
   const leaves: HTMLElement[] = [];
   for (let at = 0; at < leafCount(pages.length, perView); at++) {
     const { front, back } = leafPages(at, pages.length, perView);
@@ -80,7 +49,7 @@ export function buildHinge(
   }
 
   return {
-    pose(spread, turn, shade) {
+    pose({ spread, turn, options }) {
       leaves.forEach((leaf, at) => {
         const { turned, depth, isTurning } = leafPose(at, leaves.length, spread, turn);
         const angle = leafAngle(turned, perView);
@@ -90,7 +59,7 @@ export function buildHinge(
         leaf.style.setProperty("--zpt-depth", String(isBehind(turned, perView) ? 0 : depth));
         leaf.style.setProperty(
           "--zpt-shade",
-          isTurning ? (Math.abs(Math.sin((Math.PI * angle) / 180)) * shade).toFixed(3) : "0"
+          isTurning ? (Math.abs(Math.sin((Math.PI * angle) / 180)) * options.shade).toFixed(3) : "0"
         );
       });
     },
@@ -102,6 +71,7 @@ export function buildHinge(
         leaf.remove();
       }
       delete book.dataset["zptPages"];
+      delete book.dataset["zptView"];
     },
   };
 }

@@ -26,6 +26,6 @@ export {
   type Turn,
 } from "./leaves.js";
 export { isMotionReduced } from "./motion.js";
-export { DEFAULT_OPTIONS, type Ease, type PageTurnerOptions } from "./options.js";
+export { DEFAULT_OPTIONS, type Ease, type PageTurnerOptions, type Shape } from "./options.js";
 export { PageTurner, type PageTurnDetail } from "./page-turner.js";
 export { EASES, easeInOutCubic, easeOutCubic, turnDuration } from "./timing.js";
