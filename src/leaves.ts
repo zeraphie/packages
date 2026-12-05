@@ -31,9 +31,9 @@ export function leafPages(
   };
 }
 
-/** The pages lying open at a spread. */
-export function openPages(spread: number, pages: number): number[] {
-  return [2 * spread, 2 * spread + 1].filter((page) => page < pages);
+/** The spread a page lies open at. */
+export function spreadOf(page: number): number {
+  return Math.floor(page / 2);
 }
 
 /**

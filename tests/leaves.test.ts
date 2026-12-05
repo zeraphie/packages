@@ -5,8 +5,8 @@ import {
   leafPages,
   leafPose,
   leavesBetween,
-  openPages,
   spreadCount,
+  spreadOf,
 } from "../src/index.js";
 
 describe("a book's leaves", () => {
@@ -32,9 +32,10 @@ describe("a book's leaves", () => {
     expect(leafPages(2, 5)).toEqual({ front: 3, back: 4 });
   });
 
-  test("names the pages lying open", () => {
-    expect(openPages(1, 6)).toEqual([2, 3]);
-    expect(openPages(2, 5)).toEqual([4]);
+  test("finds the spread a page lies open at", () => {
+    expect(spreadOf(0)).toBe(0);
+    expect(spreadOf(1)).toBe(0);
+    expect(spreadOf(4)).toBe(2);
   });
 });
 

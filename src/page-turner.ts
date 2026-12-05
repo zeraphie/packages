@@ -5,13 +5,15 @@
  * book and the pages in reading order, two to a spread, and turns them
  * by a call, the turning keys, or a corner dragged: a drag turns the
  * leaf as far as the pointer, and finishes or falls back at halfway.
- * Pages not lying open are inert.
+ * Focus that moves onto a page not lying open turns the book to it, so
+ * Tab walks through every page.
  */
 
 import { dirForCorner, dragProgress, type TurnGeometry } from "./drag.js";
 import { buildHinge, type Hinge } from "./hinge.js";
 import { isForControl, keyIntent } from "./keys.js";
-import { leafCount, leavesBetween, openPages, spreadCount, type Turn } from "./leaves.js";
+import { leafCount, leavesBetween, spreadCount, spreadOf, type Turn } from "./leaves.js";
+import { isMotionReduced } from "./motion.js";
 import { DEFAULT_OPTIONS, type PageTurnerOptions } from "./options.js";
 import { adoptStyles } from "./styles.js";
 import { EASES, turnDuration } from "./timing.js";
@@ -30,10 +32,6 @@ interface Turning extends Turn {
   readonly to: number;
 }
 
-function isMotionReduced(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /**
  * A book whose pages turn like paper, each leaf the pages themselves.
  *
@@ -46,6 +44,8 @@ export class PageTurner {
   private readonly corners: readonly HTMLElement[];
   private open = 0;
   private turning: Turning | undefined;
+  /** The spread focus moved to during a turn, to turn to once it lands. */
+  private wanted: number | undefined;
 
   /**
    * @param book - The element that becomes the book: two pages wide. It must be in a document.
@@ -73,6 +73,7 @@ export class PageTurner {
     });
     book.append(...this.corners);
     book.addEventListener("keydown", this.key);
+    book.addEventListener("focusin", this.follow);
     this.settle();
   }
 
@@ -111,13 +112,11 @@ export class PageTurner {
   destroy(): void {
     this.turning = undefined;
     this.book.removeEventListener("keydown", this.key);
+    this.book.removeEventListener("focusin", this.follow);
     for (const corner of this.corners) {
       corner.remove();
     }
     this.hinge.destroy();
-    for (const page of this.pages) {
-      page.inert = false;
-    }
     this.book.classList.remove("zpt-book");
     this.book.style.removeProperty("--zpt-corner-tint");
   }
@@ -128,13 +127,9 @@ export class PageTurner {
     this.settle();
   }
 
-  /** Lays the book out as it now stands: its leaves, which pages take input, which corners turn. */
+  /** Lays the book out as it now stands: its leaves, and which corners turn. */
   private settle(): void {
     this.hinge.pose(this.open, this.turning, this.options.shade);
-    const open = this.turning === undefined ? openPages(this.open, this.pages.length) : [];
-    this.pages.forEach((page, at) => {
-      page.inert = !open.includes(at);
-    });
     for (const corner of this.corners) {
       const to = this.open + dirForCorner(corner.dataset["corner"] ?? "", 2);
       corner.toggleAttribute("data-turns", to >= 0 && to < this.spreads);
@@ -173,6 +168,11 @@ export class PageTurner {
       if (hasTurned) {
         this.tell();
       }
+      const wanted = this.wanted;
+      this.wanted = undefined;
+      if (wanted !== undefined) {
+        this.goTo(wanted);
+      }
     };
     requestAnimationFrame(tick);
   }
@@ -186,6 +186,20 @@ export class PageTurner {
       })
     );
   }
+
+  /** Turns to the page focus has moved onto; during a turn, once it lands. */
+  private readonly follow = (event: FocusEvent): void => {
+    const path = event.composedPath();
+    const page = this.pages.findIndex((candidate) => path.includes(candidate));
+    if (page < 0) {
+      return;
+    }
+    if (this.turning === undefined) {
+      this.goTo(spreadOf(page));
+    } else {
+      this.wanted = spreadOf(page);
+    }
+  };
 
   private readonly key = (event: KeyboardEvent): void => {
     if (isForControl(event)) {
