@@ -16,6 +16,8 @@
 import {
   dirForCorner,
   dragTurned,
+  fallsOn,
+  type DragPoint,
   leanAt,
   startLean,
   type Lean,
@@ -33,7 +35,6 @@ import {
   pagesToShow,
   spreadCount,
   spreadOf,
-  uprightAt,
   type PageTurnerPagesPerView,
   type Turn,
 } from "./leaves.js";
@@ -528,9 +529,11 @@ export class Book {
     const lead = (this.shows === 2 ? name.startsWith("b") : name.endsWith("r")) ? 1 : -1;
     const first = turnedAt(event);
     this.begin(to, dir > 0 ? first : 1 - first, lead);
+    const points: DragPoint[] = [{ x: event.clientX, y: event.clientY, t: event.timeStamp }];
     corner.setPointerCapture(event.pointerId);
     corner.toggleAttribute("data-held", true);
     const move = (moved: PointerEvent) => {
+      points.push({ x: moved.clientX, y: moved.clientY, t: moved.timeStamp });
       const turned = turnedAt(moved);
       // How far through its bend the leaf is: on one page the bend ends over the top.
       const bent = this.shows === 2 ? turned : Math.min(1, turned / OVER_THE_TOP);
@@ -543,10 +546,7 @@ export class Book {
       corner.removeEventListener("pointerup", end);
       corner.removeEventListener("pointercancel", end);
       corner.toggleAttribute("data-held", false);
-      // Let go past upright it falls on; short of it, back.
-      const upright = uprightAt(this.shows);
-      const progress = this.turning?.progress ?? 0;
-      this.play(progress > (dir > 0 ? upright : 1 - upright) ? 1 : 0);
+      this.play(fallsOn(geometry, points, this.options.flickSpeed) ? 1 : 0);
     };
     corner.addEventListener("pointermove", move);
     corner.addEventListener("pointerup", end);

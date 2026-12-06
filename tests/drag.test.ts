@@ -1,6 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { dirForCorner, dragProgress, dragTurned, leanAt, startLean } from "../src/drag.js";
+import {
+  dirForCorner,
+  dragProgress,
+  dragTurned,
+  fallsOn,
+  leanAt,
+  speedOnward,
+  startLean,
+  type DragPoint,
+  type TurnGeometry,
+} from "../src/drag.js";
 import { OVER_THE_TOP } from "../src/leaves.js";
 
 describe("dirForCorner", () => {
@@ -123,5 +133,69 @@ describe("the lean of a dragged leaf", () => {
   test("takes its threshold from the option", () => {
     expect(dragged(1, [0.6, 0.5], 0.7).isMirrored).toBe(false);
     expect(dragged(1, [0.75, 0.6], 0.7).isMirrored).toBe(true);
+  });
+});
+
+describe("letting go", () => {
+  const page = (dir: 1 | -1): TurnGeometry => ({
+    isSpread: false,
+    dir,
+    left: 0,
+    top: 0,
+    width: 400,
+    height: 600,
+  });
+  const spread = (dir: 1 | -1): TurnGeometry => ({ ...page(dir), isSpread: true, width: 800 });
+  /** A slow drag: one point a second, so never a flick. */
+  const slow = (...places: [number, number][]): DragPoint[] =>
+    places.map(([x, y], index) => ({ x, y, t: index * 1000 }));
+
+  test("on one page, falls on once the pointer is half the book's height above the bottom corner", () => {
+    expect(fallsOn(page(1), slow([380, 590], [380, 280]), 0.4)).toBe(true);
+    expect(fallsOn(page(1), slow([380, 590], [380, 300]), 0.4)).toBe(false);
+  });
+
+  test("on one page, falls on once the pointer is half the book's height below the top corner", () => {
+    expect(fallsOn(page(-1), slow([380, 10], [380, 320]), 0.4)).toBe(true);
+    expect(fallsOn(page(-1), slow([380, 10], [380, 300]), 0.4)).toBe(false);
+  });
+
+  test("on a spread, falls on once the pointer is past the spine", () => {
+    expect(fallsOn(spread(1), slow([780, 590], [390, 590]), 0.4)).toBe(true);
+    expect(fallsOn(spread(1), slow([780, 590], [410, 590]), 0.4)).toBe(false);
+    expect(fallsOn(spread(-1), slow([20, 590], [410, 590]), 0.4)).toBe(true);
+  });
+
+  test("falls on short of halfway when flicked the turn's way", () => {
+    const flick: DragPoint[] = [
+      { x: 380, y: 590, t: 0 },
+      { x: 380, y: 560, t: 1000 },
+      { x: 380, y: 500, t: 1060 },
+    ];
+    expect(fallsOn(page(1), flick, 0.4)).toBe(true);
+    expect(fallsOn(page(1), flick, 2)).toBe(false);
+  });
+
+  test("falls back when flicked the other way, short of halfway", () => {
+    const back: DragPoint[] = [
+      { x: 380, y: 590, t: 0 },
+      { x: 380, y: 400, t: 1000 },
+      { x: 380, y: 500, t: 1060 },
+    ];
+    expect(fallsOn(page(1), back, 0.4)).toBe(false);
+  });
+
+  test("takes the speed from the last moves only", () => {
+    const points: DragPoint[] = [
+      { x: 780, y: 0, t: 0 },
+      { x: 500, y: 0, t: 50 },
+      { x: 500, y: 0, t: 1000 },
+      { x: 480, y: 0, t: 1050 },
+    ];
+    expect(speedOnward(spread(1), points)).toBeCloseTo(20 / 50, 9);
+  });
+
+  test("has no speed with one point", () => {
+    expect(speedOnward(page(1), [{ x: 0, y: 0, t: 0 }])).toBe(0);
   });
 });

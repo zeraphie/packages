@@ -98,3 +98,48 @@ export function leanAt(lean: Lean, progress: number, turnOverPast: number): Lean
     ? { isMirrored: false, far: progress }
     : { isMirrored: true, far };
 }
+
+/** A pointer's place on a drag, and when, in milliseconds. */
+export interface DragPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly t: number;
+}
+
+/** How far back a drag's last moves are taken for its speed, in milliseconds. */
+export const FLICK_WINDOW = 100;
+
+/**
+ * How fast a drag was going the turn's way as it was let go, in pixels per millisecond: across to
+ * the spine on a spread, up from a bottom corner or down from a top one on one page. Taken over its
+ * last {@link FLICK_WINDOW} milliseconds; 0 with fewer than two points in them.
+ */
+export function speedOnward(geometry: TurnGeometry, points: readonly DragPoint[]): number {
+  const last = points.at(-1);
+  const first = points.find(({ t }) => last !== undefined && last.t - t <= FLICK_WINDOW);
+  if (last === undefined || first === undefined || last.t <= first.t) {
+    return 0;
+  }
+  const moved = geometry.isSpread ? first.x - last.x : first.y - last.y;
+  return (moved * geometry.dir) / (last.t - first.t);
+}
+
+/**
+ * Whether a leaf let go falls on rather than back: past halfway, or flicked on. Halfway is the
+ * spine on a spread; on one page, half the book's height from the corner taken.
+ */
+export function fallsOn(
+  geometry: TurnGeometry,
+  points: readonly DragPoint[],
+  flickSpeed: number
+): boolean {
+  const from = points[0];
+  const at = points.at(-1);
+  if (from === undefined || at === undefined) {
+    return false;
+  }
+  const isPastHalfway = geometry.isSpread
+    ? (geometry.left + geometry.width / 2 - at.x) * geometry.dir > 0
+    : (from.y - at.y) * geometry.dir > geometry.height / 2;
+  return isPastHalfway || speedOnward(geometry, points) > flickSpeed;
+}

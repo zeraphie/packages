@@ -30,6 +30,8 @@ export interface PageTurnerConfig {
   readonly pageWidth?: Partial<PageTurnerPageWidth>;
   /** How far a drag goes, 0 to 1 of the turn, before coming back turns the leaf over. */
   readonly turnOverPast?: number;
+  /** How fast a leaf let go must be going the turn's way to fall on short of halfway, in pixels per millisecond. */
+  readonly flickSpeed?: number;
   /** How strong the tint is over a corner that turns, 0 to 1. */
   readonly cornerTint?: number;
   /** Whether the wheel turns the book, after scrolling a page that scrolls inside itself. */

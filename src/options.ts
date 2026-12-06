@@ -43,6 +43,8 @@ export interface PageTurnerOptions {
   readonly pageWidth: PageTurnerPageWidth;
   /** How far a drag goes, 0 to 1 of the turn, before coming back turns the leaf over. */
   readonly turnOverPast: number;
+  /** How fast a leaf let go must be going the turn's way to fall on short of halfway, in pixels per millisecond. */
+  readonly flickSpeed: number;
   /** How strong the tint is over a corner that turns, 0 to 1. */
   readonly cornerTint: number;
   /**
@@ -67,6 +69,7 @@ export const DEFAULT_OPTIONS: PageTurnerOptions = {
   // The journal on izelya.me: its narrowest page of a spread, and its widest.
   pageWidth: { min: 360, max: 500 },
   turnOverPast: 0.5,
+  flickSpeed: 0.4,
   cornerTint: 0.35,
   wheel: false,
 };

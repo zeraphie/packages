@@ -73,6 +73,7 @@ Given to `new PageTurner(config)`, and changed with `set` and `unset`.
 | `pageWidth.min`          | `360`       | The narrowest a page may be, in pixels; two lie open where two fit  |
 | `pageWidth.max`          | `500`       | The widest a page may be, in pixels; the book stops widening there  |
 | `turnOverPast`           | `0.5`       | How far a drag goes, 0 to 1, before coming back turns the leaf over |
+| `flickSpeed`             | `0.4`       | How fast a leaf let go short of halfway must go on, in px per ms    |
 | `cornerTint`             | `0.35`      | The tint over a corner that turns, 0 to 1                           |
 | `wheel`                  | `false`     | Whether the wheel turns the book, after scrolling a page that can   |
 

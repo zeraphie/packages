@@ -16,6 +16,7 @@ test("the starting options are the ones judged in the example, and the journal's
     },
     pageWidth: { min: 360, max: 500 },
     turnOverPast: 0.5,
+    flickSpeed: 0.4,
     cornerTint: 0.35,
     wheel: false,
   });
