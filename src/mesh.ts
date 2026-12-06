@@ -249,8 +249,12 @@ export function buildMesh(
     canvas.style.top = `${-above}px`;
     canvas.style.width = `${across}px`;
     canvas.style.height = `${down}px`;
-    canvas.style.setProperty("--zpt-page-width", `${width}px`);
-    canvas.style.setProperty("--zpt-page-height", `${height}px`);
+    // A sheet is a whole number of device pixels each way. A page half a pixel wide of that, as
+    // half an odd width is, has an image a pixel larger than the size the canvas gives for it,
+    // and the image then does not fit the texture made for it.
+    const whole = (length: number) => Math.floor(length * ratio) / ratio;
+    canvas.style.setProperty("--zpt-page-width", `${whole(width)}px`);
+    canvas.style.setProperty("--zpt-page-height", `${whole(height)}px`);
     canvas.width = Math.round(across * ratio);
     canvas.height = Math.round(down * ratio);
   }
