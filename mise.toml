@@ -1,3 +1,22 @@
+# Tool versions and tasks. The tasks are a thin layer over the bun scripts in package.json, which
+# work without mise. Each package adds its own mise.toml, with its own tasks, as it arrives.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["packages/*"]
+
 [tools]
 node = "26"
 bun = "1.4"
+
+[tasks.setup]
+description = "Take a fresh clone to a working repo: pinned tools, then dependencies"
+run = ["mise install --locked", "bun install --frozen-lockfile"]
+
+[tasks.check]
+description = "Every check: format, lint, types, tests, reuse and catalogue"
+run = "bun run check"
+
+[tasks.format]
+description = "Format the repo"
+run = "bun run format"

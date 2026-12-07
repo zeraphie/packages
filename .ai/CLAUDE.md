@@ -34,7 +34,7 @@ unprompted.**
 ## Key paths
 
 - `.ai/base.json`: the stack layers and options this project takes
-- `mise.toml`: the pinned tool versions
+- `mise.toml`: the pinned tool versions, and tasks over the bun scripts (`mise run setup`, `mise run check`)
 - `tools/reuse.config.ts`: the reuse table and the import rules, one
   table for every package
 - `.ai/CATALOGUE.md`: what's shared, written by `bun run catalogue`
