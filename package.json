@@ -14,9 +14,11 @@
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run reuse:check && bun run catalogue:check",
     "reuse:check": "bun run tools/check-reuse.ts",
     "catalogue": "bun run tools/build-catalogue.ts",
-    "catalogue:check": "bun run tools/build-catalogue.ts --check"
+    "catalogue:check": "bun run tools/build-catalogue.ts --check",
+    "version-packages": "changeset version && bun install"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@types/bun": "^1.4.5",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
