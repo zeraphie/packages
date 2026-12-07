@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.plan/
+.claude/rules/ai-usage/
+.claude/threads/
+*.local

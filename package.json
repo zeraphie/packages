@@ -1,0 +1,25 @@
+{
+  "name": "packages",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --pass-with-no-tests",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run reuse:check && bun run catalogue:check",
+    "reuse:check": "bun run tools/check-reuse.ts",
+    "catalogue": "bun run tools/build-catalogue.ts",
+    "catalogue:check": "bun run tools/build-catalogue.ts --check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2"
+  }
+}
