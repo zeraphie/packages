@@ -1,4 +1,4 @@
 {
-  "stacks": ["lit", "react"],
+  "stacks": ["astro", "lit", "react"],
   "options": []
 }

@@ -1,0 +1,67 @@
+---
+/**
+ * ─ The explorer's home ─
+ *
+ * One page on hexpunk's canvas: its tokens and element styles, its fonts,
+ * and hp-background behind everything as the site's background. The
+ * elements register in the browser only, since hexpunk cannot load at
+ * build time.
+ */
+
+import "@hexpunk/core/tokens.dark.css";
+import "@hexpunk/core/tokens.light.css";
+import "@hexpunk/core/elements.css";
+import fontsCss from "../../public/fonts/fonts.css?raw";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// The faces are declared inline, so the browser finds the font files while it reads the page
+// rather than after a stylesheet's round trip. fonts.css stays as hexpunk wrote it.
+const fontFaceCss = fontsCss.replaceAll('url("./', `url("${baseUrl}/fonts/`);
+
+// Only the faces the first screen always uses: Chakra Petch 400 for the body, 700 for headings,
+// Iceland for display. The rest load when a page uses them.
+const FONT_PRELOADS = ["chakra-petch-400.woff2", "chakra-petch-700.woff2", "iceland-400.woff2"];
+
+// Runs before the first paint, so a light theme never flashes dark: the stored choice, else the
+// system's. No attribute means hexpunk's dark default.
+const themeInit = `(function(){try{var s=localStorage.getItem('hp-theme');var t=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Packages</title>
+    {
+      FONT_PRELOADS.map((file) => (
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={`${baseUrl}/fonts/${file}`}
+          crossorigin
+        />
+      ))
+    }
+    <style is:inline set:html={fontFaceCss}></style>
+    <script is:inline set:html={themeInit}></script>
+    <style is:inline>
+      /* An element has no shadow DOM and no styles until it upgrades, so its light-DOM children
+       * would paint as plain content first. Inline, so it holds before the first paint. */
+      :not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <hp-background page></hp-background>
+    <main>
+      <h1>Packages</h1>
+    </main>
+    <script>
+      import "@hexpunk/core";
+    </script>
+  </body>
+</html>

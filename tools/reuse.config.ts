@@ -2,11 +2,13 @@ import type { ReuseConfig } from "./reuse.js";
 
 const PAGE_TURNER = "packages/z-page-turner";
 
-/** What the reuse check reads: every package's source, the shared pieces, and the import rules. */
+/** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
   mode: "robust",
   // One table for the repo; a row that holds for one package names it under `within`.
-  sources: ["packages"],
+  sources: ["packages", "src"],
+  // The explorer's pages are Astro files, so they are read beside the TypeScript.
+  pattern: "**/*.{ts,tsx,astro}",
   // Each package's source is offered, so a session sees what is already written before it writes.
   catalogue: { offered: [`${PAGE_TURNER}/src`] },
   table: [
