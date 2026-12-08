@@ -108,5 +108,9 @@ here first, then search the source, then write.
 
 ## src/utils
 
-**src/utils/packages.ts** (src/pages)
-- `findPackages()`: The packages in the repo, each with its examples, from the paths the site read.
+**src/utils/example-page.ts** (src/pages)
+- `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
+
+**src/utils/repo.ts** (src/pages)
+- `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
+- `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.

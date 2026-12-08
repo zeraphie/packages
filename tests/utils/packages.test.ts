@@ -20,7 +20,9 @@ describe("finding the packages", () => {
       examplePath("z-page-turner", "plain"),
       examplePath("z-page-turner", "lit"),
     ]);
-    expect(found).toEqual([{ name: "z-page-turner", examples: ["lit", "plain", "react"] }]);
+    expect(found).toEqual([
+      { name: "z-page-turner", folder: "z-page-turner", examples: ["lit", "plain", "react"] },
+    ]);
   });
 
   test("orders the examples as the package's index page links them", () => {
@@ -70,14 +72,14 @@ describe("finding the packages", () => {
       [examplePath("one", "plain"), examplePath("two", "lit")]
     );
     expect(found).toEqual([
-      { name: "z-one", examples: ["plain"] },
-      { name: "z-two", examples: ["lit"] },
+      { name: "z-one", folder: "one", examples: ["plain"] },
+      { name: "z-two", folder: "two", examples: ["lit"] },
     ]);
   });
 
   test("keeps a package with no examples, with none", () => {
     expect(findPackages({ [TURNER]: { name: "z-page-turner" } }, [])).toEqual([
-      { name: "z-page-turner", examples: [] },
+      { name: "z-page-turner", folder: "z-page-turner", examples: [] },
     ]);
   });
 
@@ -85,7 +87,7 @@ describe("finding the packages", () => {
     const found = findPackages({ [TURNER]: { name: "z-page-turner" } }, [
       examplePath("no-manifest", "plain"),
     ]);
-    expect(found).toEqual([{ name: "z-page-turner", examples: [] }]);
+    expect(found).toEqual([{ name: "z-page-turner", folder: "z-page-turner", examples: [] }]);
   });
 
   test("finds nothing in a repo with no packages", () => {

@@ -1,0 +1,63 @@
+/**
+ * ─ Reading an example page ─
+ *
+ * An example's own `index.html` is what the explorer shows of it, so no
+ * second copy is kept. This takes the page apart into what the explorer
+ * needs: the body to place in the preview, the stylesheets the head links,
+ * and the module scripts the body runs, each as a path from the repo root.
+ */
+
+/** An example page taken apart: its body without scripts, and the files it loads. */
+export interface ExamplePage {
+  /** The page's body, as HTML, with its scripts taken out. */
+  body: string;
+  /** The stylesheets its head links, in order, as paths from the repo root. */
+  stylesheets: string[];
+  /** The module scripts its body runs, in order, as paths from the repo root. */
+  entries: string[];
+}
+
+const BODY = /<body[^>]*>([\s\S]*)<\/body>/iu;
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/giu;
+const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
+
+/**
+ * Takes an example page apart, its links resolved against the page's own path.
+ *
+ * @param html The page's text.
+ * @param path The page's path from the repo root, such as
+ *   `/packages/z-page-turner/example/plain/index.html`.
+ * @throws {Error} When the page has no body, or a script with no `src` or of another type than
+ *   `module`, which the explorer could not run.
+ */
+export function readExamplePage(html: string, path: string): ExamplePage {
+  const body = BODY.exec(html)?.[1];
+  if (body === undefined) {
+    throw new Error(`${path} has no <body>; the explorer shows an example's body.`);
+  }
+
+  const entries = [...body.matchAll(SCRIPT)].map(([, attributes = "", inline = ""]) => {
+    const src = attributeOf(attributes, "src");
+    if (src === undefined || attributeOf(attributes, "type") !== "module" || inline.trim()) {
+      throw new Error(
+        `${path} has a script the explorer cannot run; give it as <script type="module" src="./entry.ts"></script>.`
+      );
+    }
+    return resolvedFrom(path, src);
+  });
+
+  const stylesheets = [...html.matchAll(STYLESHEET)].flatMap(([link]) => {
+    const href = attributeOf(link, "href");
+    return href === undefined ? [] : [resolvedFrom(path, href)];
+  });
+
+  return { body: body.replace(SCRIPT, "").trim(), stylesheets, entries };
+}
+
+function attributeOf(tag: string, name: string): string | undefined {
+  return new RegExp(`\\b${name}="([^"]*)"`, "u").exec(tag)?.[1];
+}
+
+function resolvedFrom(path: string, href: string): string {
+  return new URL(href, `file://${path}`).pathname;
+}

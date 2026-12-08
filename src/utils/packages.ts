@@ -8,9 +8,11 @@
  * `example/index.html` links them, so the explorer matches that page.
  */
 
-/** A package the explorer shows: its published name, and its examples by folder. */
+/** A package the explorer shows: its published name, its folder, and its examples by folder. */
 export interface FoundPackage {
   name: string;
+  /** The package's folder under `packages/`. */
+  folder: string;
   examples: string[];
 }
 
@@ -56,6 +58,7 @@ export function findPackages(
       const [, folder = ""] = matchPath(path, MANIFEST_PATH);
       return {
         name: nameOf(manifest, path),
+        folder,
         examples: inLinkOrder(examplesByFolder.get(folder) ?? [], linksByFolder.get(folder) ?? []),
       };
     })
