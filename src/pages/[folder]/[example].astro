@@ -5,11 +5,13 @@
  * One example of a package, run in hp-demo's preview from its own
  * `index.html`: the page's body is placed in the preview, its stylesheets
  * are inlined in a cascade layer over hexpunk's and scoped to the preview,
- * and its entry scripts are loaded in the browser.
+ * and its entry scripts are loaded in the browser. Above it the page says
+ * what the example is made with, and hp-demo's code area shows its entry.
  */
 
 import Layout from "../../components/Layout.astro";
 import { readExamplePage } from "../../utils/example-page.js";
+import { madeWith } from "../../utils/made-with.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
 
@@ -45,6 +47,23 @@ const linkedCss = page.stylesheets.map((sheet) => {
   return css;
 });
 
+// Each example's entry script, as text, to show in the code area and to read its framework from.
+const ENTRY_SOURCES = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+const entryCode = page.entries
+  .map((entry) => {
+    const source = ENTRY_SOURCES[entry];
+    if (source === undefined) {
+      throw new Error(`${path} loads ${entry}, which is not a script in the example's folder.`);
+    }
+    return source.trim();
+  })
+  .join("\n\n");
+
 // The example's own styles sit over hexpunk's and under the site's, kept to the preview.
 const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".example")}\n}`;
 ---
@@ -52,13 +71,24 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 <Layout title={`${name}: ${Astro.params.example}`}>
   <style is:inline slot="head" set:html={exampleCss}></style>
   <main>
+    <div class="made-with">
+      Made with
+      <hp-cell variant="content" size="sm">{madeWith(entryCode)}</hp-cell>
+    </div>
     <hp-demo>
       <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
+      <pre slot="code"><code>{entryCode}</code></pre>
     </hp-demo>
   </main>
 </Layout>
 
 <style>
+  .made-with {
+    display: flex;
+    align-items: center;
+    gap: var(--hp-sm);
+  }
+
   /* hp-demo lays its preview out as a row; the example takes the whole of it. */
   .example {
     flex: 1 1 100%;

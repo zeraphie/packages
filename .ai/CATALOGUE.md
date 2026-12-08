@@ -111,6 +111,9 @@ here first, then search the source, then write.
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
 
+**src/utils/made-with.ts** (src/pages)
+- `madeWith()`: The framework an example is made with, from its entry's source: the first framework it imports, or plain when it imports none.
+
 **src/utils/preview-css.ts** (src/components, src/pages)
 - `PREVIEW`: The selector of the element that holds an example's page in the explorer.
 - `scopedToPreview()`: An example's stylesheet scoped to the element that holds it, its rules for the page on that element.
