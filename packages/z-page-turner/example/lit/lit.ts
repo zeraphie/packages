@@ -3,9 +3,8 @@
  *
  * The page turner used the way an app's own element would: the book is
  * in the element's shadow root, its pages the README's sections, and the
- * element attaches a page turner to the book once it has drawn, takes
- * its events into its own state, hands it the keys it hears, and
- * detaches it when it leaves the page.
+ * element starts the demo once it has drawn, keeps what the book says in
+ * its own state, and stops it when it leaves the page.
  */
 
 import { LitElement, html, unsafeCSS } from "lit";
@@ -13,16 +12,17 @@ import { customElement, query, state } from "lit/decorators.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import readme from "../../README.md?raw";
 import { PageTurner, type PageTurnerShape } from "../../src/index.js";
+import { startDemo, type DemoWords } from "../shared/demo.js";
+import { SHAPES, SLIDERS, TURNS, markBare } from "../shared/knobs.js";
 import { pagesOf } from "../shared/markdown.js";
 import readmeBook from "../shared/readme-book.css?inline";
-import { pagesShown } from "../shared/shown.js";
 
 /** The README's sections, read once: every book drawn takes the same pages. */
 const PAGES = pagesOf(readme);
 
 /**
- * A book of the README in a Lit element, turned by the page turner, with buttons and the pages
- * shown said in words.
+ * A book of the README in a Lit element, turned by the page turner, with the demo's controls and
+ * what the book says.
  *
  * @cssproperty --example-paper - The pages.
  * @cssproperty --example-ink - Their words.
@@ -34,15 +34,11 @@ export class ExampleBook extends LitElement {
   // The same book styles as the other examples, taken into the shadow root.
   static override styles = unsafeCSS(readmeBook);
 
-  @state() private shown = "";
+  @state() private words: DemoWords = { shown: "", drawn: "", heard: "" };
   @query("#book") private book!: HTMLElement;
   private readonly turner = new PageTurner({ pages: ".page" });
-
-  constructor() {
-    super();
-    // Keys pressed anywhere in the element turn the book, not only inside the book.
-    this.addEventListener("keydown", this.turner.turnOnKeydown);
-  }
+  private readonly isBare = markBare();
+  private stop: (() => void) | undefined;
 
   override firstUpdated(): void {
     this.open();
@@ -50,7 +46,7 @@ export class ExampleBook extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // Put back on the page after it was taken off: the book is attached again.
+    // Put back on the page after it was taken off: the demo starts again.
     if (this.hasUpdated) {
       this.open();
     }
@@ -58,44 +54,54 @@ export class ExampleBook extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.turner.detach();
+    this.stop?.();
+    this.stop = undefined;
   }
 
-  /** Attaches the page turner to the book the template drew. */
   private open(): void {
-    this.turner.attach(this.book);
-    this.shown = pagesShown(this.turner.currentPage, this.turner.totalPages);
-  }
-
-  private pick(event: Event): void {
-    const shape = (event.target as HTMLSelectElement).value as PageTurnerShape;
-    this.turner.set("turnAnimation", { shape });
+    this.stop = startDemo(this.turner, this.book, (words) => (this.words = words));
   }
 
   override render() {
-    return html`<div class="bar">
-        <button type="button" @click=${() => this.turner.turn("first")}>First</button>
-        <button type="button" @click=${() => this.turner.turn("previous")}>Back</button>
-        <button type="button" @click=${() => this.turner.turn("next")}>Forward</button>
-        <button type="button" @click=${() => this.turner.turn("last")}>Last</button>
+    return html`<div class="demo" ?data-bare=${this.isBare}>
+      <div class="bar">
+        ${TURNS.map(
+          ({ label, to }) =>
+            html`<button type="button" @click=${() => this.turner.turn(to)}>${label}</button>`
+        )}
         <label
           >Shape
-          <select @change=${this.pick}>
-            <option value="arc">Arc</option>
-            <option value="peel">Peel</option>
+          <select
+            @change=${(event: Event) =>
+              this.turner.set("turnAnimation", {
+                shape: (event.target as HTMLSelectElement).value as PageTurnerShape,
+              })}
+          >
+            ${SHAPES.map(({ label, value }) => html`<option value=${value}>${label}</option>`)}
           </select>
         </label>
-        <span>${this.shown}</span>
+        ${SLIDERS.map(
+          ({ label, key, min, max, step, value }) =>
+            html`<label
+              >${label}
+              <input
+                type="range"
+                min=${min}
+                max=${max}
+                step=${step}
+                .value=${String(value)}
+                @input=${(event: Event) =>
+                  this.turner.set("turnAnimation", {
+                    [key]: Number((event.target as HTMLInputElement).value),
+                  })}
+            /></label>`
+        )}
+        <span>${this.words.shown}</span>
+        <span>${this.words.drawn}</span>
+        <span>${this.words.heard}</span>
       </div>
       <div class="room">
-        <div
-          id="book"
-          tabindex="0"
-          @zpt-turn-end=${({ detail }: HTMLElementEventMap["zpt-turn-end"]) =>
-            (this.shown = pagesShown(detail.to, detail.totalPages))}
-          @zpt-layout=${({ detail }: HTMLElementEventMap["zpt-layout"]) =>
-            (this.shown = pagesShown(detail.currentPage, detail.totalPages))}
-        >
+        <div id="book" tabindex="0">
           ${PAGES.map(
             // Which side of the fold each page lies on, for its CSS to shade it.
             (page, at) =>
@@ -104,6 +110,7 @@ export class ExampleBook extends LitElement {
               </section>`
           )}
         </div>
-      </div>`;
+      </div>
+    </div>`;
   }
 }
