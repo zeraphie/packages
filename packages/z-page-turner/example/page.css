@@ -1,0 +1,26 @@
+/* The page round every example: its colours, its type, and no sideways scroll. */
+
+/* The mesh's canvas reaches past the book; it should not make the window scroll sideways. */
+html {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #3b332b;
+  color: #eadfc8;
+  font:
+    15px/1.4 Georgia,
+    serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+/* The links between the examples. */
+p a {
+  color: inherit;
+}

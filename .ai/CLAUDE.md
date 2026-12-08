@@ -14,6 +14,8 @@ unprompted.**
   own, so it never reaches into another package's folder. What two
   packages share becomes a small workspace package of its own.
 - **No runtime dependencies** unless a package makes the case.
+- **Every package shows itself in use.** Its `example/` holds pages
+  that use it; they stay out of the published files.
 - **Release notes are written, not generated.** Each change carries a
   hand-written changeset; commits are history, not changelog.
 
@@ -24,7 +26,7 @@ unprompted.**
 ## Where things live
 
 - `packages/<name>/`: one published package, with its own `src/`,
-  `tests/`, `package.json` and `LICENSE`.
+  `tests/`, `example/`, `package.json`, `LICENSE` and `mise.toml`.
 - `tools/`: scripts that run across the whole repo, the reuse check
   among them.
 - Import rules, as `tools/reuse.config.ts` holds them: none yet. With

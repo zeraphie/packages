@@ -16,6 +16,7 @@ import {
   type PageTurnerShape,
   type PageTurnerTurnDetail,
 } from "../src/index.js";
+import { pagesShown } from "./shown.js";
 
 /** What every page of the example shares: its paper, and room to scroll inside itself. */
 const sheet = css`
@@ -174,9 +175,7 @@ export class ExampleBook extends LitElement {
   }
 
   private say(currentPage: readonly number[], totalPages: number): void {
-    // Pages count from 0; a reader counts from 1.
-    const open = currentPage.map((page) => page + 1).join(" and ");
-    this.shown = `${currentPage.length === 2 ? "Pages" : "Page"} ${open} of ${totalPages}`;
+    this.shown = pagesShown(currentPage, totalPages);
   }
 
   private pick(event: Event): void {
