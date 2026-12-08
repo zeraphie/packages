@@ -1,5 +1,7 @@
 # Tool versions and tasks. The tasks are a thin layer over the bun scripts in package.json, which
 # work without mise. Each package adds its own mise.toml, with its own tasks, as it arrives.
+# 2026.11.15 is the first mise that reads mise.lock, written at lockfile format 5.
+min_version = "2026.11.15"
 monorepo_root = true
 
 [monorepo]
