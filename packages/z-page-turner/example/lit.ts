@@ -109,10 +109,6 @@ export class ExampleNotes extends LitElement {
 export class ExampleBook extends LitElement {
   static override styles = css`
     :host {
-      --example-paper: #e9d6aa;
-      --example-ink: #2b2118;
-      --example-rule: #7a4a22;
-      --example-cover: #4a2f1f;
       display: block;
     }
 

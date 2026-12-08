@@ -1,5 +1,15 @@
 /* The page round every example: its colours, its type, and no sideways scroll. */
 
+/* The examples' colours, the one place each is written; a Lit element reads them through its shadow root. */
+:root {
+  --example-ground: #3b332b;
+  --example-text: #eadfc8;
+  --example-paper: #e9d6aa;
+  --example-ink: #2b2118;
+  --example-rule: #7a4a22;
+  --example-cover: #4a2f1f;
+}
+
 /* The mesh's canvas reaches past the book; it should not make the window scroll sideways. */
 html {
   overflow-x: clip;
@@ -8,8 +18,8 @@ html {
 body {
   margin: 0;
   padding: 16px;
-  background: #3b332b;
-  color: #eadfc8;
+  background: var(--example-ground);
+  color: var(--example-text);
   font:
     15px/1.4 Georgia,
     serif;
