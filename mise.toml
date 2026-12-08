@@ -6,7 +6,7 @@ monorepo_root = true
 config_roots = ["packages/*"]
 
 [tools]
-node = "26"
+node = "lts/lithium"
 bun = "1.4"
 
 [tasks.setup]
