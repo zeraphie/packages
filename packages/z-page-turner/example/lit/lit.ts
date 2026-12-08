@@ -1,104 +1,28 @@
 /**
  * ─ In a Lit element ─
  *
- * The page turner used the way an app's own element would: the book
- * and its pages are in the element's template, each page a Lit element
- * with a shadow root, and the element attaches a page turner to the
- * book once it has drawn, takes its event into its own state, hands it
- * the keys it hears, and detaches it when it leaves the page.
+ * The page turner used the way an app's own element would: the book is
+ * in the element's shadow root, its pages the README's sections, and the
+ * element attaches a page turner to the book once it has drawn, takes
+ * its events into its own state, hands it the keys it hears, and
+ * detaches it when it leaves the page.
  */
 
-import { LitElement, css, html } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
-import {
-  PageTurner,
-  type PageTurnerLayoutDetail,
-  type PageTurnerShape,
-  type PageTurnerTurnDetail,
-} from "../../src/index.js";
+import { LitElement, html, unsafeCSS } from "lit";
+import { customElement, query, state } from "lit/decorators.js";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
+import readme from "../../README.md?raw";
+import { PageTurner, type PageTurnerShape } from "../../src/index.js";
+import { pagesOf } from "../shared/markdown.js";
+import readmeBook from "../shared/readme-book.css?inline";
 import { pagesShown } from "../shared/shown.js";
 
-/** What every page of the example shares: its paper, and room to scroll inside itself. */
-const sheet = css`
-  :host {
-    display: block;
-    box-sizing: border-box;
-    padding: 36px 40px;
-    overflow: hidden auto;
-    background: var(--example-paper);
-    color: var(--example-ink);
-  }
-
-  h2 {
-    margin: 0 0 14px;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--example-rule);
-  }
-`;
+/** The README's sections, read once: every book drawn takes the same pages. */
+const PAGES = pagesOf(readme);
 
 /**
- * A page of the example book: a heading over whatever is put in it.
- *
- * @slot - The page's contents.
- * @cssproperty --example-paper - The page.
- * @cssproperty --example-ink - Its words.
- * @cssproperty --example-rule - Its heading.
- */
-@customElement("zpt-example-page")
-export class ExamplePage extends LitElement {
-  static override styles = sheet;
-
-  /** The page's heading. */
-  @property() heading = "";
-
-  override render() {
-    return html`<h2>${this.heading}</h2>
-      <slot></slot>`;
-  }
-}
-
-/**
- * A page that keeps state of its own: a count, and words typed and not kept anywhere else.
- *
- * @cssproperty --example-paper - The page.
- * @cssproperty --example-ink - Its words.
- * @cssproperty --example-rule - Its heading, and the line under its field.
- */
-@customElement("zpt-example-notes")
-export class ExampleNotes extends LitElement {
-  static override styles = [
-    sheet,
-    css`
-      textarea {
-        display: block;
-        box-sizing: border-box;
-        inline-size: 100%;
-        block-size: 140px;
-        margin-block-end: 14px;
-        border: 0;
-        border-block-end: 2px solid var(--example-rule);
-        background: transparent;
-        color: inherit;
-        font: inherit;
-        resize: none;
-      }
-    `,
-  ];
-
-  @state() private presses = 0;
-
-  override render() {
-    return html`<h2>State of its own</h2>
-      <textarea aria-label="Notes">Typed here, and kept nowhere else.</textarea>
-      <button type="button" @click=${() => this.presses++}>Pressed ${this.presses}</button>`;
-  }
-}
-
-/**
- * A book in a Lit element: six pages in its template, turned by the page turner, with buttons and
- * the pages shown said in words.
+ * A book of the README in a Lit element, turned by the page turner, with buttons and the pages
+ * shown said in words.
  *
  * @cssproperty --example-paper - The pages.
  * @cssproperty --example-ink - Their words.
@@ -107,39 +31,12 @@ export class ExampleNotes extends LitElement {
  */
 @customElement("zpt-example-book")
 export class ExampleBook extends LitElement {
-  static override styles = css`
-    :host {
-      display: block;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-block: 8px 28px;
-    }
-
-    /* The room the book has: as wide as the element. */
-    .room {
-      padding: 18px;
-    }
-
-    /* The book takes its width from the page turner; its cover is drawn round it. A press on its
-       paper gives it focus, so the turning keys reach it. */
-    .book {
-      block-size: 600px;
-      margin-inline: auto;
-      outline: none;
-      box-shadow: 0 0 0 18px var(--example-cover);
-      --zpt-paper: var(--example-paper);
-    }
-  `;
+  // The same book styles as the other examples, taken into the shadow root.
+  static override styles = unsafeCSS(readmeBook);
 
   @state() private shown = "";
-  @state() private shape: PageTurnerShape = "arc";
-  @query(".book") private book!: HTMLElement;
-  private readonly turner = new PageTurner();
+  @query("#book") private book!: HTMLElement;
+  private readonly turner = new PageTurner({ pages: ".page" });
 
   constructor() {
     super();
@@ -167,20 +64,16 @@ export class ExampleBook extends LitElement {
   /** Attaches the page turner to the book the template drew. */
   private open(): void {
     this.turner.attach(this.book);
-    this.say(this.turner.currentPage, this.turner.totalPages);
-  }
-
-  private say(currentPage: readonly number[], totalPages: number): void {
-    this.shown = pagesShown(currentPage, totalPages);
+    this.shown = pagesShown(this.turner.currentPage, this.turner.totalPages);
   }
 
   private pick(event: Event): void {
-    this.shape = (event.target as HTMLSelectElement).value as PageTurnerShape;
-    this.turner.set("turnAnimation", { shape: this.shape });
+    const shape = (event.target as HTMLSelectElement).value as PageTurnerShape;
+    this.turner.set("turnAnimation", { shape });
   }
 
   override render() {
-    return html`<nav>
+    return html`<div class="bar">
         <button type="button" @click=${() => this.turner.turn("first")}>First</button>
         <button type="button" @click=${() => this.turner.turn("previous")}>Back</button>
         <button type="button" @click=${() => this.turner.turn("next")}>Forward</button>
@@ -193,31 +86,23 @@ export class ExampleBook extends LitElement {
           </select>
         </label>
         <span>${this.shown}</span>
-      </nav>
+      </div>
       <div class="room">
         <div
-          class="book"
+          id="book"
           tabindex="0"
-          @zpt-turn-end=${({ detail }: CustomEvent<PageTurnerTurnDetail>) =>
-            this.say(detail.to, detail.totalPages)}
-          @zpt-layout=${({ detail }: CustomEvent<PageTurnerLayoutDetail>) =>
-            this.say(detail.currentPage, detail.totalPages)}
+          @zpt-turn-end=${({ detail }: HTMLElementEventMap["zpt-turn-end"]) =>
+            (this.shown = pagesShown(detail.to, detail.totalPages))}
+          @zpt-layout=${({ detail }: HTMLElementEventMap["zpt-layout"]) =>
+            (this.shown = pagesShown(detail.currentPage, detail.totalPages))}
         >
-          <zpt-example-page heading="You">
-            <p>A page with a heading from a property, and this in its slot.</p>
-            <label>Name <input type="text" value="Izzy" /></label>
-          </zpt-example-page>
-          <zpt-example-notes></zpt-example-notes>
-          <zpt-example-page heading="The back of that leaf">
-            <p>Turn back: the count and the words on the page before are as you left them.</p>
-          </zpt-example-page>
-          <zpt-example-notes></zpt-example-notes>
-          <zpt-example-page heading="A long page">
-            ${Array.from({ length: 30 }, (_, line) => html`<p>Line ${line + 1} of a long page.</p>`)}
-          </zpt-example-page>
-          <zpt-example-page heading="The last page">
-            <label>Where <input type="text" placeholder="A place or a link" /></label>
-          </zpt-example-page>
+          ${PAGES.map(
+            // Which side of the fold each page lies on, for its CSS to shade it.
+            (page, at) =>
+              html`<section class="page" data-side=${at % 2 === 0 ? "left" : "right"}>
+                ${unsafeHTML(page)}
+              </section>`
+          )}
         </div>
       </div>`;
   }
