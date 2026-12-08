@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>z-page-turner: a plain example</title>
+    <style>
+      /* The mesh's canvas reaches past the book; it should not make the window scroll sideways. */
+      html {
+        overflow-x: clip;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #3b332b;
+        color: #eadfc8;
+        font:
+          15px/1.4 Georgia,
+          serif;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+
+      .bar label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin: 8px 0 28px;
+      }
+
+      /* The room the book has: as wide as the window lets it be. */
+      .room {
+        padding: 18px;
+      }
+
+      /* The book alone, with "?bare" on the address: nothing above it, and room for a leaf to rise. */
+      body[data-bare] > :is(h1, p, .bar) {
+        display: none;
+      }
+
+      body[data-bare] .room {
+        padding-block: 110px;
+      }
+
+      /* The book takes its width from the page turner; its cover is drawn round it. */
+      #book {
+        height: 600px;
+        margin-inline: auto;
+        outline: none;
+        --zpt-paper: #e9d6aa;
+        box-shadow:
+          0 0 0 18px #4a2f1f,
+          0 18px 40px 18px rgb(0 0 0 / 50%);
+      }
+
+      .page {
+        box-sizing: border-box;
+        padding: 36px 40px;
+        overflow: hidden auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(122 74 34 / 45%) transparent;
+        background: #e9d6aa
+          radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 18%), transparent 60%);
+        color: #2b2118;
+      }
+
+      /* The fold: each page darkens toward the spine, where two lie open. */
+      #book[data-zpt-pages="2"] .page[data-side="left"] {
+        box-shadow: inset -30px 0 30px -20px rgb(58 42 28 / 45%);
+      }
+
+      #book[data-zpt-pages="2"] .page[data-side="right"] {
+        box-shadow: inset 30px 0 30px -20px rgb(58 42 28 / 45%);
+      }
+
+      .page h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+
+      .page h2 {
+        margin: 0 0 14px;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #7a4a22;
+      }
+
+      .page h1 ~ h2 {
+        margin-top: 22px;
+      }
+
+      .page p,
+      .page ul,
+      .page pre,
+      .page .table {
+        margin: 0 0 12px;
+      }
+
+      .page ul {
+        padding-left: 18px;
+      }
+
+      .page code {
+        font:
+          0.86em ui-monospace,
+          monospace;
+      }
+
+      .page pre {
+        padding: 10px 12px;
+        overflow-x: auto;
+        background: rgb(58 42 28 / 10%);
+        font:
+          12px/1.45 ui-monospace,
+          monospace;
+      }
+
+      .page pre code {
+        font: inherit;
+      }
+
+      /* A table wider than its page scrolls inside itself. */
+      .page .table {
+        overflow-x: auto;
+      }
+
+      .page table {
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .page th,
+      .page td {
+        padding: 4px 10px 4px 0;
+        border-bottom: 1px solid rgb(122 74 34 / 35%);
+        text-align: left;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>z-page-turner: a plain example</h1>
+    <p>
+      Drag a corner, or press the arrow keys, Home or End, anywhere but in a field or on a slider.
+      First and Last turn several leaves at once, fanned. Narrow the window and the book goes to one
+      page. <a href="./lit.html" style="color: inherit">The same in a Lit element</a>
+    </p>
+    <div class="bar">
+      <button id="first" type="button">First</button>
+      <button id="back" type="button">Back</button>
+      <button id="forward" type="button">Forward</button>
+      <button id="last" type="button">Last</button>
+      <label
+        >Shape
+        <select id="shape">
+          <option value="arc">Arc</option>
+          <option value="peel">Peel</option>
+        </select>
+      </label>
+      <label
+        >Time
+        <input id="duration" type="range" min="200" max="4000" step="20" value="760" />
+      </label>
+      <label>Fan <input id="fan" type="range" min="0" max="0.6" step="0.02" value="0.2" /></label>
+      <span id="shown"></span>
+      <span id="drawn"></span>
+      <span id="heard"></span>
+    </div>
+
+    <div class="room">
+      <!-- Its pages are the README's sections, put here by plain.ts. -->
+      <div id="book" tabindex="0"></div>
+    </div>
+
+    <script type="module" src="./plain.ts"></script>
+  </body>
+</html>
