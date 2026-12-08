@@ -33,9 +33,9 @@ body[data-bare] .room {
   height: 600px;
   margin-inline: auto;
   outline: none;
-  --zpt-paper: #e9d6aa;
+  --zpt-paper: var(--example-paper);
   box-shadow:
-    0 0 0 18px #4a2f1f,
+    0 0 0 18px var(--example-cover),
     0 18px 40px 18px rgb(0 0 0 / 50%);
 }
 
@@ -45,8 +45,9 @@ body[data-bare] .room {
   overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: rgb(122 74 34 / 45%) transparent;
-  background: #e9d6aa radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 18%), transparent 60%);
-  color: #2b2118;
+  background: var(--example-paper)
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 18%), transparent 60%);
+  color: var(--example-ink);
 }
 
 /* The fold: each page darkens toward the spine, where two lie open. */
@@ -68,7 +69,7 @@ body[data-bare] .room {
   font-size: 13px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #7a4a22;
+  color: var(--example-rule);
 }
 
 .page h1 ~ h2 {
