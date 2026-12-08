@@ -5,7 +5,7 @@
     "jsx": "preserve",
     "jsxImportSource": "astro"
   },
-  "include": [".astro/types.d.ts", "tools", "src"],
+  "include": [".astro/types.d.ts", "tools", "src", "tests"],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",

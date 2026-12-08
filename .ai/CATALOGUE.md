@@ -105,3 +105,8 @@ here first, then search the source, then write.
 - `WHEEL_REST`: A wheel turns once per notch: what comes within this many milliseconds is the same notch.
 - `WHEEL_LEAST`: The least a wheel must move to count, so a resting trackpad turns nothing.
 - `scrollsFurther()`: Whether something under a wheel event, inside an element, still scrolls the way the wheel is going: a page that scrolls inside itself, short of its end.
+
+## src/utils
+
+**src/utils/packages.ts** (src/pages)
+- `findPackages()`: The packages in the repo, each with its examples, from the paths the site read.
