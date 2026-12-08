@@ -4,10 +4,11 @@
  * An example's own `index.html` is what the explorer shows of it, so no
  * second copy is kept. This takes the page apart into what the explorer
  * needs: the body to place in the preview, the stylesheets the head links,
- * and the module scripts the body runs, each as a path from the repo root.
+ * the module scripts the body runs, each as a path from the repo root, and
+ * what the example says it is made with.
  */
 
-/** An example page taken apart: its body without scripts, and the files it loads. */
+/** An example page taken apart: its body without scripts, the files it loads, and what it is made with. */
 export interface ExamplePage {
   /** The page's body, as HTML, with its scripts taken out. */
   body: string;
@@ -15,11 +16,14 @@ export interface ExamplePage {
   stylesheets: string[];
   /** The module scripts its body runs, in order, as paths from the repo root. */
   entries: string[];
+  /** The framework the page names in its `<meta name="made-with">`, such as `Lit`. */
+  madeWith: string;
 }
 
 const BODY = /<body[^>]*>([\s\S]*)<\/body>/iu;
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/giu;
 const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
+const MADE_WITH = /<meta\b[^>]*\bname="made-with"[^>]*>/iu;
 
 /**
  * Takes an example page apart, its links resolved against the page's own path.
@@ -27,8 +31,9 @@ const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
  * @param html The page's text.
  * @param path The page's path from the repo root, such as
  *   `/packages/z-page-turner/example/plain/index.html`.
- * @throws {Error} When the page has no body, or a script with no `src` or of another type than
- *   `module`, which the explorer could not run.
+ * @throws {Error} When the page has no body, a script with no `src` or of another type than
+ *   `module`, which the explorer could not run, or no `<meta name="made-with">` naming its
+ *   framework.
  */
 export function readExamplePage(html: string, path: string): ExamplePage {
   const body = BODY.exec(html)?.[1];
@@ -51,7 +56,14 @@ export function readExamplePage(html: string, path: string): ExamplePage {
     return href === undefined ? [] : [resolvedFrom(path, href)];
   });
 
-  return { body: body.replace(SCRIPT, "").trim(), stylesheets, entries };
+  const madeWith = attributeOf(MADE_WITH.exec(html)?.[0] ?? "", "content")?.trim();
+  if (!madeWith) {
+    throw new Error(
+      `${path} does not say what it is made with; give its head <meta name="made-with" content="Lit" />, naming its framework, or Plain.`
+    );
+  }
+
+  return { body: body.replace(SCRIPT, "").trim(), stylesheets, entries, madeWith };
 }
 
 function attributeOf(tag: string, name: string): string | undefined {

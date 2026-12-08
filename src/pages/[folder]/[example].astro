@@ -11,7 +11,6 @@
 
 import Layout from "../../components/Layout.astro";
 import { readExamplePage } from "../../utils/example-page.js";
-import { madeWith } from "../../utils/made-with.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
 
@@ -47,7 +46,7 @@ const linkedCss = page.stylesheets.map((sheet) => {
   return css;
 });
 
-// Each example's entry script, as text, to show in the code area and to read its framework from.
+// Each example's entry script, as text, to show in the code area.
 const ENTRY_SOURCES = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
   eager: true,
   query: "?raw",
@@ -71,22 +70,116 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 <Layout title={`${name}: ${Astro.params.example}`}>
   <style is:inline slot="head" set:html={exampleCss}></style>
   <main>
-    <div class="made-with">
-      Made with
-      <hp-cell variant="content" size="sm">{madeWith(entryCode)}</hp-cell>
+    <div class="head">
+      <p class="made-with">
+        <span class="made-with-label">Made with</span>
+        <span class="made-with-hex">
+          <svg aria-hidden="true" viewBox="0 0 100 115.47">
+            <polygon points="50,3 97,30 97,85.4 50,112.4 3,85.4 3,30"></polygon>
+          </svg>
+          <span class="made-with-name">{page.madeWith}</span>
+        </span>
+      </p>
     </div>
-    <hp-demo>
-      <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
-      <pre slot="code"><code>{entryCode}</code></pre>
-    </hp-demo>
+    <section class="stage" aria-label="The example">
+      <hp-demo>
+        <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
+        <pre slot="code"><code>{entryCode}</code></pre>
+      </hp-demo>
+      <p class="running">
+        Running <code>example/{Astro.params.example}/</code>, live source. The preview keeps the
+        package's own look; the code below is this framework's entry.
+      </p>
+    </section>
   </main>
 </Layout>
 
 <style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: var(--hp-lg);
+  }
+
+  /* The page's head: the package and the example's title on the left, in a later change. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--hp-md);
+  }
+
   .made-with {
     display: flex;
     align-items: center;
+    gap: 10px;
+    margin: 0 0 0 auto;
+  }
+
+  .made-with-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+
+  /*
+   * A pointy-top hex in hexpunk's positive tone, drawn here: hp-cell's hex keeps
+   * its own outline colour, so it cannot take this stroke.
+   */
+  .made-with-hex {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 74px;
+  }
+
+  .made-with-hex svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .made-with-hex polygon {
+    fill: var(--hp-secondary-container);
+    stroke: var(--hp-secondary);
+    stroke-width: 5;
+  }
+
+  .made-with-name {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hp-on-secondary-container);
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
     gap: var(--hp-sm);
+  }
+
+  .stage hp-demo {
+    margin: 0;
+  }
+
+  .running {
+    margin: 0;
+    font-size: 13px;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .running code {
+    font-family: var(--hp-typo-mono-sm-font-family);
+    color: var(--hp-on-surface);
   }
 
   /* hp-demo lays its preview out as a row; the example takes the whole of it. */
