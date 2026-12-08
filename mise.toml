@@ -27,6 +27,10 @@ run = "mise run //packages/...:build"
 description = "Every check: format, lint, types, tests, reuse and catalogue"
 run = "bun run check"
 
+[tasks.catalogue]
+description = "Write .ai/CATALOGUE.md, the list of what is shared, from the doc comments"
+run = "bun run catalogue"
+
 [tasks.format]
 description = "Format the repo"
 run = "bun run format"
