@@ -10,6 +10,7 @@
 import readme from "../README.md?raw";
 import { PageTurner, type PageTurnerShape } from "../src/index.js";
 import { pagesOf } from "./markdown.js";
+import { pagesShown } from "./shown.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -48,8 +49,7 @@ function asRead(pages: readonly number[], joint: string): string {
 }
 
 function say(currentPage: readonly number[], totalPages: number): void {
-  const pages = `${currentPage.length === 2 ? "Pages" : "Page"} ${asRead(currentPage, " and ")}`;
-  shown.textContent = `${pages} of ${totalPages}`;
+  shown.textContent = pagesShown(currentPage, totalPages);
   drawn.textContent =
     turner.view === "mesh"
       ? "Drawn as a mesh: the leaf bends."

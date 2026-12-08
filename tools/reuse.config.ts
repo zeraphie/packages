@@ -1,10 +1,20 @@
 import type { ReuseConfig } from "./reuse.js";
 
+const PAGE_TURNER = "packages/z-page-turner";
+
 /** What the reuse check reads: every package's source, the shared pieces, and the import rules. */
 export default {
   mode: "robust",
   // One table for the repo; a row that holds for one package names it under `within`.
   sources: ["packages"],
-  // Empty until the first piece is shared; each row arrives with the piece it guards.
-  table: [],
+  table: [
+    {
+      what: "a test for reduced motion written by hand",
+      pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
+      home: `${PAGE_TURNER}/src/motion.ts`,
+      instead:
+        "isMotionReduced from motion.ts, or PageTurner.isMotionReduced() outside the package",
+      within: [PAGE_TURNER],
+    },
+  ],
 } satisfies ReuseConfig;

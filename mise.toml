@@ -10,8 +10,16 @@ node = "lts/lithium"
 bun = "1.4"
 
 [tasks.setup]
-description = "Take a fresh clone to a working repo: pinned tools, then dependencies"
-run = ["mise install --locked node bun", "bun install --frozen-lockfile"]
+description = "Take a fresh clone to a working repo: pinned tools, dependencies, then a first build"
+run = [
+  "mise install --locked node bun",
+  "bun install --frozen-lockfile",
+  "mise run //packages/...:build",
+]
+
+[tasks.build]
+description = "Build every package to its dist, skipping one whose sources have not changed"
+run = "mise run //packages/...:build"
 
 [tasks.check]
 description = "Every check: format, lint, types, tests, reuse and catalogue"
