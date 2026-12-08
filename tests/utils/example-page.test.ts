@@ -1,0 +1,70 @@
+import { describe, expect, test } from "bun:test";
+
+import { readExamplePage } from "../../src/utils/example-page.js";
+
+const PLAIN = "/packages/z-page-turner/example/plain/index.html";
+
+function page(head: string, body: string): string {
+  return `<!doctype html>\n<html lang="en">\n<head>${head}</head>\n<body>\n${body}\n</body>\n</html>`;
+}
+
+describe("reading an example page", () => {
+  test("takes the body, without its scripts", () => {
+    const read = readExamplePage(
+      page(
+        "",
+        '<h1>A book</h1>\n<div id="book"></div>\n<script type="module" src="./plain.ts"></script>'
+      ),
+      PLAIN
+    );
+    expect(read.body).toBe('<h1>A book</h1>\n<div id="book"></div>');
+  });
+
+  test("resolves the entry scripts against the page's folder, in order", () => {
+    const read = readExamplePage(
+      page(
+        "",
+        '<script type="module" src="./plain.ts"></script><script type="module" src="../shared/more.ts"></script>'
+      ),
+      PLAIN
+    );
+    expect(read.entries).toEqual([
+      "/packages/z-page-turner/example/plain/plain.ts",
+      "/packages/z-page-turner/example/shared/more.ts",
+    ]);
+  });
+
+  test("resolves the linked stylesheets, in order, and leaves other links out", () => {
+    const read = readExamplePage(
+      page(
+        '<link rel="icon" href="./icon.svg" /><link rel="stylesheet" href="../shared/page.css" /><link href="./own.css" rel="stylesheet">',
+        ""
+      ),
+      PLAIN
+    );
+    expect(read.stylesheets).toEqual([
+      "/packages/z-page-turner/example/shared/page.css",
+      "/packages/z-page-turner/example/plain/own.css",
+    ]);
+  });
+
+  test("keeps a body's attributes out of what it takes", () => {
+    expect(
+      readExamplePage(page("", "<p>Hi</p>").replace("<body>", '<body class="x">'), PLAIN).body
+    ).toBe("<p>Hi</p>");
+  });
+
+  test("refuses a page with no body", () => {
+    expect(() => readExamplePage("<p>no body</p>", PLAIN)).toThrow(Error);
+  });
+
+  test("refuses a script the explorer cannot run", () => {
+    expect(() => readExamplePage(page("", "<script>start();</script>"), PLAIN)).toThrow(Error);
+    expect(() => readExamplePage(page("", '<script src="./classic.js"></script>'), PLAIN)).toThrow(
+      Error
+    );
+    expect(() =>
+      readExamplePage(page("", '<script type="module" src="./a.ts">start();</script>'), PLAIN)
+    ).toThrow(Error);
+  });
+});
