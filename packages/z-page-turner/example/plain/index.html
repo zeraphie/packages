@@ -12,34 +12,13 @@
     <p>
       Drag a corner, or press the arrow keys, Home or End, anywhere but in a field or on a slider.
       First and Last turn several leaves at once, fanned. Narrow the window and the book goes to one
-      page. <a href="../">All examples</a> - <a href="../lit/">in a Lit element</a> -
-      <a href="../react/">in a React component</a>
+      page. Here, with no framework. <a href="../">All examples</a> -
+      <a href="../lit/">in a Lit element</a> - <a href="../react/">in a React component</a>
     </p>
-    <div class="bar">
-      <button id="first" type="button">First</button>
-      <button id="back" type="button">Back</button>
-      <button id="forward" type="button">Forward</button>
-      <button id="last" type="button">Last</button>
-      <label
-        >Shape
-        <select id="shape">
-          <option value="arc">Arc</option>
-          <option value="peel">Peel</option>
-        </select>
-      </label>
-      <label
-        >Time
-        <input id="duration" type="range" min="200" max="4000" step="20" value="760" />
-      </label>
-      <label>Fan <input id="fan" type="range" min="0" max="0.6" step="0.02" value="0.2" /></label>
-      <span id="shown"></span>
-      <span id="drawn"></span>
-      <span id="heard"></span>
-    </div>
-
-    <div class="room">
-      <!-- Its pages are the README's sections, put here by plain.ts. -->
-      <div id="book" tabindex="0"></div>
+    <!-- The bar and the book's pages are put here by plain.ts. -->
+    <div class="demo">
+      <div class="bar"></div>
+      <div class="room"><div id="book" tabindex="0"></div></div>
     </div>
 
     <script type="module" src="./plain.ts"></script>

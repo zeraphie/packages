@@ -19,12 +19,13 @@
   padding: 18px;
 }
 
-/* The book alone, with "?bare" on the address: nothing above it, and room for a leaf to rise. */
-body[data-bare] > :is(h1, p, .bar) {
+/* The book alone, with "?bare" on the address: no bar above it, and room for a leaf to rise. Each
+   example marks its own demo, which may sit in a shadow root. */
+.demo[data-bare] .bar {
   display: none;
 }
 
-body[data-bare] .room {
+.demo[data-bare] .room {
   padding-block: 110px;
 }
 
