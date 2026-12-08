@@ -7,6 +7,8 @@ export default {
   mode: "robust",
   // One table for the repo; a row that holds for one package names it under `within`.
   sources: ["packages"],
+  // Each package's source is offered, so a session sees what is already written before it writes.
+  catalogue: { offered: [`${PAGE_TURNER}/src`] },
   table: [
     {
       what: "a test for reduced motion written by hand",
