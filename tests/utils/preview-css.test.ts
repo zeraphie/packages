@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { scopedToPreview } from "../../src/utils/preview-css.js";
+import { scopedToPreview, stoppingAtPreview } from "../../src/utils/preview-css.js";
 
 /** The rules inside the scope the stylesheet comes back in. */
 function rulesOf(css: string): string {
@@ -58,8 +58,34 @@ describe("keeping an example's styles to its preview", () => {
     );
   });
 
+  test("reads a rule with a comment before it, whose words hold commas", () => {
+    expect(rulesOf("/* Its colours, its type. */\n:root { --a: 1; }")).toBe("\n:scope { --a: 1; }");
+  });
+
   test("leaves the values in a declaration alone", () => {
     const css = '.x { content: "body"; font-family: html; }';
     expect(rulesOf(css)).toBe(css);
+  });
+});
+
+describe("stopping the site's styles at the preview", () => {
+  test("scopes the stylesheet from the page down to the preview, not into it", () => {
+    expect(stoppingAtPreview("h1 { color: blue; }", ".example")).toBe(
+      "\n@scope (:root) to (.example) {\nh1 { color: blue; }\n}"
+    );
+  });
+
+  test("keeps keyframes outside the scope, steps and all", () => {
+    const css =
+      ".a { animation: in 1s; }\n@keyframes in { from { opacity: 0; } to { opacity: 1; } }\n.b { c: d; }";
+    expect(stoppingAtPreview(css, ".example")).toBe(
+      "@keyframes in { from { opacity: 0; } to { opacity: 1; } }\n@scope (:root) to (.example) {\n.a { animation: in 1s; }\n\n.b { c: d; }\n}"
+    );
+  });
+
+  test("keeps keyframes from minified CSS", () => {
+    expect(stoppingAtPreview("@keyframes a{0%{b:c}to{b:d}}.e{f:g}", ".example")).toBe(
+      "@keyframes a{0%{b:c}to{b:d}}\n@scope (:root) to (.example) {\n.e{f:g}\n}"
+    );
   });
 });
