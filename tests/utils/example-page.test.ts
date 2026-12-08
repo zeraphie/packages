@@ -4,8 +4,10 @@ import { readExamplePage } from "../../src/utils/example-page.js";
 
 const PLAIN = "/packages/z-page-turner/example/plain/index.html";
 
-function page(head: string, body: string): string {
-  return `<!doctype html>\n<html lang="en">\n<head>${head}</head>\n<body>\n${body}\n</body>\n</html>`;
+const MADE_WITH = '<meta name="made-with" content="Plain" />';
+
+function page(head: string, body: string, madeWith = MADE_WITH): string {
+  return `<!doctype html>\n<html lang="en">\n<head>${madeWith}${head}</head>\n<body>\n${body}\n</body>\n</html>`;
 }
 
 describe("reading an example page", () => {
@@ -52,6 +54,23 @@ describe("reading an example page", () => {
     expect(
       readExamplePage(page("", "<p>Hi</p>").replace("<body>", '<body class="x">'), PLAIN).body
     ).toBe("<p>Hi</p>");
+  });
+
+  test("takes what the page says it is made with", () => {
+    expect(readExamplePage(page("", ""), PLAIN).madeWith).toBe("Plain");
+    expect(
+      readExamplePage(page("", "", '<meta content=" Lit " name="made-with">'), PLAIN).madeWith
+    ).toBe("Lit");
+  });
+
+  test("refuses a page that does not say what it is made with", () => {
+    expect(() => readExamplePage(page("", "", ""), PLAIN)).toThrow(Error);
+    expect(() =>
+      readExamplePage(page("", "", '<meta name="made-with" content="" />'), PLAIN)
+    ).toThrow(Error);
+    expect(() =>
+      readExamplePage(page("", "", '<meta name="description" content="Lit" />'), PLAIN)
+    ).toThrow(Error);
   });
 
   test("refuses a page with no body", () => {
