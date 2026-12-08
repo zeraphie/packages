@@ -9,10 +9,10 @@
  */
 
 import { memo, useLayoutEffect, useRef, useState, type ReactElement } from "react";
-import readme from "../README.md?raw";
-import { PageTurner, type PageTurnerShape } from "../src/index.js";
-import { pagesOf } from "./markdown.js";
-import { pagesShown } from "./shown.js";
+import readme from "../../README.md?raw";
+import { PageTurner, type PageTurnerShape } from "../../src/index.js";
+import { pagesOf } from "../shared/markdown.js";
+import { pagesShown } from "../shared/shown.js";
 
 /** The README's sections, each a page of the book; memo keeps React from drawing them again. */
 const Pages = memo(function Pages(): ReactElement[] {

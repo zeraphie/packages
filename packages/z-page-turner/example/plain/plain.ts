@@ -7,10 +7,10 @@
  * said.
  */
 
-import readme from "../README.md?raw";
-import { PageTurner, type PageTurnerShape } from "../src/index.js";
-import { pagesOf } from "./markdown.js";
-import { pagesShown } from "./shown.js";
+import readme from "../../README.md?raw";
+import { PageTurner, type PageTurnerShape } from "../../src/index.js";
+import { pagesOf } from "../shared/markdown.js";
+import { pagesShown } from "../shared/shown.js";
 
 function need<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
