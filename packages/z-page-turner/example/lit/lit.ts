@@ -15,8 +15,8 @@ import {
   type PageTurnerLayoutDetail,
   type PageTurnerShape,
   type PageTurnerTurnDetail,
-} from "../src/index.js";
-import { pagesShown } from "./shown.js";
+} from "../../src/index.js";
+import { pagesShown } from "../shared/shown.js";
 
 /** What every page of the example shares: its paper, and room to scroll inside itself. */
 const sheet = css`

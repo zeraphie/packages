@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { pagesOf } from "../../example/markdown.js";
+import { pagesOf } from "../../../example/shared/markdown.js";
 
 describe("the README as pages", () => {
   test("starts a page at each second-level heading, with the title leading the first", () => {

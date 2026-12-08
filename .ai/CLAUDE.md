@@ -14,8 +14,9 @@ unprompted.**
   own, so it never reaches into another package's folder. What two
   packages share becomes a small workspace package of its own.
 - **No runtime dependencies** unless a package makes the case.
-- **Every package shows itself in use.** Its `example/` holds pages
-  that use it; they stay out of the published files.
+- **Every package shows itself in use.** Each example sits in a folder
+  of its own under `example/`, with what they share in
+  `example/shared/`; they stay out of the published files.
 - **Release notes are written, not generated.** Each change carries a
   hand-written changeset; commits are history, not changelog.
 
