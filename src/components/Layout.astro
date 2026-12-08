@@ -9,7 +9,9 @@
  * only, since hexpunk cannot load at build time.
  */
 
+import hexpunkElementsCss from "@hexpunk/core/elements.css?inline";
 import fontsCss from "../../public/fonts/fonts.css?raw";
+import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
 
 /** What a page gives the shell: its title. */
 interface Props {
@@ -17,6 +19,12 @@ interface Props {
 }
 
 const { title } = Astro.props;
+
+// hexpunk's element styles, underneath the repo's, and stopping at an example's preview: the
+// preview shows the example as it is alone, without hexpunk's headings, buttons and code.
+const elementsCss = `@layer hexpunk {
+${stoppingAtPreview(hexpunkElementsCss, PREVIEW)}
+}`;
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -56,6 +64,7 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       ))
     }
     <style is:inline set:html={fontFaceCss}></style>
+    <style is:inline set:html={elementsCss}></style>
     <script is:inline set:html={themeInit}></script>
     <style is:inline>
       /* An element has no shadow DOM and no styles until it upgrades, so its light-DOM children
@@ -78,5 +87,4 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
 <style is:global>
   @import "@hexpunk/core/tokens.dark.css" layer(hexpunk);
   @import "@hexpunk/core/tokens.light.css" layer(hexpunk);
-  @import "@hexpunk/core/elements.css" layer(hexpunk);
 </style>

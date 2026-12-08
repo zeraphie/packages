@@ -111,8 +111,10 @@ here first, then search the source, then write.
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
 
-**src/utils/preview-css.ts** (src/pages)
+**src/utils/preview-css.ts** (src/components, src/pages)
+- `PREVIEW`: The selector of the element that holds an example's page in the explorer.
 - `scopedToPreview()`: An example's stylesheet scoped to the element that holds it, its rules for the page on that element.
+- `stoppingAtPreview()`: A stylesheet for the whole site that stops at the preview, so an example shows without it.
 
 **src/utils/repo.ts** (src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
