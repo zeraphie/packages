@@ -5,13 +5,22 @@
  * One page on hexpunk's canvas: its tokens and element styles, its fonts,
  * and hp-background behind everything as the site's background. The
  * elements register in the browser only, since hexpunk cannot load at
- * build time.
+ * build time. It lists the repo's packages and their examples, read as
+ * the site builds.
  */
 
 import "@hexpunk/core/tokens.dark.css";
 import "@hexpunk/core/tokens.light.css";
 import "@hexpunk/core/elements.css";
 import fontsCss from "../../public/fonts/fonts.css?raw";
+import { findPackages } from "../utils/packages.js";
+
+const packages = findPackages(
+  import.meta.glob("/packages/*/package.json", { eager: true, import: "default" }),
+  Object.keys(
+    import.meta.glob("/packages/*/example/*/index.html", { eager: true, query: "?raw" })
+  )
+);
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -59,6 +68,18 @@ const themeInit = `(function(){try{var s=localStorage.getItem('hp-theme');var t=
     <hp-background page></hp-background>
     <main>
       <h1>Packages</h1>
+      {
+        packages.map((found) => (
+          <section>
+            <h2>{found.name}</h2>
+            <ul>
+              {found.examples.map((example) => (
+                <li>{example}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
     </main>
     <script>
       import "@hexpunk/core";
