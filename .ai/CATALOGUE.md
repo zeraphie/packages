@@ -5,3 +5,103 @@ Listed is what is shared: every name a file in another folder takes,
 and every name in a folder that exists to be taken. Grouped by folder,
 then file; a file's takers are the folders that take from it. Look
 here first, then search the source, then write.
+
+## packages/z-page-turner/src
+
+**packages/z-page-turner/src/book.ts**
+- `PageTurnerTurnDetail`: What `zpt-turn-start` and `zpt-turn-end` carry: the pages a turn leaves and the pages it goes to, each counted from 0 and two or one, so the two say which way it went.
+- `PageTurnerLayoutDetail`: What `zpt-layout` carries: the pages lying open, and how many lie open at once, now that the book has gone between two pages and one.
+- `Book`: An element as a book whose pages turn, from when it is made until it is destroyed.
+
+**packages/z-page-turner/src/config.ts** (packages/z-page-turner)
+- `PageTurnerConfig`: What a page turner is made with: which of the book's children are its pages, and any options.
+- `PageTurnerSetting`: What `set` takes for a key of the config: its value, or for a group any of its values.
+- `configWith()`: A config with one thing in it set.
+- `optionsOf()`: The options a config comes to: the usual ones, with what the config holds over them.
+
+**packages/z-page-turner/src/dom.ts**
+- `place()`: Puts an element at the end of another.
+
+**packages/z-page-turner/src/drag.ts** (packages/z-page-turner)
+- `dirForCorner()`: Which way a corner turns: right or left of the spine on a spread, bottom or top of one page.
+- `TurnGeometry`: One turn's fixed geometry, as the drag needs it.
+- `dragProgress()`: How far a dragged leaf has turned, 0 to 1.
+- `dragTurned()`: How far over a dragged leaf lies, 0 to 1, with the pointer riding its free edge.
+- `Lean`: The shape a dragged leaf holds, and the furthest its drag has gone the way of that shape.
+- `startLean()`: The lean a drag starts with: a turn forward from the right, its mirror from the left.
+- `leanAt()`: The lean once a drag reaches a point of the turn, 0 to 1.
+- `DragPoint`: A pointer's place on a drag, and when, in milliseconds.
+- `FLICK_WINDOW`: How far back a drag's last moves are taken for its speed, in milliseconds.
+- `speedOnward()`: How fast a drag was going the turn's way as it was let go, in pixels per millisecond: across to the spine on a spread, up from a bottom corner or down from a top one on one page.
+- `fallsOn()`: Whether a leaf let go falls on rather than back: past halfway, or flicked on.
+
+**packages/z-page-turner/src/hinge.ts**
+- `buildHinge()`: Builds a book's leaves inside it, and moves its pages onto them.
+
+**packages/z-page-turner/src/keys.ts** (packages/z-page-turner)
+- `KeyIntent`: What a key asks of the book.
+- `keyIntent()`: The turning keys as what they ask; null for every other key.
+- `isForControl()`: Whether a key is meant for what it was pressed on: typing in a field, or Space on a button.
+
+**packages/z-page-turner/src/leaves.ts** (packages/z-page-turner)
+- `PageTurnerPagesPerView`: How many pages lie open at once.
+- `pagesToShow()`: How many pages lie open at once in so much room: two when two of the least page width fit.
+- `spreadCount()`: How many spreads a book of so many pages has; never fewer than one.
+- `leafCount()`: How many leaves a book of so many pages has: one between each two spreads, and one at each end.
+- `leafPages()`: The pages on a leaf, front and back; undefined where the book has no such page.
+- `endsOnBlank()`: Whether a book ends on a blank page: two pages lie open and its pages are odd in number, so its last page has an empty side beside it.
+- `spreadOf()`: The spread a page lies open at.
+- `firstPageOf()`: The first page lying open at a spread.
+- `pagesOpenAt()`: The pages lying open at a spread, from 0: two, or one where one lies open or the book ends.
+- `leavesBetween()`: The leaves that turn between two spreads, in the order they lift: turning forward lifts the nearest leaf on the right first, turning back the nearest on the left.
+- `OVER_THE_TOP`: The share of a one-page turn a leaf spends swinging up and over the top edge.
+- `leafAngle()`: The angle a leaf stands at, in degrees, for how far over it lies, 0 to 1.
+- `isBehind()`: Whether a leaf has gone over the top and behind the book, where the pages still open hide it.
+- `uprightAt()`: How far over a leaf let go must lie to fall on rather than back: upright.
+- `Turn`: A turn under way.
+- `fannedProgress()`: How far one of several leaves turning together has gone its own way, 0 to 1, when the whole turn has gone `progress`.
+- `fannedLength()`: How long a turn of several leaves lasts, in turns of one leaf.
+- `LeafPose`: Where a leaf is at a moment.
+- `leafPose()`: Where a leaf is, with the book open at a spread or a turn under way.
+
+**packages/z-page-turner/src/mesh-shaders.ts**
+- `VERTEX`: Where each point of a sheet goes, and how it is lit.
+- `FRAGMENT`: What colour each point of a sheet is: its page, shaded, with the leaf's shadow on flat pages.
+
+**packages/z-page-turner/src/mesh.ts**
+- `canDrawPages()`: Whether this browser can draw live elements into WebGL textures.
+- `buildMesh()`: Builds a book as a mesh inside it, and moves its pages into the canvas.
+
+**packages/z-page-turner/src/motion.ts**
+- `isMotionReduced()`: Whether this browser asks for less motion.
+
+**packages/z-page-turner/src/options.ts** (packages/z-page-turner)
+- `PageTurnerEase`: How a turn moves through its time: slow at both ends, or fast first and slowing.
+- `PageTurnerShape`: How a leaf bends where the browser can bend one: an arc, the whole leaf swinging on its hinge as one bow, or a peel, the leaf rolling back over a crease from the corner held.
+- `PageTurnerTurnAnimation`: How a leaf turns: its shape, its time, and how it is bent and lit on the way.
+- `PageTurnerPageWidth`: How wide a page may be, in pixels.
+- `PageTurnerOptions`: What a user of the page turner sets.
+- `DEFAULT_OPTIONS`: The options a page turner starts with.
+
+**packages/z-page-turner/src/page-turner.ts**
+- `PageTurnerTurnTo`: Where a turn goes: on or back by turns, or to either end of the book.
+- `PageTurner`: Turns the pages of a book like paper, each leaf the pages themselves.
+
+**packages/z-page-turner/src/styles.ts**
+- `adoptStyles()`: Gives a document or a shadow root the book's styles, once.
+
+**packages/z-page-turner/src/timing.ts** (packages/z-page-turner)
+- `turnDuration()`: How long a turn takes from partway, in milliseconds: its share of a whole turn, but no less than the least.
+- `easeOutCubic()`: A cubic ease out, from 0 to 1.
+- `easeInOutCubic()`: A cubic ease in and out, from 0 to 1.
+- `EASES`: The ease each option names.
+
+**packages/z-page-turner/src/view.ts**
+- `Pose`: How a book stands at a moment, for whatever draws it.
+- `PageTurnerView`: How a book is drawn: as a mesh that bends, or on flat leaves that hinge.
+- `BookView`: A way of drawing a book: its pages are moved into it when it is built.
+
+**packages/z-page-turner/src/wheel.ts**
+- `WHEEL_REST`: A wheel turns once per notch: what comes within this many milliseconds is the same notch.
+- `WHEEL_LEAST`: The least a wheel must move to count, so a resting trackpad turns nothing.
+- `scrollsFurther()`: Whether something under a wheel event, inside an element, still scrolls the way the wheel is going: a page that scrolls inside itself, short of its end.
