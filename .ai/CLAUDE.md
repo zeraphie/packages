@@ -16,7 +16,8 @@ unprompted.**
 - **No runtime dependencies** unless a package makes the case.
 - **Every package shows itself in use.** Each example sits in a folder
   of its own under `example/`, with what they share in
-  `example/shared/`; they stay out of the published files.
+  `example/shared/` and an `example/index.html` that links them all;
+  they stay out of the published files.
 - **Release notes are written, not generated.** Each change carries a
   hand-written changeset; commits are history, not changelog.
 

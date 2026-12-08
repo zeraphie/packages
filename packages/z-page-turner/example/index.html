@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>z-page-turner: examples</title>
+    <link rel="stylesheet" href="./shared/page.css" />
+    <style>
+      /* Each example as a closed book on a shelf: its paper inside a cover, its name and what it shows. */
+      .shelf {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+        max-width: 960px;
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .shelf a {
+        display: block;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 28px 26px;
+        background: var(--example-paper);
+        color: var(--example-ink);
+        text-decoration: none;
+        box-shadow:
+          0 0 0 12px var(--example-cover),
+          0 14px 30px 12px rgb(0 0 0 / 45%);
+        transition: translate 160ms ease-out;
+      }
+
+      .shelf a:hover,
+      .shelf a:focus-visible {
+        translate: 0 -4px;
+      }
+
+      .shelf a:focus-visible {
+        outline: 3px solid var(--example-text);
+        outline-offset: 14px;
+      }
+
+      .shelf h2 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--example-rule);
+      }
+
+      .shelf p {
+        margin: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .shelf a {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>z-page-turner: examples</h1>
+    <p>The same page turner three ways. Each opens a book to turn.</p>
+    <ul class="shelf">
+      <li>
+        <a href="./plain/">
+          <h2>Plain</h2>
+          <p>No framework: the README as a book, with controls for its shape, time and fan.</p>
+        </a>
+      </li>
+      <li>
+        <a href="./lit/">
+          <h2>Lit</h2>
+          <p>A book inside a Lit element, each page an element with state of its own.</p>
+        </a>
+      </li>
+      <li>
+        <a href="./react/">
+          <h2>React</h2>
+          <p>The README as a book drawn by a React component, attached in an effect.</p>
+        </a>
+      </li>
+    </ul>
+  </body>
+</html>
