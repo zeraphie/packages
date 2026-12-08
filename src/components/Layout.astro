@@ -4,13 +4,11 @@
  *
  * Every page of the explorer on hexpunk's canvas: its tokens and element
  * styles, its fonts, and hp-background behind everything as the site's
- * background. The elements register in the browser only, since hexpunk
- * cannot load at build time.
+ * background. hexpunk's styles sit in the bottom cascade layer, so this
+ * repo's own styles override them. The elements register in the browser
+ * only, since hexpunk cannot load at build time.
  */
 
-import "@hexpunk/core/tokens.dark.css";
-import "@hexpunk/core/tokens.light.css";
-import "@hexpunk/core/elements.css";
 import fontsCss from "../../public/fonts/fonts.css?raw";
 
 /** What a page gives the shell: its title. */
@@ -30,9 +28,9 @@ const fontFaceCss = fontsCss.replaceAll('url("./', `url("${baseUrl}/fonts/`);
 // Iceland for display. The rest load when a page uses them.
 const FONT_PRELOADS = ["chakra-petch-400.woff2", "chakra-petch-700.woff2", "iceland-400.woff2"];
 
-// Runs before the first paint, so a light theme never flashes dark: the stored choice, else the
-// system's. No attribute means hexpunk's dark default.
-const themeInit = `(function(){try{var s=localStorage.getItem('hp-theme');var t=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+// Runs before the first paint, so a chosen light theme never flashes dark: the stored choice, else
+// dark, the site's own.
+const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme')||t;}catch(e){}document.documentElement.setAttribute('data-theme',t);})();`;
 ---
 
 <!doctype html>
@@ -41,6 +39,11 @@ const themeInit = `(function(){try{var s=localStorage.getItem('hp-theme');var t=
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <style is:inline>
+      /* The layers' order, first in the page so nothing else sets it: hexpunk underneath, then an
+       * example's own styles. This repo's unlayered styles win over both. */
+      @layer hexpunk, example;
+    </style>
     {
       FONT_PRELOADS.map((file) => (
         <link
@@ -71,3 +74,9 @@ const themeInit = `(function(){try{var s=localStorage.getItem('hp-theme');var t=
     </script>
   </body>
 </html>
+
+<style is:global>
+  @import "@hexpunk/core/tokens.dark.css" layer(hexpunk);
+  @import "@hexpunk/core/tokens.light.css" layer(hexpunk);
+  @import "@hexpunk/core/elements.css" layer(hexpunk);
+</style>

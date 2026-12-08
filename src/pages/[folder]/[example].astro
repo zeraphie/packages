@@ -4,12 +4,13 @@
  *
  * One example of a package, run in hp-demo's preview from its own
  * `index.html`: the page's body is placed in the preview, its stylesheets
- * are taken in a cascade layer of their own so the site's styles win where
- * both speak, and its entry scripts are loaded in the browser.
+ * are inlined in a cascade layer over hexpunk's and scoped to the preview,
+ * and its entry scripts are loaded in the browser.
  */
 
 import Layout from "../../components/Layout.astro";
 import { readExamplePage } from "../../utils/example-page.js";
+import { scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
 
 export function getStaticPaths() {
@@ -30,27 +31,26 @@ interface Props {
 const { name, path } = Astro.props;
 const page = readExamplePage(EXAMPLE_PAGES[path] ?? "", path);
 
-const STYLESHEET_URLS = import.meta.glob<string>("/packages/*/example/**/*.css", {
+const STYLESHEETS = import.meta.glob<string>("/packages/*/example/**/*.css", {
   eager: true,
-  query: "?url",
+  query: "?inline",
   import: "default",
 });
 
-// The example's stylesheets are written for a page of its own, so they set the body and headings
-// too. In a layer, the site's own rules win over them wherever both set something.
-const stylesheetImports = page.stylesheets
-  .map((sheet) => {
-    const url = STYLESHEET_URLS[sheet];
-    if (url === undefined) {
-      throw new Error(`${path} links ${sheet}, which is not a stylesheet in the example's folder.`);
-    }
-    return `@import url("${url}") layer(example);`;
-  })
-  .join("\n");
+const linkedCss = page.stylesheets.map((sheet) => {
+  const css = STYLESHEETS[sheet];
+  if (css === undefined) {
+    throw new Error(`${path} links ${sheet}, which is not a stylesheet in the example's folder.`);
+  }
+  return css;
+});
+
+// The example's own styles sit over hexpunk's and under the site's, kept to the preview.
+const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".example")}\n}`;
 ---
 
 <Layout title={`${name}: ${Astro.params.example}`}>
-  <style is:inline slot="head" set:html={stylesheetImports}></style>
+  <style is:inline slot="head" set:html={exampleCss}></style>
   <main>
     <hp-demo>
       <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
