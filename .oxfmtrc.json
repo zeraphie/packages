@@ -11,6 +11,8 @@
   "ignorePatterns": [
     "node_modules",
     "dist",
+    ".astro",
+    "public/fonts",
     ".plan",
     ".claude",
     "mise.lock",

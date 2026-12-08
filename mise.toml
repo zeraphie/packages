@@ -30,3 +30,11 @@ run = "bun run check"
 [tasks.format]
 description = "Format the repo"
 run = "bun run format"
+
+[tasks.explorer]
+description = "Serve the package explorer, the packages docs site, while working on it"
+run = "bun run explorer:dev"
+
+[tasks."explorer:build"]
+description = "Build the package explorer to static files in dist"
+run = "bun run explorer:build"

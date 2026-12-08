@@ -9,20 +9,28 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit && bun run --filter '*' typecheck",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode && bun run --filter '*' typecheck",
     "build": "bun run --filter '*' build",
     "test": "bun test --pass-with-no-tests",
-    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run reuse:check && bun run catalogue:check",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run reuse:check && bun run catalogue:check && bun run explorer:build",
     "reuse:check": "bun run tools/check-reuse.ts",
     "catalogue": "bun run tools/build-catalogue.ts",
     "catalogue:check": "bun run tools/build-catalogue.ts --check",
+    "explorer:dev": "astro dev",
+    "explorer:build": "astro build",
     "version-packages": "changeset version && bun install"
   },
   "devDependencies": {
+    "@astrojs/ts-content-mapper": "0.2.0",
     "@changesets/cli": "^3.1.0",
+    "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
     "@types/bun": "^1.4.5",
+    "astro": "7.4.14",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
-    "typescript": "^7.0.2"
-  }
+    "typescript": "7.1.1-rc"
+  },
+  "trustedDependencies": [
+    "@hexpunk/core"
+  ]
 }
