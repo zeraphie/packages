@@ -30,6 +30,17 @@ describe("finding the packages", () => {
     ]);
   });
 
+  test("takes the version its manifest gives, and none when it gives none", () => {
+    const found = findPackages(
+      {
+        [TURNER]: { name: "z-page-turner", version: "0.1.0" },
+        "/packages/knobs/package.json": { name: "z-internal-knobs", version: 3 },
+      },
+      []
+    );
+    expect(found.map((one) => one.version)).toEqual([undefined, "0.1.0"]);
+  });
+
   test("orders the examples as the package's index page links them", () => {
     const found = findPackages(
       { [TURNER]: { name: "z-page-turner" } },
