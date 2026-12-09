@@ -10,17 +10,35 @@
  */
 
 import { BASE_URL } from "../utils/base-url.js";
+import type { ExampleLink } from "../utils/example-links.js";
 
-/** What the sidebar is for: the package it holds, and the id its button controls. */
+/** What the sidebar is for: the package it holds, the id its button controls, and the package's examples. */
 interface Props {
   name: string;
   id: string;
+  examples: ExampleLink[];
 }
 
-const { name, id } = Astro.props;
+const { name, id, examples } = Astro.props;
 ---
 
 <nav class="sidebar" id={id} aria-label={name} hidden>
+  <p class="group-label" id={`${id}-examples`}>Examples</p>
+  <ul class="items" aria-labelledby={`${id}-examples`}>
+    {
+      examples.map((link) => (
+        <li>
+          <a
+            class="item"
+            href={`${BASE_URL}${link.path}`}
+            aria-current={link.isCurrent ? "page" : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
   <a class="all" href={`${BASE_URL}/`}>
     <svg aria-hidden="true" width="16" height="18" viewBox="0 0 100 115.47">
       <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
@@ -66,6 +84,39 @@ const { name, id } = Astro.props;
     display: none;
   }
 
+  /* hp-sidebar-group's label, always open, so without its chevron. */
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: var(--hp-xs);
+    padding: var(--hp-sm);
+    color: var(--hp-on-surface);
+  }
+
+  .items {
+    list-style: none;
+    padding-left: var(--hp-md);
+  }
+
+  /* hp-sidebar-item's link: its hover and the page shown look the same. */
+  .item {
+    display: block;
+    padding: var(--hp-xs) var(--hp-sm);
+    color: var(--hp-on-surface-variant);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition:
+      color var(--hp-duration-fast) var(--hp-ease-default),
+      background var(--hp-duration-fast) var(--hp-ease-default);
+  }
+
+  .item:hover,
+  .item[aria-current="page"] {
+    color: var(--hp-primary);
+    background: var(--hp-surface-container);
+    border-left-color: var(--hp-primary);
+  }
+
   .all {
     margin-top: auto;
     display: flex;
@@ -81,6 +132,12 @@ const { name, id } = Astro.props;
     fill: none;
     stroke: var(--hp-primary);
     stroke-width: 8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item {
+      transition: none;
+    }
   }
 
   /* hp-sidebar's small screens: a strip above the page, its border below it, not sticky. */

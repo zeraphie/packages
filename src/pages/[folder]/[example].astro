@@ -15,6 +15,7 @@
 import Layout from "../../components/Layout.astro";
 import Sidebar from "../../components/Sidebar.astro";
 import { readExamplePage } from "../../utils/example-page.js";
+import { type ExampleLink, exampleLinks } from "../../utils/example-links.js";
 import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
@@ -24,18 +25,23 @@ export function getStaticPaths() {
   return PACKAGES.flatMap((found) =>
     found.examples.map((example) => ({
       params: { folder: found.folder, example },
-      props: { name: found.name, path: `/packages/${found.folder}/example/${example}/index.html` },
+      props: {
+        name: found.name,
+        path: `/packages/${found.folder}/example/${example}/index.html`,
+        examples: exampleLinks(found, example),
+      },
     }))
   );
 }
 
-/** An example's package by its published name, and the example page's path. */
+/** An example's package by its published name, the example page's path, and links to the package's examples. */
 interface Props {
   name: string;
   path: string;
+  examples: ExampleLink[];
 }
 
-const { name, path } = Astro.props;
+const { name, path, examples } = Astro.props;
 const page = readExamplePage(EXAMPLE_PAGES[path] ?? "", path);
 if (page.title === undefined) {
   throw new Error(`${path} opens on no <h1>; the explorer shows it as the example's title.`);
@@ -77,7 +83,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 <Layout title={`${name}: ${Astro.params.example}`}>
   <style is:inline slot="head" set:html={exampleCss}></style>
   <div class="page">
-  <Sidebar name={name} id="package-sidebar" />
+  <Sidebar name={name} id="package-sidebar" examples={examples} />
   <main>
     <div class="head">
       <div class="title">
