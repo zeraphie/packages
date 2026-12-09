@@ -170,7 +170,7 @@ export interface LogRow {
 /**
  * A log of the events heard on the example, newest first, with Clear.
  *
- * @param heard Called after each event is logged, so readouts and the folder's aside follow.
+ * @param heard Called after each event is logged, so readouts and the group's summary follow.
  */
 export function drawLog(knob: LogKnob, heard: () => void): LogRow {
   let lines: string[] = [];

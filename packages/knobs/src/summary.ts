@@ -1,25 +1,26 @@
 /**
- * ─ What a shut folder says ─
+ * ─ What a shut group says ─
  *
- * A folder that is shut shows its values beside its name, so the panel reads
+ * A group that is shut shows its values beside its name, so the panel reads
  * at a glance folded. The log keeps its newest lines first, and only a few.
  */
 
-import type { KnobFolder, KnobValue } from "./knob.js";
+import { holdsValue, type KnobGroup, type KnobValue } from "./knob.js";
 import { numberText } from "./number.js";
 
 /** How many heard events the log keeps. */
 export const HEARD_KEPT = 5;
 
 /**
- * What a folder shows beside its name: nothing while it is open; shut, its values in order, with a
- * number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
+ * What a group shows beside its name: nothing while it is open; shut, its own wording if it gives
+ * one, or else its values in order, with a number's unit, a choice's option label and a toggle as
+ * on or off, and how many lines its log holds.
  *
  * @param values The values its knobs hold, by key.
  * @param heard How many lines its log holds.
  */
-export function asideOf(
-  folder: KnobFolder,
+export function summaryOf(
+  group: KnobGroup,
   isOpen: boolean,
   values: Readonly<Record<string, KnobValue>>,
   heard: number
@@ -27,7 +28,13 @@ export function asideOf(
   if (isOpen) {
     return "";
   }
-  return folder.knobs
+  if (group.summary !== undefined) {
+    const held = Object.fromEntries(
+      group.knobs.filter(holdsValue).map((knob) => [knob.key, values[knob.key] ?? knob.value])
+    );
+    return group.summary({ ...values, ...held });
+  }
+  return group.knobs
     .flatMap((knob) => {
       switch (knob.kind) {
         case "choice": {

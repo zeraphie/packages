@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import type { KnobFolder } from "../src/knob.js";
-import { HEARD_KEPT, asideOf, heardWith } from "../src/summary.js";
+import type { KnobGroup } from "../src/knob.js";
+import { HEARD_KEPT, summaryOf, heardWith } from "../src/summary.js";
 
-const ANIMATION: KnobFolder = {
+const ANIMATION: KnobGroup = {
   name: "Animation",
   knobs: [
     {
@@ -41,7 +41,7 @@ const ANIMATION: KnobFolder = {
   ],
 };
 
-const MIXED: KnobFolder = {
+const MIXED: KnobGroup = {
   name: "Mixed",
   knobs: [
     { kind: "action", label: "Turn", actions: [{ label: "Next", run: () => {} }] },
@@ -51,23 +51,42 @@ const MIXED: KnobFolder = {
   ],
 };
 
-describe("asideOf", () => {
-  test("says nothing while its folder is open", () => {
-    expect(asideOf(ANIMATION, true, {}, 0)).toBe("");
+describe("summaryOf", () => {
+  test("says nothing while its group is open", () => {
+    expect(summaryOf(ANIMATION, true, {}, 0)).toBe("");
   });
 
   test("shut, lists its values in order: an option's label, a number with its unit and decimals", () => {
-    expect(asideOf(ANIMATION, false, {}, 0)).toBe("Arc, 760 ms, 0.20");
+    expect(summaryOf(ANIMATION, false, {}, 0)).toBe("Arc, 760 ms, 0.20");
   });
 
   test("shows the values the knobs hold now, not their first ones", () => {
     const values = { shape: "peel", duration: 1200, fanGap: 0.4 };
-    expect(asideOf(ANIMATION, false, values, 0)).toBe("Peel, 1200 ms, 0.40");
+    expect(summaryOf(ANIMATION, false, values, 0)).toBe("Peel, 1200 ms, 0.40");
   });
 
   test("shows a toggle as on or off and a log as its count, and leaves out actions and readouts", () => {
-    expect(asideOf(MIXED, false, {}, 3)).toBe("off, 3");
-    expect(asideOf(MIXED, false, { onePage: true }, 0)).toBe("on, 0");
+    expect(summaryOf(MIXED, false, {}, 3)).toBe("off, 3");
+    expect(summaryOf(MIXED, false, { onePage: true }, 0)).toBe("on, 0");
+  });
+});
+
+describe("a group's own wording", () => {
+  const worded: KnobGroup = {
+    ...ANIMATION,
+    summary: (values) => `${String(values.shape)}, ${String(values.duration)} ms`,
+  };
+
+  test("is what a shut group says, in place of the built wording", () => {
+    expect(summaryOf(worded, false, { shape: "peel", duration: 1200 }, 0)).toBe("peel, 1200 ms");
+  });
+
+  test("is given its knobs' first values where nothing has been set", () => {
+    expect(summaryOf(worded, false, {}, 0)).toBe("arc, 760 ms");
+  });
+
+  test("is not shown while the group is open", () => {
+    expect(summaryOf(worded, true, {}, 0)).toBe("");
   });
 });
 

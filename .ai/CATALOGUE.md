@@ -24,9 +24,9 @@ here first, then search the source, then write.
 - `LogKnob`: The events the panel listens for on the example, newest first, with Clear.
 - `ValueKnob`: A knob that holds a value the panel keeps.
 - `Knob`: Any of the six kinds of knob.
-- `KnobFolder`: A titled group of knobs, which folds away and shows its values when shut.
+- `KnobGroup`: A titled group of knobs, which folds away and shows its values when shut.
 - `holdsValue()`: Whether a knob holds a value the panel keeps.
-- `checkFolders()`: Checks a panel's folders before it is drawn, so a mistake shows where the knobs are written.
+- `checkGroups()`: Checks a panel's groups before it is drawn, so a mistake shows where the knobs are written.
 
 **packages/knobs/src/number.ts** (packages/knobs)
 - `NumberRange`: The range and step a number knob keeps its value to.
@@ -39,7 +39,7 @@ here first, then search the source, then write.
 **packages/knobs/src/panel.ts**
 - `KnobPanelConfig`: What a knob panel is made with.
 - `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
-- `KnobPanel`: A panel of knobs for one package, drawn from its folders.
+- `KnobPanel`: A panel of knobs for one package, drawn from its groups.
 
 **packages/knobs/src/rows.ts**
 - `ValueRow`: A knob's row as drawn, with how to show it a value again.
@@ -66,7 +66,7 @@ here first, then search the source, then write.
 
 **packages/knobs/src/summary.ts** (packages/knobs)
 - `HEARD_KEPT`: How many heard events the log keeps.
-- `asideOf()`: What a folder shows beside its name: nothing while it is open; shut, its values in order, with a number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
+- `summaryOf()`: What a group shows beside its name: nothing while it is open; shut, its own wording if it gives one, or else its values in order, with a number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
 - `heardWith()`: A log's lines with a new one heard: newest first, and no more than it keeps.
 
 ## packages/z-page-turner/src

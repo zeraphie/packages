@@ -1,7 +1,7 @@
 /**
  * ─ The knob panel ─
  *
- * An example lists its knobs once, in folders, and the panel draws them in a
+ * An example lists its knobs once, in groups, and the panel draws them in a
  * shadow root of its own, so no page's styles reach it and it reaches none.
  * It goes where the example puts it, unless the page holds a knob home, as the
  * explorer does beside its preview. Values are kept per package and carry
@@ -10,9 +10,9 @@
 
 import { chevron, make } from "./dom.js";
 import {
-  checkFolders,
+  checkGroups,
   holdsValue,
-  type KnobFolder,
+  type KnobGroup,
   type KnobValue,
   type ReadoutKnob,
   type ValueKnob,
@@ -21,13 +21,13 @@ import { drawAction, drawChoice, drawLog, drawNumber, drawReadouts, drawToggle }
 import type { LogRow, ValueRow } from "./rows.js";
 import { readValues, startingValue, valuesToKeep, writeValues, type KnobStorage } from "./store.js";
 import { PANEL_CSS } from "./styles.js";
-import { asideOf } from "./summary.js";
+import { summaryOf } from "./summary.js";
 
 /** What a knob panel is made with. */
 export interface KnobPanelConfig {
   /** The package the knobs are for: the panel's title, and the name its values are kept under. */
   readonly name: string;
-  readonly folders: readonly KnobFolder[];
+  readonly groups: readonly KnobGroup[];
   /** Where the values are kept: the browser's localStorage when left out. */
   readonly storage?: KnobStorage;
 }
@@ -50,15 +50,15 @@ function browserStorage(): KnobStorage | undefined {
   }
 }
 
-/** A folder as drawn: its element, its aside, and its rows that hold values. */
-interface DrawnFolder {
-  readonly folder: KnobFolder;
+/** A group as drawn: its element, its summary, and its rows that hold values. */
+interface DrawnGroup {
+  readonly group: KnobGroup;
   readonly element: HTMLElement;
-  readonly aside: HTMLElement;
+  readonly summary: HTMLElement;
   readonly logs: LogRow[];
 }
 
-/** A panel of knobs for one package, drawn from its folders. */
+/** A panel of knobs for one package, drawn from its groups. */
 export class KnobPanel {
   /** The panel's own element, which holds the shadow root it draws in. */
   readonly element: HTMLElement;
@@ -70,21 +70,21 @@ export class KnobPanel {
   private readonly values = new Map<string, KnobValue>();
   private readonly rows = new Map<string, ValueRow>();
   private readonly readers: (() => void)[] = [];
-  private readonly folders: DrawnFolder[] = [];
+  private readonly groups: DrawnGroup[] = [];
   private readonly panel: HTMLElement;
 
   /**
    * Draws a panel, and hands each knob a value kept for it from an earlier page.
    *
-   * @throws {RangeError} When the folders are written wrong, as {@link checkFolders} says.
+   * @throws {RangeError} When the groups are written wrong, as {@link checkGroups} says.
    */
   constructor(config: KnobPanelConfig) {
-    checkFolders(config.folders);
+    checkGroups(config.groups);
     this.name = config.name;
     const storage = config.storage ?? browserStorage();
     this.storage = storage ?? NOWHERE;
     this.isKept = storage !== undefined;
-    this.knobs = config.folders.flatMap((folder) => folder.knobs.filter(holdsValue));
+    this.knobs = config.groups.flatMap((group) => group.knobs.filter(holdsValue));
 
     const kept = readValues(this.storage, this.name);
     for (const knob of this.knobs) {
@@ -93,7 +93,7 @@ export class KnobPanel {
 
     this.panel = make("section", "panel", { "aria-label": "Knobs", "data-open": true }, [
       this.drawTitle(),
-      ...config.folders.map((folder) => this.drawFolder(folder)),
+      ...config.groups.map((group) => this.drawGroup(group)),
       make("p", "foot mono", {}, [
         this.isKept
           ? `Kept for every ${this.name} example. Reset clears it.`
@@ -122,16 +122,16 @@ export class KnobPanel {
     (document.querySelector(`[${KNOB_HOME}]`) ?? place).append(this.element);
   }
 
-  /** Reads every readout again, and every shut folder's values; for a change the panel did not see. */
+  /** Reads every readout again, and every shut group's values; for a change the panel did not see. */
   read(): void {
     for (const read of this.readers) {
       read();
     }
-    for (const drawn of this.folders) {
+    for (const drawn of this.groups) {
       const heard = drawn.logs.reduce((sum, log) => sum + log.count(), 0);
       const isOpen = drawn.element.hasAttribute("data-open");
-      drawn.aside.textContent = asideOf(
-        drawn.folder,
+      drawn.summary.textContent = summaryOf(
+        drawn.group,
         isOpen,
         Object.fromEntries(this.values),
         heard
@@ -148,7 +148,7 @@ export class KnobPanel {
 
   /** Takes the panel off the page, and stops its logs listening. */
   remove(): void {
-    for (const log of this.folders.flatMap((drawn) => drawn.logs)) {
+    for (const log of this.groups.flatMap((drawn) => drawn.logs)) {
       log.stop();
     }
     this.element.remove();
@@ -177,7 +177,7 @@ export class KnobPanel {
     fold.addEventListener("click", () => {
       const isOpen = this.panel.toggleAttribute("data-open");
       fold.setAttribute("aria-expanded", String(isOpen));
-      for (const drawn of this.folders) {
+      for (const drawn of this.groups) {
         drawn.element.hidden = !isOpen;
       }
       this.panel.querySelector(".foot")?.toggleAttribute("hidden", !isOpen);
@@ -190,26 +190,26 @@ export class KnobPanel {
     ]);
   }
 
-  private drawFolder(folder: KnobFolder): HTMLElement {
-    const aside = make("span", "aside mono");
-    const head = make("button", "folder-head label", { type: "button", "aria-expanded": "true" });
-    head.append(chevron(10, 2, "9 18 15 12 9 6"), folder.name, aside);
-    const body = make("div", "folder-body");
-    const element = make("div", "folder", { "data-open": true }, [head, body]);
-    const drawn: DrawnFolder = { folder, element, aside, logs: [] };
+  private drawGroup(group: KnobGroup): HTMLElement {
+    const summary = make("span", "summary mono");
+    const head = make("button", "group-head label", { type: "button", "aria-expanded": "true" });
+    head.append(chevron(10, 2, "9 18 15 12 9 6"), group.name, summary);
+    const body = make("div", "group-body");
+    const element = make("div", "group", { "data-open": true }, [head, body]);
+    const drawn: DrawnGroup = { group, element, summary, logs: [] };
 
-    for (const [at, knob] of folder.knobs.entries()) {
+    for (const [at, knob] of group.knobs.entries()) {
       switch (knob.kind) {
         case "action":
           body.append(drawAction(knob));
           break;
         case "readout": {
           // A run of readouts draws as one list, from its first.
-          if (folder.knobs[at - 1]?.kind === "readout") {
+          if (group.knobs[at - 1]?.kind === "readout") {
             break;
           }
           const run: ReadoutKnob[] = [];
-          for (const next of folder.knobs.slice(at)) {
+          for (const next of group.knobs.slice(at)) {
             if (next.kind !== "readout") {
               break;
             }
@@ -246,7 +246,7 @@ export class KnobPanel {
       body.hidden = !isOpen;
       this.read();
     });
-    this.folders.push(drawn);
+    this.groups.push(drawn);
     return element;
   }
 }

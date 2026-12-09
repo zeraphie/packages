@@ -182,9 +182,11 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     gap: 20px;
   }
 
+  /* The panel shows its values in hexpunk's mono face, as the explorer's code does. */
   .knob-home {
     flex: 1 1 300px;
     max-width: 340px;
+    --knobs-mono: var(--hp-typo-mono-sm-font-family);
   }
 
   .knob-home:empty {

@@ -1,7 +1,7 @@
 /**
  * ─ What a panel is made of ─
  *
- * A panel is folders of knobs, and a knob is one of six kinds. Four kinds hold
+ * A panel is groups of knobs, and a knob is one of six kinds. Four kinds hold
  * nothing: an action runs, a readout reads, a log listens. Choice, number and
  * toggle hold a value, which the panel keeps for the package between pages.
  */
@@ -89,9 +89,14 @@ export type ValueKnob = ChoiceKnob | NumberKnob | ToggleKnob;
 export type Knob = ActionKnob | ValueKnob | ReadoutKnob | LogKnob;
 
 /** A titled group of knobs, which folds away and shows its values when shut. */
-export interface KnobFolder {
+export interface KnobGroup {
   readonly name: string;
   readonly knobs: readonly Knob[];
+  /**
+   * What the group says beside its name when shut, from the values its knobs hold by key; built
+   * from its knobs when left out.
+   */
+  summary?(values: Readonly<Record<string, KnobValue>>): string;
 }
 
 /** Whether a knob holds a value the panel keeps. */
@@ -100,14 +105,14 @@ export function holdsValue(knob: Knob): knob is ValueKnob {
 }
 
 /**
- * Checks a panel's folders before it is drawn, so a mistake shows where the knobs are written.
+ * Checks a panel's groups before it is drawn, so a mistake shows where the knobs are written.
  *
  * @throws {RangeError} When an action knob holds no buttons, more than four, or more than one main
  *   one; when a choice knob has fewer than two options; or when two knobs share a key.
  */
-export function checkFolders(folders: readonly KnobFolder[]): void {
+export function checkGroups(groups: readonly KnobGroup[]): void {
   const keys = new Set<string>();
-  for (const knob of folders.flatMap((folder) => folder.knobs)) {
+  for (const knob of groups.flatMap((group) => group.knobs)) {
     if (knob.kind === "action") {
       if (knob.actions.length === 0 || knob.actions.length > 4) {
         throw new RangeError(
