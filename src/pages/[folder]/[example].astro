@@ -13,6 +13,7 @@
  */
 
 import Layout from "../../components/Layout.astro";
+import Sidebar from "../../components/Sidebar.astro";
 import { readExamplePage } from "../../utils/example-page.js";
 import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
@@ -75,9 +76,22 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 
 <Layout title={`${name}: ${Astro.params.example}`}>
   <style is:inline slot="head" set:html={exampleCss}></style>
+  <div class="page">
+  <Sidebar name={name} id="package-sidebar" />
   <main>
     <div class="head">
       <div class="title">
+        <button
+          type="button"
+          class="package"
+          aria-expanded="false"
+          aria-controls="package-sidebar"
+        >
+          <svg aria-hidden="true" width="30" height="34" viewBox="0 0 100 115.47">
+            <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
+          </svg>
+          <span class="package-name">{name}</span>
+        </button>
         <h1>{page.title}</h1>
         {page.words !== undefined && <p set:html={page.words} />}
       </div>
@@ -110,14 +124,57 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     <aside class="knob-home" aria-label="The example's knobs" data-knob-home></aside>
     </div>
   </main>
+  </div>
 </Layout>
 
 <style>
+  /* The sidebar and the page side by side; the page narrows beside an open sidebar. */
+  .page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
   main {
+    flex: 999 1 560px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
     padding: var(--hp-lg);
+  }
+
+  /* The package's button, which opens its sidebar: a hex and the package's name. */
+  .package {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 10px 0 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .package polygon {
+    fill: var(--hp-surface-container-low);
+    stroke: var(--hp-primary);
+    stroke-width: 6;
+  }
+
+  .package[aria-expanded="true"] polygon {
+    fill: var(--hp-primary-container);
+  }
+
+  .package-name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
   /* The page's head: the example's title and words on the left, what it is made with on the right. */
