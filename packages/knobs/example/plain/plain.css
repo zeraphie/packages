@@ -1,0 +1,80 @@
+/* The example's own page: its type and colours, the beacon's field, and the panel beside it. */
+body {
+  margin: 0;
+  padding: 24px;
+  background: #16181a;
+  color: #d8dde0;
+  font:
+    16px/1.5 Georgia,
+    "Times New Roman",
+    serif;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+a {
+  color: #8fc7ff;
+}
+
+.bench {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.field {
+  position: relative;
+  flex: 999 1 420px;
+  height: 320px;
+  background: #222629;
+  overflow: hidden;
+}
+
+#beacon {
+  --size: 96px;
+  --spin: 0deg;
+  --colour: #0088cc;
+  position: absolute;
+  top: 50%;
+  left: var(--at, 50%);
+  width: var(--size);
+  height: calc(var(--size) * 1.1547);
+  translate: -50% -50%;
+  rotate: var(--spin);
+  background: var(--colour);
+  transition:
+    left 300ms ease-out,
+    rotate 300ms ease-out;
+}
+
+#beacon[data-shape="hex"] {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+#beacon[data-shape="square"] {
+  height: var(--size);
+}
+
+#beacon[data-ringing] {
+  outline: 4px solid #ffffff;
+  outline-offset: 6px;
+}
+
+#beacon[data-shape="hex"][data-ringing] {
+  filter: drop-shadow(0 0 12px #ffffff);
+}
+
+.bench > [data-knobs] {
+  flex: 1 1 300px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #beacon {
+    transition: none;
+  }
+}

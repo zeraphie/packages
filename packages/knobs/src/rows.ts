@@ -1,0 +1,205 @@
+/**
+ * ─ A row for each kind ─
+ *
+ * Each kind of knob draws as plain controls. A knob that holds a value hands
+ * each new value to the panel and can be shown a value again, as Reset does;
+ * readouts read again when asked; a log listens on the example until the
+ * panel is taken down.
+ */
+
+import { make } from "./dom.js";
+import type {
+  ActionKnob,
+  ChoiceKnob,
+  KnobValue,
+  LogKnob,
+  NumberKnob,
+  ReadoutKnob,
+  ToggleKnob,
+} from "./knob.js";
+import { fillOf, numberText, readNumber } from "./number.js";
+import { heardWith } from "./summary.js";
+
+/** A knob's row as drawn, with how to show it a value again. */
+export interface ValueRow {
+  readonly element: HTMLElement;
+  show(value: KnobValue): void;
+}
+
+/** What a row hands a new value to. */
+export type SetValue = (value: KnobValue) => void;
+
+// A choice with more options than this draws as a select.
+const MOST_SEGMENTS = 4;
+
+function named(label: string): HTMLElement {
+  return make("span", "knob-name", {}, [label]);
+}
+
+/** A row of buttons, the main one filled. */
+export function drawAction(knob: ActionKnob): HTMLElement {
+  const row = make("div", "actions", { role: "group", "aria-label": knob.label });
+  row.style.setProperty("--columns", String(knob.actions.length));
+  for (const action of knob.actions) {
+    const button = make(
+      "button",
+      "action",
+      { type: "button", "data-main": action.isMain === true },
+      [action.label]
+    );
+    button.addEventListener("click", () => action.run());
+    row.append(button);
+  }
+  return row;
+}
+
+/** A segmented row of options, or a select past four. */
+export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
+  if (knob.options.length > MOST_SEGMENTS) {
+    const select = make(
+      "select",
+      "",
+      { "aria-label": knob.label },
+      knob.options.map((option) => make("option", "", { value: option.value }, [option.label]))
+    );
+    select.addEventListener("change", () => set(select.value));
+    return {
+      element: make("div", "row", {}, [named(knob.label), select]),
+      show: (value) => (select.value = String(value)),
+    };
+  }
+  const group = make("div", "choice", { role: "group", "aria-label": knob.label });
+  group.style.setProperty("--columns", String(knob.options.length));
+  const buttons = knob.options.map((option) => {
+    const button = make("button", "option", { type: "button", "aria-pressed": "false" }, [
+      option.label,
+    ]);
+    button.addEventListener("click", () => set(option.value));
+    return button;
+  });
+  group.append(...buttons);
+  return {
+    element: make("div", "row", {}, [named(knob.label), group]),
+    show: (value) =>
+      knob.options.forEach((option, at) =>
+        buttons[at]?.setAttribute("aria-pressed", String(option.value === value))
+      ),
+  };
+}
+
+/** A slider and a field to type the number in, each showing what the other sets. */
+export function drawNumber(knob: NumberKnob, set: SetValue): ValueRow {
+  const range = make("input", "", {
+    type: "range",
+    "aria-label": knob.label,
+    min: String(knob.min),
+    max: String(knob.max),
+    step: String(knob.step),
+  });
+  const field = make("input", "mono", {
+    "aria-label": knob.unit === undefined ? knob.label : `${knob.label} in ${knob.unit}`,
+    inputmode: knob.step < 1 ? "decimal" : "numeric",
+  });
+  const box = make("label", "field mono", {}, [field]);
+  if (knob.unit !== undefined) {
+    box.append(make("span", "unit", {}, [knob.unit]));
+  }
+  let shown = knob.value;
+  const show = (value: KnobValue): void => {
+    shown = Number(value);
+    range.value = String(shown);
+    field.value = numberText(shown, knob.step);
+    range.style.setProperty("--fill", `${fillOf(shown, knob).toFixed(1)}%`);
+  };
+  range.addEventListener("input", () => set(Number(range.value)));
+  field.addEventListener("change", () => {
+    const value = readNumber(field.value, knob);
+    if (value === null) {
+      show(shown);
+      return;
+    }
+    set(value);
+  });
+  return { element: make("div", "row", {}, [named(knob.label), range, box]), show };
+}
+
+/** A switch, its name filling the row. */
+export function drawToggle(knob: ToggleKnob, set: SetValue): ValueRow {
+  const button = make("button", "switch", {
+    type: "button",
+    role: "switch",
+    "aria-checked": "false",
+    "aria-label": knob.label,
+  });
+  button.addEventListener("click", () => set(button.getAttribute("aria-checked") !== "true"));
+  return {
+    element: make("div", "row toggle", {}, [named(knob.label), button]),
+    show: (value) => button.setAttribute("aria-checked", String(value === true)),
+  };
+}
+
+/** Readouts side by side in one list, and how to read them again. */
+export function drawReadouts(knobs: readonly ReadoutKnob[]): {
+  element: HTMLElement;
+  read(): void;
+} {
+  const values = knobs.map(() => make("dd", "mono"));
+  const element = make(
+    "dl",
+    "readouts",
+    {},
+    knobs.flatMap((knob, at) => [make("dt", "", {}, [knob.label]), values[at] as HTMLElement])
+  );
+  const read = (): void =>
+    knobs.forEach((knob, at) => {
+      const value = values[at];
+      if (value !== undefined) {
+        value.textContent = knob.read();
+      }
+    });
+  return { element, read };
+}
+
+/** A drawn log: its element, how many lines it holds, and how to stop it listening. */
+export interface LogRow {
+  readonly element: HTMLElement;
+  count(): number;
+  stop(): void;
+}
+
+/**
+ * A log of the events heard on the example, newest first, with Clear.
+ *
+ * @param heard Called after each event is logged, so readouts and the folder's aside follow.
+ */
+export function drawLog(knob: LogKnob, heard: () => void): LogRow {
+  let lines: string[] = [];
+  const list = make("ol", "mono", { "aria-live": "polite", "aria-label": knob.label });
+  const clear = make("button", "clear", { type: "button" }, ["Clear"]);
+  const draw = (): void => {
+    list.replaceChildren(
+      ...(lines.length === 0
+        ? [make("li", "quiet", {}, ["Nothing heard yet."])]
+        : lines.map((line) => make("li", "", {}, [line])))
+    );
+  };
+  const listen = (event: Event): void => {
+    lines = heardWith(lines, knob.say?.(event) ?? event.type);
+    draw();
+    heard();
+  };
+  for (const type of knob.events) {
+    knob.target.addEventListener(type, listen);
+  }
+  clear.addEventListener("click", () => {
+    lines = [];
+    draw();
+    heard();
+  });
+  draw();
+  return {
+    element: make("div", "log", {}, [list, clear]),
+    count: () => lines.length,
+    stop: () => knob.events.forEach((type) => knob.target.removeEventListener(type, listen)),
+  };
+}

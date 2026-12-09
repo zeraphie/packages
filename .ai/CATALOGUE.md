@@ -6,6 +6,69 @@ and every name in a folder that exists to be taken. Grouped by folder,
 then file; a file's takers are the folders that take from it. Look
 here first, then search the source, then write.
 
+## packages/knobs/src
+
+**packages/knobs/src/dom.ts**
+- `make()`: Makes an element with a class, attributes and children: the one shape every part of the panel is built from.
+- `chevron()`: A chevron drawn as a line, at a size and stroke; the panel turns it with CSS.
+
+**packages/knobs/src/knob.ts** (packages/knobs)
+- `KnobValue`: A value a knob holds and the panel keeps.
+- `KnobAction`: One button of an action knob: its words, what it does, and whether it is the row's main one.
+- `ActionKnob`: A row of up to four buttons.
+- `KnobOption`: One option of a choice knob: its words, and the value it stands for.
+- `ChoiceKnob`: One of two to four options as a segmented row, or more as a select.
+- `NumberKnob`: A number on a slider, with a field beside it to type it in.
+- `ToggleKnob`: A switch, on or off.
+- `ReadoutKnob`: A value the example reports, read again after every knob and every heard event.
+- `LogKnob`: The events the panel listens for on the example, newest first, with Clear.
+- `ValueKnob`: A knob that holds a value the panel keeps.
+- `Knob`: Any of the six kinds of knob.
+- `KnobFolder`: A titled group of knobs, which folds away and shows its values when shut.
+- `holdsValue()`: Whether a knob holds a value the panel keeps.
+- `checkFolders()`: Checks a panel's folders before it is drawn, so a mistake shows where the knobs are written.
+
+**packages/knobs/src/number.ts** (packages/knobs)
+- `NumberRange`: The range and step a number knob keeps its value to.
+- `decimalsOf()`: How many decimals a step has: 0.02 has two, 20 has none.
+- `withinRange()`: A number brought into a range and onto its step, counted from the range's least.
+- `readNumber()`: The number typed in a knob's field, in its range and on its step; null when it holds no number, so the field goes back to the value it had.
+- `numberText()`: A number as a knob shows it, with as many decimals as its step: 0.2 on a step of 0.02 is "0.20".
+- `fillOf()`: How much of a range a value covers, as a percentage from 0 to 100, for the slider's fill.
+
+**packages/knobs/src/panel.ts**
+- `KnobPanelConfig`: What a knob panel is made with.
+- `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
+- `KnobPanel`: A panel of knobs for one package, drawn from its folders.
+
+**packages/knobs/src/rows.ts**
+- `ValueRow`: A knob's row as drawn, with how to show it a value again.
+- `SetValue`: What a row hands a new value to.
+- `drawAction()`: A row of buttons, the main one filled.
+- `drawChoice()`: A segmented row of options, or a select past four.
+- `drawNumber()`: A slider and a field to type the number in, each showing what the other sets.
+- `drawToggle()`: A switch, its name filling the row.
+- `drawReadouts()`: Readouts side by side in one list, and how to read them again.
+- `LogRow`: A drawn log: its element, how many lines it holds, and how to stop it listening.
+- `drawLog()`: A log of the events heard on the example, newest first, with Clear.
+
+**packages/knobs/src/store.ts** (packages/knobs)
+- `KnobValues`: The values a package's knobs hold, by each knob's key.
+- `KnobStorage`: The part of the browser's storage the panel uses, so a test can hand in its own.
+- `storeKey()`: The storage key a package's values are kept under.
+- `readValues()`: The values kept for a package; none when nothing is kept or what is kept cannot be read.
+- `writeValues()`: Keeps a package's values, or clears them when there are none to keep.
+- `startingValue()`: The value a knob starts at: the one kept for it if it still fits the knob, or else its first.
+- `valuesToKeep()`: The values worth keeping: those that differ from their knob's first value.
+
+**packages/knobs/src/styles.ts**
+- `PANEL_CSS`: The panel's stylesheet, for its shadow root.
+
+**packages/knobs/src/summary.ts** (packages/knobs)
+- `HEARD_KEPT`: How many heard events the log keeps.
+- `asideOf()`: What a folder shows beside its name: nothing while it is open; shut, its values in order, with a number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
+- `heardWith()`: A log's lines with a new one heard: newest first, and no more than it keeps.
+
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**
