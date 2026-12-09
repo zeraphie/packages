@@ -1,0 +1,97 @@
+---
+/**
+ * ─ The package's sidebar ─
+ *
+ * A rail beside the page that opens and closes, looking like hexpunk's
+ * hp-sidebar: its padding, border, type and stickiness, taken from that
+ * element's styles with hexpunk's tokens. It starts closed. The button
+ * that opens it is the page's own, marked by aria-controls with this
+ * sidebar's id.
+ */
+
+import { BASE_URL } from "../utils/base-url.js";
+
+/** What the sidebar is for: the package it holds, and the id its button controls. */
+interface Props {
+  name: string;
+  id: string;
+}
+
+const { name, id } = Astro.props;
+---
+
+<nav class="sidebar" id={id} aria-label={name} hidden>
+  <a class="all" href={`${BASE_URL}/`}>
+    <svg aria-hidden="true" width="16" height="18" viewBox="0 0 100 115.47">
+      <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
+    </svg>
+    All packages
+  </a>
+</nav>
+
+<script>
+  // Each button that controls a sidebar opens and closes it.
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
+    const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (sidebar?.classList.contains("sidebar")) {
+      button.addEventListener("click", () => {
+        const isOpen = sidebar.hidden;
+        sidebar.hidden = !isOpen;
+        button.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+  }
+</script>
+
+<style>
+  /* hp-sidebar's look: padding, border, the small body type, sticky with its own scroll. */
+  .sidebar {
+    flex: 0 0 260px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: var(--hp-md) var(--hp-sm) var(--hp-md) var(--hp-md);
+    border-right: 1px solid var(--hp-outline-faint);
+    font-size: var(--hp-typo-body-sm-font-size);
+    font-family: var(--hp-typo-body-sm-font-family);
+    line-height: var(--hp-typo-body-sm-line-height);
+  }
+
+  .sidebar[hidden] {
+    display: none;
+  }
+
+  .all {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--hp-primary);
+    text-decoration: none;
+  }
+
+  .all polygon {
+    fill: none;
+    stroke: var(--hp-primary);
+    stroke-width: 8;
+  }
+
+  /* hp-sidebar's small screens: a strip above the page, its border below it, not sticky. */
+  @media (max-width: 640px) {
+    .sidebar {
+      flex-basis: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--hp-outline-faint);
+      padding: var(--hp-md) var(--hp-xl);
+    }
+  }
+</style>

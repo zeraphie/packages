@@ -11,6 +11,7 @@
 
 import hexpunkElementsCss from "@hexpunk/core/elements.css?inline";
 import fontsCss from "../../public/fonts/fonts.css?raw";
+import { BASE_URL } from "../utils/base-url.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
 
 /** What a page gives the shell: its title. */
@@ -26,11 +27,9 @@ const elementsCss = `@layer hexpunk {
 ${stoppingAtPreview(hexpunkElementsCss, PREVIEW)}
 }`;
 
-const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
-
 // The faces are declared inline, so the browser finds the font files while it reads the page
 // rather than after a stylesheet's round trip. fonts.css stays as hexpunk wrote it.
-const fontFaceCss = fontsCss.replaceAll('url("./', `url("${baseUrl}/fonts/`);
+const fontFaceCss = fontsCss.replaceAll('url("./', `url("${BASE_URL}/fonts/`);
 
 // Only the faces the first screen always uses: Chakra Petch 400 for the body, 700 for headings,
 // Iceland for display. The rest load when a page uses them.
@@ -58,7 +57,7 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
           rel="preload"
           as="font"
           type="font/woff2"
-          href={`${baseUrl}/fonts/${file}`}
+          href={`${BASE_URL}/fonts/${file}`}
           crossorigin
         />
       ))

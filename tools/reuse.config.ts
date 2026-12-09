@@ -19,6 +19,12 @@ export default {
   ],
   table: [
     {
+      what: "the site's base path read by hand",
+      pattern: /import\.meta\.env\.BASE_URL/u,
+      home: "src/utils/base-url.ts",
+      instead: "BASE_URL from src/utils/base-url.ts",
+    },
+    {
       what: "a test for reduced motion written by hand",
       pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
       home: `${PAGE_TURNER}/src/motion.ts`,

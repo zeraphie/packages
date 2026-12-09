@@ -171,6 +171,9 @@ here first, then search the source, then write.
 
 ## src/utils
 
+**src/utils/base-url.ts** (src/components, src/pages)
+- `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
+
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
 
