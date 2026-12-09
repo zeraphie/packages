@@ -6,14 +6,16 @@
  * hp-sidebar, its groups like hp-sidebar-group and its rows like
  * hp-sidebar-item, built from those elements' styles with hexpunk's
  * tokens. It holds every package as a group of groups. It starts closed;
- * the button that opens it is the page's own, marked by aria-controls. It
- * slides in as the page narrows, and slides back out; under reduced motion
- * it shows and goes at once. It stays as the router moves from page to
- * page: the new page's row becomes current, and the highlight alone slides
- * to it from the last.
+ * the button that opens it is marked by aria-controls. It slides in as
+ * the page narrows, or over the page where its parent is marked
+ * data-sidebar-over, and slides back out; under reduced motion it shows
+ * and goes at once. It
+ * stays as the router moves from page to page: the new page's row becomes
+ * current, and the highlight alone slides to it from the last.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
+import HexShape from "../atoms/HexShape.astro";
 import { BASE_URL } from "../utils/base-url.js";
 import type { SidebarPackage } from "../utils/sidebar-tree.js";
 
@@ -59,9 +61,7 @@ const { id, packages } = Astro.props;
     ))
   }
   <a class="all" href={`${BASE_URL}/`}>
-    <svg aria-hidden="true" width="16" height="18" viewBox="0 0 100 115.47">
-      <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
-    </svg>
+    <HexShape stroke={8} />
     All packages
   </a>
   </div>
@@ -150,7 +150,7 @@ const { id, packages } = Astro.props;
     }
   }
 
-  // Each page brings its own button for the sidebar, which stays: it is wired on every visit.
+  // Each page brings a new button for the sidebar, which stays: it is wired on every visit.
   onPageVisit((signal) => {
     for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
       const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
@@ -197,7 +197,8 @@ const { id, packages } = Astro.props;
     flex-basis: 0;
   }
 
-  /* hp-sidebar's look: padding, border, the small body type, its own scroll. It slides with the rail. */
+  /* hp-sidebar's padding, edge, small body type and own scroll, with no fill. Its top leaves room
+   * for the button over it, which closes it. It slides with the rail. */
   .panel {
     box-sizing: border-box;
     width: 260px;
@@ -205,7 +206,7 @@ const { id, packages } = Astro.props;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    padding: var(--hp-md) var(--hp-sm) var(--hp-md) var(--hp-md);
+    padding: 72px var(--hp-sm) var(--hp-md) var(--hp-md);
     border-right: 1px solid var(--hp-outline-faint);
     font-size: var(--hp-typo-body-sm-font-size);
     font-family: var(--hp-typo-body-sm-font-family);
@@ -335,10 +336,14 @@ const { id, packages } = Astro.props;
     text-decoration: none;
   }
 
-  .all polygon {
-    fill: none;
-    stroke: var(--hp-primary);
-    stroke-width: 8;
+  .all {
+    --hex-stroke: var(--hp-primary);
+  }
+
+  .all :global(.hex-shape) {
+    flex: none;
+    width: 16px;
+    height: 18px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -352,8 +357,8 @@ const { id, packages } = Astro.props;
 
   }
 
-  /* hp-sidebar's small screens: a strip above the page, its border below it, not sticky. It
-   * slides down as it grows from no height, where the browser can grow to a height of auto. */
+  /* hp-sidebar's small screens: a strip above the page, its edge below it, not sticky. It slides
+   * down as it grows from no height, where the browser can grow to a height of auto. */
   @media (max-width: 640px) {
     .sidebar {
       flex-basis: 100%;
@@ -380,5 +385,32 @@ const { id, packages } = Astro.props;
     .sidebar[data-closed] .panel {
       transform: translateY(-100%);
     }
+  }
+
+  /* Over the page instead of beside it, where the page asks: the page keeps its size and place,
+   * and the panel slides in over it from the left. */
+  :global([data-sidebar-over]) > .sidebar,
+  :global([data-sidebar-over]) > .sidebar[data-closed] {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 260px;
+    height: 100dvh;
+    flex: none;
+    transition: none;
+  }
+
+  /* It keeps the rail's panel on a small screen too, rather than the strip. */
+  :global([data-sidebar-over]) > .sidebar .panel {
+    width: 260px;
+    height: 100%;
+    overflow-y: auto;
+    padding: 72px var(--hp-sm) var(--hp-md) var(--hp-md);
+    border-right: 1px solid var(--hp-outline-faint);
+    border-bottom: none;
+  }
+
+  :global([data-sidebar-over]) > .sidebar[data-closed] .panel {
+    transform: translateX(-100%);
   }
 </style>

@@ -1,66 +1,509 @@
 ---
 /**
- * ─ The explorer's home ─
+ * ─ The explorer's home: the bench ─
  *
- * Lists the repo's packages and links each of their examples, read as the
- * site builds. A package kept inside the repo is marked internal. A plain list
- * until the bench takes its place.
+ * The repo's packages ringed round a Packages anchor in the middle of
+ * hexpunk's grid, a hex world the camera starts fitted to. Picking one
+ * dims the others and mounts its Examples cluster further out, tethered
+ * to it, a cell for each example round the cluster's centre, each a link
+ * to the example's page, and the camera eases out to take them in, as
+ * izelya.me opens a category. Picking it again, or the anchor, puts it
+ * back. Nothing is picked when the page loads, and nothing is kept.
+ * Without scripts the examples are a plain list.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
+import { ANCHOR, examplesCluster, packageCells } from "../utils/bench-lattice.js";
 import { exampleLinks } from "../utils/example-links.js";
 import { PACKAGES } from "../utils/repo.js";
+
+const cells = packageCells(PACKAGES.length);
+const bench = PACKAGES.map((found, at) => {
+  const cell = cells[at] ?? ANCHOR;
+  const links = exampleLinks(found);
+  const { centre, places } = examplesCluster(cell, cells, links.length);
+  // hexpunk's cluster places its children by their order: each place up to the last an example
+  // takes holds the next example, or an empty one where an example would face the package.
+  const members = Array.from({ length: Math.max(0, ...places) }, (_, at) =>
+    places.includes(at + 1) ? links[places.indexOf(at + 1)] : undefined
+  );
+  return { found, cell, cluster: centre, links, members };
+});
 ---
 
-<Layout title="Packages">
-  <main>
-    <h1>Packages</h1>
+<Layout title="Packages" isSidebarOver>
+  <main class="bench" data-bench>
+    <h1 id="bench-title">Packages</h1>
+    <hp-grid class="world" role="group" aria-labelledby="bench-title">
+      <hp-cell
+        class="anchor"
+        id="bench-anchor"
+        variant="anchor"
+        filled
+        size="sm"
+        role="button"
+        tabindex="0"
+        aria-label="Packages"
+        q={ANCHOR.q}
+        r={ANCHOR.r}
+      >
+        <span class="stack">
+          <span class="fit">Packages</span>
+          <span class="count">{PACKAGES.length}</span>
+        </span>
+      </hp-cell>
+      {
+        bench.map(({ found, cell, links }) => (
+          <hp-cell
+            class="package"
+            id={`package-${found.folder}`}
+            variant="anchor"
+            size="sm"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label={`${found.name}, ${links.length} ${links.length === 1 ? "example" : "examples"}`}
+            data-examples={`examples-${found.folder}`}
+            q={cell.q}
+            r={cell.r}
+          >
+            <span class="stack">
+              <span class="fit">{found.name}</span>
+              <span class="detail fit">
+                {found.isPrivate && <InternalMark />}
+                {found.version !== undefined && <span class="version">{found.version}</span>}
+              </span>
+            </span>
+          </hp-cell>
+        ))
+      }
+    </hp-grid>
     {
-      PACKAGES.map((found) => (
-        <section>
-          <h2>
-            {found.name}
-            {found.isPrivate && <InternalMark />}
-          </h2>
-          <ul>
-            {exampleLinks(found).map((link) => (
-              <li>
-                <a href={`${BASE_URL}${link.path}`}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
+      bench.map(({ found, cluster, links, members }) => (
+        <template id={`examples-${found.folder}`}>
+          <hp-cluster
+            class="examples"
+            id={`cluster-${found.folder}`}
+            layout="honeycomb"
+            size="sm"
+            drag-handle=":first-child"
+            q={cluster.q}
+            r={cluster.r}
+          >
+            <hp-cell variant="anchor" size="sm">
+              <span class="stack">
+                <span class="fit">Examples</span>
+                <span class="count">{links.length}</span>
+              </span>
+            </hp-cell>
+            {members.map((link) =>
+              link === undefined ? (
+                <span class="gap" aria-hidden="true" />
+              ) : (
+                <a class="example" href={`${BASE_URL}${link.path}`}>
+                  <hp-cell variant="secondary" size="sm">
+                    <span class="fit">{link.label}</span>
+                  </hp-cell>
+                </a>
+              )
+            )}
+          </hp-cluster>
+          <hp-tether from={`#package-${found.folder}`} to={`#cluster-${found.folder}`} directed />
+        </template>
       ))
     }
+    <noscript>
+      <ul class="plain">
+        {
+          bench.map(({ found, links }) =>
+            links.map((link) => (
+              <li>
+                <a href={`${BASE_URL}${link.path}`}>
+                  {found.name}: {link.label}
+                </a>
+              </li>
+            ))
+          )
+        }
+      </ul>
+    </noscript>
   </main>
 </Layout>
 
+<script>
+  import "@hexpunk/core/grid";
+  // hp-cluster is in hexpunk's wip entry, as izelya.me takes it.
+  import "@hexpunk/core/wip";
+  import { CLUSTER_PLACES, toPage } from "../utils/bench-lattice.js";
+  import { frameFor, type CameraFrame, type WorldBox } from "../utils/bench-camera.js";
+  import { onPageVisit } from "../utils/router/visit.js";
+
+  /** The part of hp-grid the bench drives: its camera, and its own way home. */
+  interface World extends HTMLElement {
+    jumpTo(target: { x: number; y: number }, zoom?: number): void;
+    flyTo(target: { x: number; y: number }, zoom?: number): void;
+  }
+
+  // A label is kept to this share of its cell's width, and no smaller than this many pixels, as
+  // izelya.me fits its own.
+  const LABEL_SHARE = 0.78;
+  const LABEL_LEAST = 5;
+  // How long the first framing may wait for the grid's engine before the bench shows anyway.
+  const FRAME_DEADLINE = 4000;
+  // izelya.me's cluster: its cells come in this far apart, it takes this long to go, and its
+  // tether quietens after this long.
+  const REVEAL_STAGGER = 55;
+  const CLOSE_TIME = 420;
+  const TETHER_QUIET = 1600;
+
+  /** A cell's box in the grid's world: hp-grid places each cell by --hp-x and --hp-y. */
+  function boxOf(cell: HTMLElement): WorldBox {
+    return {
+      x: Number.parseFloat(cell.style.getPropertyValue("--hp-x")) || 0,
+      y: Number.parseFloat(cell.style.getPropertyValue("--hp-y")) || 0,
+      width: cell.offsetWidth,
+      height: cell.offsetHeight,
+    };
+  }
+
+  /** The boxes a cluster's cells take in the world, each child at its place in the cluster, the empty ones left out; a cell's own box otherwise. */
+  function boxesOf(node: HTMLElement): WorldBox[] {
+    const centre = boxOf(node);
+    const cell = node.firstElementChild;
+    if (node.localName !== "hp-cluster" || !(cell instanceof HTMLElement)) {
+      return [centre];
+    }
+    // hp-cluster's own list of the cells it fills counts the empty places too.
+    const filled = [...node.children].flatMap((child, at) =>
+      child.classList.contains("gap") ? [] : [CLUSTER_PLACES[at] ?? CLUSTER_PLACES[0]!]
+    );
+    return filled.map((place) => {
+      const [x, y] = toPage(place);
+      return {
+        x: centre.x + x * cell.offsetWidth,
+        y: centre.y + y * cell.offsetWidth,
+        width: cell.offsetWidth,
+        height: cell.offsetHeight,
+      };
+    });
+  }
+
+  /** Shrinks each label until it sits inside its cell's safe band, measured on screen so zoom cancels out. */
+  function fitLabels(root: ParentNode): void {
+    for (const label of root.querySelectorAll<HTMLElement>(".fit")) {
+      label.style.fontSize = "";
+      const room = label.closest("hp-cell")?.getBoundingClientRect().width ?? 0;
+      // A cell not on screen yet has nothing to measure against; the next fit takes it.
+      if (room === 0) {
+        continue;
+      }
+      let size = Number.parseFloat(getComputedStyle(label).fontSize);
+      while (size > LABEL_LEAST && label.getBoundingClientRect().width > room * LABEL_SHARE) {
+        size -= 0.5;
+        label.style.fontSize = `${size}px`;
+      }
+    }
+  }
+
+  // The page swaps in and out under the router, so the bench is wired on every visit.
+  onPageVisit((signal) => {
+    const bench = document.querySelector<HTMLElement>("[data-bench]");
+    const world = bench?.querySelector<World>("hp-grid");
+    if (!bench || !world) {
+      return undefined;
+    }
+    // What the picked package brought out: its Examples cluster and its tether.
+    let shown: HTMLElement[] = [];
+    let picked: HTMLElement | undefined;
+    const anchor = world.querySelector<HTMLElement>(".anchor");
+    const packages = [...world.querySelectorAll<HTMLElement>(".package")];
+    const home = anchor === null ? packages : [anchor, ...packages];
+
+    /** Where the camera belongs now: on the anchor and its packages, and the picked one's group with them. */
+    const frameNow = (): CameraFrame => {
+      const view = { width: world.clientWidth, height: world.clientHeight };
+      if (picked === undefined) {
+        return frameFor(home.map(boxOf), view, 1, anchor ? boxOf(anchor) : undefined);
+      }
+      const group = [...home, ...shown].filter((node) => node.hasAttribute("q"));
+      return frameFor(group.flatMap(boxesOf), view);
+    };
+    const go = (how: "jumpTo" | "flyTo"): void => {
+      const { x, y, zoom } = frameNow();
+      // A line this wide in the world is one pixel on screen at the zoom the camera goes to.
+      world.style.setProperty("--bench-hairline", `${1 / zoom}px`);
+      world[how]({ x, y }, zoom);
+    };
+
+    const isStill = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /** Takes the picked package's cluster and tether away: the tether at once, the cluster as it closes. */
+    const putAway = (): void => {
+      for (const node of shown) {
+        if (node.localName !== "hp-cluster" || isStill()) {
+          node.remove();
+          continue;
+        }
+        node.classList.add("closing");
+        window.setTimeout(() => node.remove(), CLOSE_TIME);
+      }
+      shown = [];
+    };
+
+    /** Picks a package, or none: its Examples cluster comes out beyond it, tethered, the rest dim, and the camera follows. */
+    const pick = (cell: HTMLElement | undefined): void => {
+      putAway();
+      picked = cell;
+      for (const each of packages) {
+        each.setAttribute("aria-pressed", String(each === cell));
+        each.toggleAttribute("filled", each === cell);
+      }
+      bench.toggleAttribute("data-picked", cell !== undefined);
+      const examples = document.getElementById(cell?.dataset["examples"] ?? "");
+      if (cell && examples instanceof HTMLTemplateElement) {
+        const content = examples.content.cloneNode(true) as DocumentFragment;
+        const cluster = content.querySelector<HTMLElement>("hp-cluster");
+        const tether = content.querySelector<HTMLElement>("hp-tether");
+        if (cluster === null || tether === null) {
+          return;
+        }
+        // Each cell grows in a little after the one before, as izelya.me's clusters open.
+        [...cluster.children]
+          .filter((child) => !child.classList.contains("gap"))
+          .forEach((child, index) => {
+            child.classList.add("reveal");
+            (child as HTMLElement).style.setProperty("--reveal-delay", `${index * REVEAL_STAGGER}ms`);
+          });
+        // Right after the package, so a keyboard reaches its examples next.
+        cell.after(cluster);
+        world.append(tether);
+        shown = [cluster, tether];
+        window.setTimeout(() => tether.setAttribute("state", "idle"), TETHER_QUIET);
+      }
+      // The grid places what came out on the frame after it arrives.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          for (const child of shown[0]?.querySelectorAll(":scope > .reveal") ?? []) {
+            child.classList.add("revealed");
+          }
+          go("flyTo");
+          fitLabels(world);
+        })
+      );
+    };
+
+    /** Picks a package, or puts it back when it is the one already picked; the anchor puts any back. */
+    const toggle = (cell: HTMLElement): void => {
+      pick(cell === picked || cell === anchor ? undefined : cell);
+    };
+
+    // A click the grid tells from a drag across its world.
+    world.addEventListener(
+      "hp-grid-activate",
+      (event) => {
+        const { element } = (event as CustomEvent<{ element: HTMLElement | null }>).detail;
+        if (element !== null && (element === anchor || element.classList.contains("package"))) {
+          toggle(element);
+        }
+      },
+      { signal }
+    );
+    world.addEventListener(
+      "keydown",
+      (event) => {
+        const cell = (event.target as Element).closest<HTMLElement>(".package, .anchor");
+        if (cell !== null && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          toggle(cell);
+        }
+      },
+      { signal }
+    );
+    // The grid's own recentre fits everything at no closer than life size; the bench's home is
+    // closer, so it follows the grid's flight with its own.
+    world.addEventListener(
+      "click",
+      (event) => {
+        const isRecentre = event
+          .composedPath()
+          .some((node) => node instanceof Element && node.getAttribute("part") === "recenter");
+        if (isRecentre) {
+          queueMicrotask(() => go("flyTo"));
+        }
+      },
+      { signal }
+    );
+
+    // The camera can only be placed once the grid's engine is up: until then the bench stays
+    // hidden, so the first frame seen is the framed one.
+    const deadline = performance.now() + FRAME_DEADLINE;
+    const first = home[0];
+    const frameFirst = (): void => {
+      if (signal.aborted) {
+        return;
+      }
+      go("jumpTo");
+      const { zoom } = frameNow();
+      const isPlaced = first !== undefined && Math.abs(first.getBoundingClientRect().width - first.offsetWidth * zoom) < 1;
+      if (!isPlaced && performance.now() < deadline) {
+        window.setTimeout(frameFirst, 60);
+        return;
+      }
+      fitLabels(world);
+      bench.setAttribute("data-framed", "");
+    };
+    frameFirst();
+    // Late webfonts change a label's width, and a new window size changes the frame.
+    void document.fonts.ready.then(() => fitLabels(world));
+    const sizes = new ResizeObserver(() => {
+      if (bench.hasAttribute("data-framed")) {
+        go("jumpTo");
+      }
+    });
+    sizes.observe(world);
+    return () => sizes.disconnect();
+  });
+</script>
+
 <style>
-  main {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    padding: var(--hp-lg);
+  .bench {
+    position: relative;
+    height: 100dvh;
   }
 
-  h1,
-  h2,
-  ul {
-    margin: 0;
+  /* On the bench the grid draws the world, so the persisted backdrop steps out of sight. */
+  :global(:root:has([data-bench]) hp-background) {
+    visibility: hidden;
   }
 
-  h2 {
+  /* The page's heading, for a screen reader: the site's Packages button already says it on screen. */
+  h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Hidden until the camera is placed, so the first frame seen is the framed one. hexpunk lifts
+     every element of its own while the pointer is over it; the world stays under the heading. */
+  .world {
+    position: relative;
+    z-index: 0;
+    height: 100%;
+    isolation: isolate;
+    opacity: 0;
+    transition: opacity var(--hp-duration-medium) var(--hp-ease-default);
+  }
+
+  .bench[data-framed] .world {
+    opacity: 1;
+  }
+
+  /* A cell holds one label, kept on one line and shrunk to fit. */
+  .fit {
+    white-space: nowrap;
+  }
+
+  .stack {
+    display: grid;
+    justify-items: center;
+    gap: 0.4em;
+  }
+
+  /* hp-cell holds one label; a package's Internal mark and version sit small under its name. */
+  /* In the cell's own label colour for each state, which hexpunk sets: on the fill when it is filled. */
+  .detail {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 0.5em;
+    font-size: 5px;
   }
 
-  ul {
-    margin-top: 8px;
+  /* The Internal mark at the detail's size, its line a hair on screen at the camera's zoom. The
+   * browser draws no border thinner than a pixel before the camera scales it, so the line is an
+   * inset shadow instead. */
+  .detail :global(.internal) {
+    border: 0;
+    box-shadow: inset 0 0 0 var(--bench-hairline, 1px) currentColor;
+    font-size: inherit;
+    color: var(--hp-cell-label-color);
+  }
+
+  .version,
+  .count {
+    font-family: var(--hp-typo-mono-sm-font-family);
+    font-size: var(--hp-typo-mono-sm-font-size);
+    letter-spacing: normal;
+    color: var(--hp-cell-label-color);
+  }
+
+  /* Trimmed to its figures, so its middle is theirs and lines up with the mark's capitals. */
+  .detail .version {
+    font-size: 1.2em;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /* An example's link takes its cell's place in the cluster. */
+  .example {
+    display: flex;
+    text-decoration: none;
+  }
+
+  /* A place in the cluster left empty, so the examples sit away from the package: not seen, not
+     pressed, and not read. */
+  .examples > :global(.gap) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* izelya.me's cluster opening: each cell grows in from a quarter of its size, a beat apart,
+     and shrinks away as the cluster goes. */
+  .examples > :global(.reveal) {
+    opacity: 0;
+    scale: 0.25;
+    transition:
+      scale 340ms cubic-bezier(0.2, 1.35, 0.35, 1),
+      opacity 240ms ease;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .examples > :global(.revealed) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .examples:global(.closing) > :global(.reveal) {
+    opacity: 0;
+    scale: 0.25;
+  }
+
+  /* With a package picked, the others step back, still there to switch to. */
+  .package {
+    transition: opacity var(--hp-duration-fast) var(--hp-ease-default);
+  }
+
+  .bench[data-picked] .package[aria-pressed="false"] {
+    opacity: 0.55;
+  }
+
+  .plain {
+    position: absolute;
+    top: 64px;
+    left: 28px;
+    margin: 0;
     padding-left: 20px;
   }
 
-  /* Kept inside the repo, never published: a small plain mark until the bench gives it a look. */
+  @media (prefers-reduced-motion: reduce) {
+    .world,
+    .package,
+    .examples > :global(.reveal) {
+      transition: none;
+    }
+  }
 </style>

@@ -5,14 +5,20 @@
 <span class="internal">Internal</span>
 
 <style>
+  /* Sized in ems, so it keeps its shape at any size. Its box is trimmed to the capitals, so they
+   * sit in its middle and line up with what is beside it; the right side gives back the spacing
+   * after the last letter. */
   .internal {
-    padding: 2px 6px;
+    display: inline-block;
+    padding: 0.5em 0.44em 0.5em 0.6em;
     border: 1px solid var(--hp-outline-variant);
-    border-radius: 2px;
+    border-radius: 0.2em;
     font-size: 10px;
     font-weight: 700;
+    line-height: 1;
     letter-spacing: 0.16em;
     text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
     color: var(--hp-on-surface-variant);
   }
 </style>

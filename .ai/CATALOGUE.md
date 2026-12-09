@@ -180,6 +180,11 @@ here first, then search the source, then write.
 **src/utils/base-url.ts** (src/components, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
+**src/utils/bench-lattice.ts** (src/pages)
+- `ANCHOR`: The cell in the middle, where the Packages anchor sits.
+- `packageCells()`: The cells the packages take round the anchor: its first ring, then the next, each going round clockwise from its right.
+- `examplesCluster()`: Where a picked package's Examples cluster sits: out from the anchor the way the package lies, two cells past the outermost package, or as much further as keeps its filled cells clear of every package.
+
 **src/utils/example-links.ts** (src/pages)
 - `exampleLinks()`: Links to a package's examples, in the package's order, the one a page shows marked current.
 
@@ -194,11 +199,11 @@ here first, then search the source, then write.
 - `scopedToPreview()`: An example's stylesheet scoped to the element that holds it, its rules for the page on that element.
 - `stoppingAtPreview()`: A stylesheet for the whole site that stops at the preview, so an example shows without it.
 
-**src/utils/repo.ts** (src/pages)
+**src/utils/repo.ts** (src/components, src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
 
-**src/utils/sidebar-tree.ts** (src/components, src/pages)
+**src/utils/sidebar-tree.ts** (src/components)
 - `SidebarPackage`: A package as the sidebar holds it: its name, whether it is internal, whether it starts open, and its groups.
 - `sidebarTree()`: The sidebar's tree for a page: every package, the page's own open with its page current; a group with no rows is left out.
 
