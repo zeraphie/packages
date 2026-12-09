@@ -7,8 +7,8 @@
  * hp-sidebar-item, built from those elements' styles with hexpunk's
  * tokens. It holds every package as a group of groups. It starts closed;
  * the button that opens it is the page's own, marked by aria-controls. It
- * slides in as the page narrows, with a short glitch as it arrives, and
- * slides back out; under reduced motion it shows and goes at once.
+ * slides in as the page narrows, and slides back out; under reduced motion
+ * it shows and goes at once.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
@@ -82,18 +82,15 @@ const { id, packages } = Astro.props;
           // Laid out closed first, so taking data-closed away slides it in.
           sidebar.getBoundingClientRect();
           sidebar.removeAttribute("data-closed");
-          sidebar.setAttribute("data-glitch", "");
         } else {
           sidebar.inert = true;
           sidebar.setAttribute("data-closed", "");
-          sidebar.removeAttribute("data-glitch");
         }
         await Promise.allSettled(
           sidebar.getAnimations({ subtree: true }).map((motion) => motion.finished)
         );
         if (thisTurn === turn) {
           sidebar.hidden = sidebar.hasAttribute("data-closed");
-          sidebar.removeAttribute("data-glitch");
         }
       });
     }
@@ -103,12 +100,6 @@ const { id, packages } = Astro.props;
 <style>
   /* The rail beside the page, sticky, growing from nothing as it opens so the page narrows with it. */
   .sidebar {
-    /* The glitch as it arrives, to tune by eye: how long it lasts, how far its coloured copies
-     * sit from the rows, and their two colours. */
-    --glitch-time: 300ms;
-    --glitch-shift: 6px;
-    --glitch-a: var(--hp-secondary);
-    --glitch-b: var(--hp-error);
     flex: 0 0 260px;
     position: sticky;
     top: 0;
@@ -146,62 +137,7 @@ const { id, packages } = Astro.props;
     transform: translateX(-100%);
   }
 
-  /* The glitch: the rows stay put while coloured copies of a few of them flick to either side,
-   * a few rows at a time, in steps, and a faint ghost of the whole panel shows for a moment
-   * offset down and across. Each copy is the row's own drop shadow, so nothing is drawn twice. */
-  @media (prefers-reduced-motion: no-preference) {
-    .sidebar[data-glitch] .panel {
-      animation: sidebar-ghost var(--glitch-time) step-end;
-    }
-
-    .sidebar[data-glitch] :is(details:nth-child(3n + 1) > summary, li:nth-child(3n + 1) > .item) {
-      animation: sidebar-copy-a var(--glitch-time) step-end;
-    }
-
-    .sidebar[data-glitch] :is(details:nth-child(3n + 2) > summary, li:nth-child(3n + 2) > .item, .all) {
-      animation: sidebar-copy-b var(--glitch-time) step-end;
-    }
-
-    @keyframes sidebar-ghost {
-      0% {
-        filter: drop-shadow(
-          var(--glitch-shift) calc(var(--glitch-shift) / 2) 0
-            color-mix(in srgb, var(--hp-on-surface) 20%, transparent)
-        );
-      }
-      25% {
-        filter: none;
-      }
-    }
-
-    @keyframes sidebar-copy-a {
-      0%,
-      50% {
-        filter: drop-shadow(var(--glitch-shift) 0 0 var(--glitch-a));
-      }
-      20%,
-      70% {
-        filter: none;
-      }
-    }
-
-    @keyframes sidebar-copy-b {
-      0% {
-        filter: none;
-      }
-      10%,
-      60% {
-        filter: drop-shadow(calc(-1 * var(--glitch-shift)) 0 0 var(--glitch-b));
-      }
-      35%,
-      80% {
-        filter: none;
-      }
-    }
-
-    /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
-  }
-
+  /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
   .group {
     margin: 0;
     padding: 0;
