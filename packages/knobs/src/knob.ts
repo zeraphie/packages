@@ -103,6 +103,19 @@ export interface KnobGroup {
   summary?(values: Readonly<Record<string, KnobValue>>): string;
 }
 
+/**
+ * The slot a value knob's name is drawn in. A child of the panel's element given this slot shows
+ * in place of the knob's label, as a link the page wraps round it; the label is the slot's own
+ * content, shown when nothing is given.
+ *
+ * @example
+ * link.slot = knobNameSlot("turnAnimation.duration");
+ * panel.element.append(link);
+ */
+export function knobNameSlot(key: string): string {
+  return `name:${key}`;
+}
+
 /** Whether a knob holds a value the panel keeps. */
 export function holdsValue(knob: Knob): knob is ValueKnob {
   return knob.kind === "choice" || knob.kind === "number" || knob.kind === "toggle";

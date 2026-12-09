@@ -1,0 +1,100 @@
+---
+/**
+ * ─ What an entry of a package's API says ─
+ *
+ * Its doc comment, a table of its parameters, what it throws, and each
+ * of its examples in hp-code: everything an entry shows under how it is
+ * written, open or folded away.
+ */
+
+import ColouredCode from "../atoms/ColouredCode.astro";
+import "../atoms/docs-table.css";
+import type { BlockParam, BlockThrow } from "../utils/docs/blocks.js";
+
+/** The doc comment's words, rendered, and its parameters, throws and examples. */
+interface Props {
+  html: string;
+  params: readonly BlockParam[];
+  throws: readonly BlockThrow[];
+  examples: readonly string[];
+}
+
+const { html, params, throws, examples } = Astro.props;
+---
+
+{html !== "" && <div class="doc" set:html={html} />}
+{
+  params.length > 0 && (
+    <table class="docs-table">
+      <thead>
+        <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        {params.map((param) => (
+          <tr>
+            <td data-label="Parameter">
+              <code>
+                {param.name}
+                {param.isOptional && <span class="optional">?</span>}
+              </code>
+            </td>
+            <td data-label="Type">
+              <code>{param.type}</code>
+            </td>
+            <td data-label="Description" set:html={param.html} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+{
+  throws.length > 0 && (
+    <div class="throws">
+      <span class="small-label">Throws</span>
+      {throws.map((thrown) => (
+        <div class="thrown">
+          {thrown.type !== undefined && <code>{thrown.type}</code>}
+          <div class="description" set:html={thrown.html} />
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  examples.map((code) => (
+    <div class="example">
+      <span class="small-label">Example</span>
+      <ColouredCode code={code} language="typescript" />
+    </div>
+  ))
+}
+
+<style>
+  .doc :global(p),
+  .description :global(p) {
+    margin: 0;
+  }
+
+  .doc :global(p + p) {
+    margin-top: var(--hp-xs);
+  }
+
+  .optional {
+    color: var(--hp-on-surface-variant);
+  }
+
+  .thrown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--hp-xs);
+  }
+
+  .throws,
+  .example {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-xs);
+  }
+</style>

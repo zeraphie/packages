@@ -1,0 +1,252 @@
+---
+/**
+ * ─ A docs page ─
+ *
+ * One of a package's docs pages, from its Markdown file in the package's
+ * `docs/` folder: its own words as written, each code block in hp-code,
+ * and at each marker the block drawn from the package's API. A class's
+ * members show in groups, each member folded under its signature, as each
+ * field of a type table folds under its key; a link to either opens it.
+ * The page reads
+ * in a centred column, the packages' sidebar kept open beside it and its
+ * contents in a rail on the right, where the window has room for three.
+ */
+
+import { getCollection } from "astro:content";
+
+import ColouredCode from "../../../atoms/ColouredCode.astro";
+import PageTitle from "../../../atoms/PageTitle.astro";
+import DocsContents from "../../../components/DocsContents.astro";
+import Layout from "../../../components/Layout.astro";
+import ApiEntry from "../../../molecules/ApiEntry.astro";
+import EventTable from "../../../molecules/EventTable.astro";
+import TypeTable from "../../../molecules/TypeTable.astro";
+import { knobExamples, type KnobExampleLink } from "../../../utils/docs/knob-links.js";
+import type { DocPageData } from "../../../utils/docs/loader.js";
+import { exampleLinks } from "../../../utils/example-links.js";
+import { knobKeysOfExample } from "../../../utils/knob-keys.js";
+import { PACKAGES } from "../../../utils/repo.js";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("docs");
+  return pages.map(({ data }) => {
+    const found = PACKAGES.find((candidate) => candidate.folder === data.folder);
+    if (found === undefined) {
+      throw new Error(`packages/${data.folder}/docs/ has pages, but the explorer lists no package there.`);
+    }
+    // The package's examples that hold a knob for each option, for the rows to link back to.
+    const knobs = knobExamples(
+      exampleLinks(found).map((link) => ({
+        link,
+        keys: knobKeysOfExample(found.folder, link.label),
+      }))
+    );
+    return {
+      params: { folder: data.folder, page: data.slug },
+      props: { name: found.name, page: data, knobs },
+    };
+  });
+}
+
+/** The page's package by its published name, the page, and its package's examples by knob key. */
+interface Props {
+  name: string;
+  page: DocPageData;
+  knobs: ReadonlyMap<string, KnobExampleLink[]>;
+}
+
+const { name, page, knobs } = Astro.props;
+---
+
+<Layout title={`${name}: ${page.label}`} isSidebarPinned>
+  <div class="docs-page">
+  <main class="docs">
+    <PageTitle>{page.label}</PageTitle>
+    {
+      page.pieces.map((piece) => {
+        if (piece.kind === "markdown") {
+          return <div class="hp-prose" set:html={piece.html} />;
+        }
+        if (piece.kind === "code") {
+          return <ColouredCode code={piece.code} language={piece.language} />;
+        }
+        const { block } = piece;
+        switch (block.kind) {
+          case "doc":
+            return <ApiEntry {...block} />;
+          case "table":
+            return <TypeTable table={block} knobs={knobs} />;
+          case "events":
+            return <EventTable events={block} />;
+          case "members":
+            return block.groups.map((group) => (
+              <section class="members">
+                <h3
+                  id={`${block.name}--${group.label.toLowerCase()}`}
+                  data-contents={group.label}
+                  data-contents-level="3"
+                >
+                  {group.label}
+                </h3>
+                <div class="docs-panel">
+                  {group.members.map((member) => (
+                    <ApiEntry {...member} />
+                  ))}
+                </div>
+              </section>
+            ));
+        }
+      })
+    }
+  </main>
+  <DocsContents source="main.docs" />
+  </div>
+</Layout>
+
+<script>
+  import { storedScroll } from "../../../utils/router/scroll.js";
+  import { onPageVisit } from "../../../utils/router/visit.js";
+
+  /** The part of hp-collapsible the page drives. */
+  interface Fold extends HTMLElement {
+    open: boolean;
+  }
+
+  // hexpunk's medium duration, which its fold takes to close, in milliseconds.
+  const CLOSE_TIME = 300;
+
+  /**
+   * Opens the folds that hold the element the address points at, and brings it into view, unless
+   * the history entry keeps a place of its own: back and forward put the page where it was left.
+   */
+  function openTarget(): void {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id === "" ? null : document.getElementById(id);
+    if (target === null) {
+      return;
+    }
+    for (let fold = target.closest("hp-collapsible"); fold; fold = fold.parentElement?.closest("hp-collapsible") ?? null) {
+      (fold as Fold).open = true;
+    }
+    const kept = storedScroll(history.state);
+    if (kept === undefined || (kept.left === 0 && kept.top === 0)) {
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    }
+  }
+
+  // The folds' words stay hidden until found while shut, so neither the eye nor the Tab key
+  // reaches them, but find-in-page still does, and opens the fold it lands in.
+  onPageVisit((signal) => {
+    const page = document.querySelector<HTMLElement>("main.docs");
+    if (page === null) {
+      return;
+    }
+    // The address the page last followed, or set as a fold opened.
+    let shown = location.hash;
+    page.addEventListener(
+      "hp-collapsible-open",
+      (event) => {
+        const fold = event.target as Fold;
+        fold.querySelector(":scope > .fold")?.removeAttribute("hidden");
+        // The address names the fold last opened, so it can be shared.
+        if (fold.id !== "" && location.hash !== `#${fold.id}`) {
+          history.replaceState(history.state, "", `#${fold.id}`);
+          shown = location.hash;
+        }
+      },
+      { signal }
+    );
+    page.addEventListener(
+      "hp-collapsible-close",
+      (event) => {
+        const fold = event.target as Fold;
+        window.setTimeout(() => {
+          if (!fold.open) {
+            fold.querySelector(":scope > .fold")?.setAttribute("hidden", "until-found");
+          }
+        }, CLOSE_TIME);
+      },
+      { signal }
+    );
+    page.addEventListener(
+      "beforematch",
+      (event) => {
+        const fold = (event.target as Element).closest<Fold>("hp-collapsible");
+        if (fold !== null) {
+          fold.open = true;
+        }
+      },
+      { signal }
+    );
+    // Astro's router takes a link within the page without a hashchange, so a click that leaves
+    // a new address opens what it names too.
+    const followAddress = (): void => {
+      if (location.hash !== shown) {
+        shown = location.hash;
+        openTarget();
+      }
+    };
+    window.addEventListener("hashchange", followAddress, { signal });
+    window.addEventListener("popstate", followAddress, { signal });
+    document.addEventListener("click", () => requestAnimationFrame(followAddress), { signal });
+    void customElements.whenDefined("hp-collapsible").then(() => {
+      if (!signal.aborted) {
+        openTarget();
+      }
+    });
+    return undefined;
+  });
+</script>
+
+<style>
+  /* A column as wide as Fumadocs' 760px, centred with the contents rail beside it; hexpunk's
+     prose keeps its own 70ch measure inside it. */
+  .docs-page {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 240px;
+    justify-content: center;
+    align-items: start;
+    column-gap: var(--hp-xl);
+    padding: var(--hp-lg);
+  }
+
+  .docs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-md);
+    min-width: 0;
+  }
+
+  /* Where the window has no room for three columns, the rail goes and the column stays centred. */
+  @media (max-width: 1199px) {
+    .docs-page {
+      grid-template-columns: minmax(0, 760px);
+    }
+
+    .docs-page > :global(.contents) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .docs-page {
+      padding: var(--hp-md);
+    }
+  }
+
+  .docs :global(.hp-prose h2) {
+    margin-top: var(--hp-lg);
+  }
+
+  .members {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-lg);
+  }
+
+  .members h3 {
+    margin: var(--hp-md) 0 0;
+  }
+
+
+</style>

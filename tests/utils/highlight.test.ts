@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { colouredCode } from "../../src/utils/highlight.js";
+import { codeLanguageOf, colouredCode } from "../../src/utils/highlight.js";
 
 const CODE = `import { PageTurner } from "z-page-turner";
 
@@ -50,5 +50,23 @@ describe("colouredCode", () => {
     const { dark } = await colouredCode(jsx, "tsx");
     expect(dark).not.toContain("<section");
     expect(textOf(dark)).toBe(jsx);
+  });
+});
+
+test("colouredCode keeps plain text as it is, one line for each", async () => {
+  const { dark } = await colouredCode("a < b\nc", "text");
+  expect(dark.split("\n").map(textOf)).toEqual(["a < b", "c"]);
+});
+
+describe("codeLanguageOf", () => {
+  test("colours TypeScript and JavaScript as TypeScript, TSX and JSX as TSX, whatever their case", () => {
+    expect(["ts", "TypeScript", "js", "javascript", "mjs", "cjs"].map(codeLanguageOf)).toEqual(
+      Array(6).fill("typescript")
+    );
+    expect(["tsx", "JSX"].map(codeLanguageOf)).toEqual(["tsx", "tsx"]);
+  });
+
+  test("shows any other code, or code with no language named, as plain text", () => {
+    expect(["", "css", "html", "sh"].map(codeLanguageOf)).toEqual(Array(4).fill("text"));
   });
 });

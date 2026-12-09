@@ -1,0 +1,249 @@
+---
+/**
+ * ─ An object type's table ─
+ *
+ * One row per field, a group's fields after it, indented, each a fold of
+ * hexpunk's hp-collapsible as Fumadocs' type tables fold theirs: closed,
+ * its key, its type in a few words and its default; open, what it says,
+ * its type in full and its other tags. Each row is anchored by its type
+ * and path, such as `PageTurnerConfig.turnAnimation.duration`, so a link
+ * can open it. Its folded words stay out of sight until opened, or until
+ * find-in-page reaches them. A row whose key a knob is kept by links to
+ * each example whose panel holds that knob.
+ */
+
+import "../atoms/chevron.css";
+import ColouredCode from "../atoms/ColouredCode.astro";
+import "../atoms/docs-table.css";
+import { BASE_URL } from "../utils/base-url.js";
+import type { TableBlock } from "../utils/docs/blocks.js";
+import type { KnobExampleLink } from "../utils/docs/knob-links.js";
+import { shortTypeOf } from "../utils/docs/short-type.js";
+
+/** The table to show, and the examples that hold a knob for each key, by the key. */
+interface Props {
+  table: TableBlock;
+  knobs?: ReadonlyMap<string, readonly KnobExampleLink[]>;
+}
+
+const { table, knobs = new Map<string, KnobExampleLink[]>() } = Astro.props;
+// A table none of whose fields has a default leaves the column out.
+const hasDefaults = table.rows.some((row) => row.default !== undefined);
+---
+
+<div class="type-table docs-panel" data-defaults={hasDefaults ? "" : undefined}>
+  <div class="columns" aria-hidden="true">
+    <span>Name</span>
+    <span>Type</span>
+    {hasDefaults && <span>Default</span>}
+  </div>
+  {
+    table.rows.map((row) => (
+      <hp-collapsible class="row" id={row.anchor} style={`--depth: ${row.depth}`}>
+        <button slot="trigger" type="button" class="row-trigger">
+          <span class="name">
+            <span class="chevron" aria-hidden="true" />
+            <code>
+              {row.key.split(".").map((part, at) => (at === 0 ? part : <><wbr />.{part}</>))}
+              {row.isOptional && <span class="optional">?</span>}
+            </code>
+          </span>
+          <code class="type">{shortTypeOf(row.type)}</code>
+          {hasDefaults && <code class="default">{row.default ?? ""}</code>}
+        </button>
+        <div class="fold" hidden="until-found">
+          {row.html !== "" && <div class="doc" set:html={row.html} />}
+          <dl>
+            <dt class="small-label">Type</dt>
+            <dd>
+              <ColouredCode code={row.type} language="typescript" isInline />
+            </dd>
+            {row.default !== undefined && (
+              <>
+                <dt class="small-label">Default</dt>
+                <dd>
+                  <ColouredCode code={row.default} language="typescript" isInline />
+                </dd>
+              </>
+            )}
+            {row.tags.map((tag) => (
+              <>
+                <dt class="small-label">{tag.name}</dt>
+                <dd set:html={tag.html} />
+              </>
+            ))}
+            {knobs.has(row.key) && (
+              <>
+                <dt class="small-label">Knob</dt>
+                <dd class="knob-links">
+                  {knobs.get(row.key)?.map((example, at) => (
+                    <>
+                      {at > 0 && ", "}
+                      <a href={`${BASE_URL}${example.path}`}>{example.label}</a>
+                    </>
+                  ))}
+                </dd>
+              </>
+            )}
+          </dl>
+        </div>
+      </hp-collapsible>
+    ))
+  }
+</div>
+
+<style>
+  .type-table {
+    --columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  }
+
+  .type-table[data-defaults] {
+    --columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.7fr);
+  }
+
+  .columns,
+  .row-trigger {
+    display: grid;
+    grid-template-columns: var(--columns);
+    column-gap: var(--hp-sm);
+    align-items: center;
+  }
+
+  /* hexpunk's table heads: small, bold, uppercase and quiet, over a stronger rule. */
+  .columns {
+    padding: var(--hp-xs) var(--hp-sm) var(--hp-xs) calc(var(--hp-sm) + 10px + var(--hp-xs));
+    border-bottom: 1px solid var(--hp-outline-variant);
+    font-family: var(--hp-typo-label-sm-font-family);
+    font-size: var(--hp-typo-label-sm-font-size);
+    font-weight: 700;
+    letter-spacing: var(--hp-typo-label-sm-letter-spacing);
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .row {
+    display: block;
+    border-bottom: 1px solid var(--hp-outline-faint);
+    scroll-margin-top: var(--hp-lg);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row-trigger {
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--hp-xs) var(--hp-sm);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+  }
+
+  .row-trigger:hover {
+    background: var(--hp-surface-container-highest);
+  }
+
+  .row-trigger:focus-visible {
+    outline: 2px solid var(--hp-primary);
+    outline-offset: -2px;
+  }
+
+  /* A field inside a group sits in from its group's row. */
+  .name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--hp-xs);
+    padding-left: calc(var(--depth) * var(--hp-md));
+    min-width: 0;
+  }
+
+  .name .chevron {
+    align-self: center;
+  }
+
+  .row[open] > .row-trigger .chevron {
+    transform: rotate(90deg);
+  }
+
+  .row-trigger code {
+    padding: 0;
+    background: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* A key breaks before a dot of its path, never inside a name. */
+  .name code {
+    overflow-wrap: normal;
+  }
+
+  .name code {
+    color: var(--hp-primary);
+  }
+
+  .optional,
+  .default {
+    color: var(--hp-on-surface-variant);
+  }
+
+  /* An open row lifts into a darker inset, as an open Fumadocs row does. */
+  .row[open] {
+    background: color-mix(in srgb, var(--hp-surface-container-lowest) 70%, transparent);
+  }
+
+  .fold {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-sm);
+    padding: var(--hp-xs) var(--hp-sm) var(--hp-md) calc(var(--hp-sm) + 10px + var(--hp-xs));
+  }
+
+  .doc :global(p) {
+    margin: 0;
+  }
+
+  .doc :global(p + p) {
+    margin-top: var(--hp-xs);
+  }
+
+  /* Each detail as a label and its value, as an open Fumadocs row lists Type and Default. */
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--hp-xs) var(--hp-md);
+    align-items: baseline;
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd :global(p) {
+    margin: 0;
+  }
+
+  dd :global(code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* On a narrow screen a closed row keeps its key and type; the default waits in the fold. */
+  @media (max-width: 640px) {
+    .type-table[data-defaults] {
+      --columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .columns > :nth-child(3),
+    .row-trigger .default {
+      display: none;
+    }
+  }
+</style>

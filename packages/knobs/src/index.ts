@@ -22,4 +22,5 @@ export type {
   ToggleKnob,
   ValueKnob,
 } from "./knob.js";
+export { knobNameSlot } from "./knob.js";
 export type { KnobStorage } from "./store.js";

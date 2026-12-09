@@ -9,22 +9,30 @@
  * loaded in the browser. Above it, the heading and words and what the
  * example is made with; hp-demo's code area shows the lines
  * the example marks as how it connects the package.
- * Beside it is the knob home, where an example's knob panel goes.
+ * Beside it is the knob home, where an example's knob panel goes; each
+ * knob whose option the package's docs hold has its name link to that
+ * option's row, and a link from the docs lands on the knob.
  */
 
+import ColouredCode from "../../atoms/ColouredCode.astro";
+import "../../atoms/small-label.css";
 import HexShape from "../../atoms/HexShape.astro";
+import PageTitle from "../../atoms/PageTitle.astro";
 import Layout from "../../components/Layout.astro";
+import { BASE_URL } from "../../utils/base-url.js";
+import { docPagesOfSite } from "../../utils/docs/collection.js";
+import { optionLinks } from "../../utils/docs/knob-links.js";
 import { readExamplePage } from "../../utils/example-page.js";
-import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
-import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
+import { knobKeysOfExample } from "../../utils/knob-keys.js";
+import { EXAMPLE_PAGES, EXAMPLE_SCRIPTS, examplePagePath, PACKAGES } from "../../utils/repo.js";
 import { exampleSnippet } from "../../utils/snippet.js";
 
 export function getStaticPaths() {
   return PACKAGES.flatMap((found) =>
     found.examples.map((example) => ({
       params: { folder: found.folder, example },
-      props: { name: found.name, path: `/packages/${found.folder}/example/${example}/index.html` },
+      props: { name: found.name, path: examplePagePath(found.folder, example) },
     }))
   );
 }
@@ -55,20 +63,22 @@ const linkedCss = page.stylesheets.map((sheet) => {
   return css;
 });
 
-// Each example's scripts, as text, for the lines the code area shows.
-const SOURCES = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-});
-
 for (const entry of page.entries) {
-  if (SOURCES[entry] === undefined) {
+  if (EXAMPLE_SCRIPTS[entry] === undefined) {
     throw new Error(`${path} loads ${entry}, which is not a script in the example's folder.`);
   }
 }
-const snippet = exampleSnippet(page.entries, SOURCES, name);
-const snippetColoured = await colouredCode(snippet.code, snippet.language);
+const snippet = exampleSnippet(page.entries, EXAMPLE_SCRIPTS, name);
+
+// Each knob of the example whose option a docs row holds, by its key, with that row's address.
+const { folder = "", example = "" } = Astro.params;
+const options = optionLinks((await docPagesOfSite()).get(folder) ?? []);
+const knobLinks = Object.fromEntries(
+  knobKeysOfExample(folder, example).flatMap((key) => {
+    const row = options.get(key);
+    return row === undefined ? [] : [[key, `${BASE_URL}${row}`]];
+  })
+);
 
 // The example's own styles sit over hexpunk's and under the site's, kept to the preview.
 const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".example")}\n}`;
@@ -79,11 +89,11 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
   <main>
     <div class="head">
       <div class="title">
-        <h1>{page.title}</h1>
+        <PageTitle>{page.title}</PageTitle>
         {page.words !== undefined && <p set:html={page.words} />}
       </div>
       <p class="made-with">
-        <span class="made-with-label">Made with</span>
+        <span class="small-label">Made with</span>
         <span class="made-with-hex">
           <HexShape stroke={5} />
           <span class="made-with-name">{page.madeWith}</span>
@@ -99,19 +109,19 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
           data-entries={JSON.stringify(page.entries)}
           set:html={page.body}
         />
-        <hp-code slot="code" language={snippet.language}
-          ><template data-theme="dark" set:html={snippetColoured.dark} /><template
-            data-theme="light"
-            set:html={snippetColoured.light}
-          />{snippet.code}</hp-code
-        >
+        <ColouredCode slot="code" code={snippet.code} language={snippet.language} />
       </hp-demo>
       <p class="running">
         Running <code>example/{Astro.params.example}/</code>, [prose: under the example]
       </p>
     </section>
     <!-- The knobs package puts an example's panel in the element marked data-knob-home. -->
-    <aside class="knob-home" aria-label="The example's knobs" data-knob-home></aside>
+    <aside
+      class="knob-home"
+      aria-label="The example's knobs"
+      data-knob-home
+      data-knob-links={JSON.stringify(knobLinks)}
+    ></aside>
     </div>
   </main>
 </Layout>
@@ -140,17 +150,6 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     max-width: 640px;
   }
 
-  .title h1 {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--hp-on-surface);
-    font-family: inherit;
-    text-transform: none;
-  }
-
   .title p {
     margin: 0;
     color: var(--hp-on-surface-variant);
@@ -161,14 +160,6 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     align-items: center;
     gap: 10px;
     margin: 0 0 0 auto;
-  }
-
-  .made-with-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--hp-on-surface-variant);
   }
 
   /*
@@ -224,6 +215,22 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     display: none;
   }
 
+  /* A knob's name as a link to its option's docs row: the name's own colour and face, marked as a
+   * link by a dotted rule, and the knob a link from the docs landed on in the primary colour. */
+  .knob-home :global(.knob-link) {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  .knob-home :global(.knob-link:is(:hover, :focus-visible)) {
+    text-decoration-style: solid;
+  }
+
+  .knob-home :global(.knob-link[data-sought]) {
+    color: var(--hp-primary);
+  }
+
   .stage {
     flex: 999 1 520px;
     min-width: 0;
@@ -262,20 +269,11 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 </style>
 
 <script>
-  import { HpCode } from "@hexpunk/core";
+  import { knobNameSlot } from "../../../packages/knobs/src/knob.js";
   import { offerExampleHost } from "../../../packages/knobs/src/run.js";
+  import { knobAnchor } from "../../utils/docs/knob-links.js";
   import { ExampleRunner } from "../../utils/example-runner.js";
   import { onPageVisit } from "../../utils/router/visit.js";
-
-  // The code was coloured when the site was built, in both themes: hp-code takes the lines for the
-  // theme where it sits, so no highlighter is sent to the page.
-  HpCode.setHighlighter((_code, _language, element) => {
-    const theme = element && getComputedStyle(element).getPropertyValue("--hp-theme-name").trim();
-    const lines = element?.querySelector<HTMLTemplateElement>(
-      `template[data-theme="${theme === "light" ? "light" : "dark"}"]`
-    );
-    return lines?.innerHTML ?? null;
-  });
 
   // Every example's entry, loaded the first time its page shows: each is a chunk of its own.
   const ENTRIES = import.meta.glob("/packages/*/example/*/*.{ts,tsx}");
@@ -299,5 +297,51 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
       return load();
     });
     return () => runner.leave();
+  });
+
+  /**
+   * Gives each knob the page has a docs row for a link in its name's slot, reading the words from
+   * the name the panel drew; and brings the knob the address names into view, focused.
+   */
+  function linkKnobs(panel: HTMLElement, links: Readonly<Record<string, string>>): void {
+    for (const [key, href] of Object.entries(links)) {
+      const slot = knobNameSlot(key);
+      const label = panel.shadowRoot?.querySelector(`slot[name="${CSS.escape(slot)}"]`)?.textContent;
+      if (label === undefined || label === "" || panel.querySelector(`:scope > [slot="${CSS.escape(slot)}"]`)) {
+        continue;
+      }
+      const link = document.createElement("a");
+      link.className = "knob-link";
+      link.id = knobAnchor(key);
+      link.href = href;
+      link.slot = slot;
+      link.textContent = label;
+      panel.append(link);
+    }
+    const sought = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (sought?.classList.contains("knob-link") === true && !sought.hasAttribute("data-sought")) {
+      sought.setAttribute("data-sought", "");
+      sought.scrollIntoView({ block: "center" });
+      sought.focus({ preventScroll: true });
+    }
+  }
+
+  // The example draws its panel into the knob home once it has started, on every visit.
+  onPageVisit((signal) => {
+    const home = document.querySelector<HTMLElement>("[data-knob-home]");
+    if (home === null) {
+      return undefined;
+    }
+    const links = JSON.parse(home.dataset.knobLinks ?? "{}") as Record<string, string>;
+    const linkAll = (): void => {
+      for (const panel of home.querySelectorAll<HTMLElement>(":scope > [data-knobs]")) {
+        linkKnobs(panel, links);
+      }
+    };
+    const watch = new MutationObserver(linkAll);
+    watch.observe(home, { childList: true });
+    signal.addEventListener("abort", () => watch.disconnect());
+    linkAll();
+    return undefined;
   });
 </script>

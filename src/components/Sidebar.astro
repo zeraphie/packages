@@ -5,60 +5,45 @@
  * A rail beside the page that opens and closes, looking like hexpunk's
  * hp-sidebar, its groups like hp-sidebar-group and its rows like
  * hp-sidebar-item, built from those elements' styles with hexpunk's
- * tokens. It holds every package as a group of groups. It starts closed;
+ * tokens. It holds every package as a group of groups, the public ones
+ * first and the internal ones in a group of their own. It starts closed;
  * the button that opens it is marked by aria-controls. It slides in as
  * the page narrows, or over the page where its parent is marked
  * data-sidebar-over, and slides back out; under reduced motion it shows
- * and goes at once. It
+ * and goes at once. Where its parent is marked data-sidebar-pinned, on a
+ * wide screen, it stays open whatever it was left as, and its button does
+ * not close it; elsewhere it is as it was left. It
  * stays as the router moves from page to page: the new page's row becomes
  * current, and the highlight alone slides to it from the last.
  */
 
-import InternalMark from "../atoms/InternalMark.astro";
+import "../atoms/chevron.css";
 import HexShape from "../atoms/HexShape.astro";
 import { BASE_URL } from "../utils/base-url.js";
-import type { SidebarPackage } from "../utils/sidebar-tree.js";
+import { INTERNAL, type SidebarTree } from "../utils/sidebar-tree.js";
+import PackageGroup from "./PackageGroup.astro";
 
 /** What the sidebar holds: the id its button controls, and its tree of packages, groups and rows. */
 interface Props {
   id: string;
-  packages: SidebarPackage[];
+  tree: SidebarTree;
 }
 
-const { id, packages } = Astro.props;
+const { id, tree } = Astro.props;
 ---
 
 <nav class="sidebar" id={id} aria-label="Packages" hidden data-closed transition:persist="sidebar">
   <div class="panel">
+  {tree.packages.map((found) => <PackageGroup found={found} />)}
   {
-    packages.map((found) => (
-      <details class="group" open={found.isOpen}>
-        <summary>
-          {found.name}
-          {found.isPrivate && <InternalMark />}
-        </summary>
+    tree.internal !== undefined && (
+      <details class="group internal" open={tree.internal.isOpen}>
+        <summary>{INTERNAL}</summary>
         <div class="items">
-          {found.groups.map((group) => (
-            <details class="group" open>
-              <summary>{group.label}</summary>
-              <ul class="items">
-                {group.rows.map((row) => (
-                  <li>
-                    <a
-                      class="item"
-                      href={`${BASE_URL}${row.path}`}
-                      aria-current={row.isCurrent ? "page" : undefined}
-                    >
-                      {row.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
+          {tree.internal.packages.map((found) => <PackageGroup found={found} />)}
         </div>
       </details>
-    ))
+    )
   }
   <a class="all" href={`${BASE_URL}/`}>
     <HexShape stroke={8} />
@@ -71,7 +56,25 @@ const { id, packages } = Astro.props;
   import { onPageVisit } from "../utils/router/visit.js";
 
   const SIDEBAR = "nav.sidebar";
+  // The widths where the sidebar is a rail beside the page rather than a strip above it.
+  const WIDE = "(min-width: 641px)";
   let turn = 0;
+
+  /** Whether the page shown keeps its sidebar open: it asks to, and the screen is wide. */
+  function isPinned(sidebar: HTMLElement): boolean {
+    return sidebar.parentElement?.hasAttribute("data-sidebar-pinned") === true && matchMedia(WIDE).matches;
+  }
+
+  /** Lets a kept-open sidebar be used, and says on its buttons whether it is open. */
+  function showPinned(sidebar: HTMLElement): void {
+    const isPinnedNow = isPinned(sidebar);
+    const isOpen = isPinnedNow || !sidebar.hasAttribute("data-closed");
+    sidebar.inert = !isOpen;
+    for (const button of document.querySelectorAll(`button[aria-controls="${sidebar.id}"]`)) {
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.toggleAttribute("aria-disabled", isPinnedNow);
+    }
+  }
 
   /** Opens or closes a sidebar; once it has slid out, hidden takes it out of the page and the tab order. */
   async function toggle(button: HTMLButtonElement, sidebar: HTMLElement): Promise<void> {
@@ -155,7 +158,17 @@ const { id, packages } = Astro.props;
     for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
       const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
       if (sidebar?.matches(SIDEBAR)) {
-        button.addEventListener("click", () => void toggle(button, sidebar), { signal });
+        button.addEventListener(
+          "click",
+          () => {
+            if (!isPinned(sidebar)) {
+              void toggle(button, sidebar);
+            }
+          },
+          { signal }
+        );
+        showPinned(sidebar);
+        matchMedia(WIDE).addEventListener("change", () => showPinned(sidebar), { signal });
       }
     }
   });
@@ -178,13 +191,14 @@ const { id, packages } = Astro.props;
 </script>
 
 <style>
-  /* The rail beside the page, sticky, growing from nothing as it opens so the page narrows with it. */
+  /* The rail beside the page, under the header row and sticky, growing from nothing as it opens so
+   * the page narrows with it. */
   .sidebar {
     flex: 0 0 260px;
     position: sticky;
-    top: 0;
+    top: var(--site-bar);
     align-self: flex-start;
-    height: 100vh;
+    height: calc(100vh - var(--site-bar));
     overflow: hidden;
     transition: flex-basis var(--hp-duration-medium) var(--hp-ease-default);
   }
@@ -193,12 +207,27 @@ const { id, packages } = Astro.props;
     display: none;
   }
 
+  /* Kept open beside a page that asks, on a wide screen, however it was left. */
+  @media (min-width: 641px) {
+    :global([data-sidebar-pinned]) > .sidebar[hidden] {
+      display: block;
+    }
+
+    :global([data-sidebar-pinned]) > .sidebar[data-closed] {
+      flex-basis: 260px;
+    }
+
+    :global([data-sidebar-pinned]) > .sidebar[data-closed] .panel {
+      transform: none;
+    }
+  }
+
   .sidebar[data-closed] {
     flex-basis: 0;
   }
 
-  /* hp-sidebar's padding, edge, small body type and own scroll, with no fill. Its top leaves room
-   * for the button over it, which closes it. It slides with the rail. */
+  /* hp-sidebar's padding, edge, small body type and own scroll, with no fill. It starts under the
+   * header row, which holds the button that closes it. It slides with the rail. */
   .panel {
     box-sizing: border-box;
     width: 260px;
@@ -206,7 +235,7 @@ const { id, packages } = Astro.props;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    padding: 72px var(--hp-sm) var(--hp-md) var(--hp-md);
+    padding: 0 var(--hp-sm) var(--hp-md) var(--hp-md);
     border-right: 1px solid var(--hp-outline-faint);
     font-size: var(--hp-typo-body-sm-font-size);
     font-family: var(--hp-typo-body-sm-font-family);
@@ -220,8 +249,9 @@ const { id, packages } = Astro.props;
     transform: translateX(-100%);
   }
 
-  /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
-  .group {
+  /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. The groups
+   * and rows are drawn by PackageGroup, so the panel reaches into it. */
+  .panel :global(.group) {
     margin: 0;
     padding: 0;
     border: 0;
@@ -229,7 +259,7 @@ const { id, packages } = Astro.props;
     background: none;
   }
 
-  .group summary {
+  .panel :global(.group summary) {
     list-style: none;
     cursor: pointer;
     display: flex;
@@ -244,7 +274,7 @@ const { id, packages } = Astro.props;
     transition: background var(--hp-duration-fast) var(--hp-ease-default);
   }
 
-  .group summary::before {
+  .panel :global(.group summary::before) {
     content: "";
     flex-shrink: 0;
     display: inline-block;
@@ -252,25 +282,24 @@ const { id, packages } = Astro.props;
     height: 10px;
     border: 0;
     background-color: var(--hp-on-surface-variant);
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M3.5 2L7 5L3.5 8z'/></svg>")
-      center / 10px 10px no-repeat;
+    mask: var(--chevron) center / 10px 10px no-repeat;
     transition: transform var(--hp-duration-fast) var(--hp-ease-default);
   }
 
-  .group[open] > summary::before {
+  .panel :global(.group[open] > summary::before) {
     transform: rotate(90deg);
   }
 
-  .group summary:hover {
+  .panel :global(.group summary:hover) {
     background: var(--hp-surface-container-low);
   }
 
-  .group summary:hover::before {
+  .panel :global(.group summary:hover::before) {
     background-color: var(--hp-on-surface);
   }
 
-  /* A group inside a group: hp-sidebar-group's uppercase small label. */
-  .group .group summary {
+  /* A package's own group of links: hp-sidebar-group's uppercase small label. */
+  .panel :global(.section > summary) {
     font-family: var(--hp-typo-label-sm-font-family);
     font-size: var(--hp-typo-label-sm-font-size);
     font-weight: var(--hp-typo-label-sm-font-weight);
@@ -279,13 +308,18 @@ const { id, packages } = Astro.props;
     text-transform: uppercase;
   }
 
-  .items {
+  /* The internal packages' group reads as quieter than the packages above it. */
+  .internal > summary {
+    color: var(--hp-on-surface-variant);
+  }
+
+  .panel :global(.items) {
     list-style: none;
     padding-left: var(--hp-md);
   }
 
   /* hp-sidebar-item's link: its hover and the page shown look the same. */
-  .item {
+  .panel :global(.item) {
     display: block;
     padding: var(--hp-xs) var(--hp-sm);
     color: var(--hp-on-surface-variant);
@@ -296,20 +330,20 @@ const { id, packages } = Astro.props;
       background var(--hp-duration-fast) var(--hp-ease-default);
   }
 
-  .item:hover,
-  .item[aria-current="page"] {
+  .panel :global(.item:hover),
+  .panel :global(.item[aria-current="page"]) {
     color: var(--hp-primary);
     background: var(--hp-surface-container);
     border-left-color: var(--hp-primary);
   }
 
   /* The page shown changes its look at once: the highlight, not the row, does the moving. */
-  .item[aria-current="page"],
-  .sidebar[data-sliding] .item {
+  .panel :global(.item[aria-current="page"]),
+  .sidebar[data-sliding] :global(.item) {
     transition: none;
   }
 
-  .sidebar[data-sliding] .item[aria-current="page"] {
+  .sidebar[data-sliding] :global(.item[aria-current="page"]) {
     background: none;
     border-left-color: transparent;
   }
@@ -349,9 +383,9 @@ const { id, packages } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .sidebar,
     .panel,
-    .item,
-    .group summary,
-    .group summary::before {
+    .panel :global(.item),
+    .panel :global(.group summary),
+    .panel :global(.group summary::before) {
       transition: none;
     }
 
@@ -405,7 +439,7 @@ const { id, packages } = Astro.props;
     width: 260px;
     height: 100%;
     overflow-y: auto;
-    padding: 72px var(--hp-sm) var(--hp-md) var(--hp-md);
+    padding: var(--site-bar) var(--hp-sm) var(--hp-md) var(--hp-md);
     border-right: 1px solid var(--hp-outline-faint);
     border-bottom: none;
   }

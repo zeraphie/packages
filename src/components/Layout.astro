@@ -4,9 +4,12 @@
  *
  * Every page of the explorer on hexpunk's canvas: its tokens and element
  * styles, its fonts, and hp-background behind everything as the site's
- * background. Every page has the packages' sidebar and the Packages
- * button that opens it, top left: beside the page, which narrows as it
- * opens, or over it, on the explorer's home. hexpunk's styles sit in the bottom cascade layer, so this
+ * background. Every page has a header row across its top, holding the
+ * Packages button, and the packages' sidebar the button opens: beside the
+ * page, which narrows as it opens, or over it, on the explorer's home. A
+ * docs page keeps it open beside it on a wide screen. The document is what
+ * scrolls; on a wide screen the header and the sidebar stay put while it
+ * does. hexpunk's styles sit in the bottom cascade layer, so this
  * repo's own styles override them. The elements register in the browser
  * only, since hexpunk cannot load at build time. Astro's router moves
  * between pages: the new page's content replaces the old at once, with no
@@ -18,21 +21,24 @@ import { ClientRouter } from "astro:transitions";
 import fontsCss from "../../public/fonts/fonts.css?raw";
 import MenuButton from "../atoms/MenuButton.astro";
 import { BASE_URL } from "../utils/base-url.js";
+import { docPagesOfSite } from "../utils/docs/collection.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
 import { PACKAGES } from "../utils/repo.js";
 import { sidebarTree } from "../utils/sidebar-tree.js";
 import Sidebar from "./Sidebar.astro";
 
-/** What a page gives the shell: its title, and whether the sidebar opens over it rather than beside it. */
+/** What a page gives the shell: its title, whether the sidebar opens over it rather than beside it, and whether it stays open beside it on a wide screen. */
 interface Props {
   title: string;
   isSidebarOver?: boolean;
+  isSidebarPinned?: boolean;
 }
 
-const { title, isSidebarOver = false } = Astro.props;
-// An example's page has its package open in the sidebar and its own row current.
-const { folder, example } = Astro.params;
-const place = folder !== undefined && example !== undefined ? { folder, example } : undefined;
+const { title, isSidebarOver = false, isSidebarPinned = false } = Astro.props;
+// An example's or a docs page's package is open in the sidebar, the page's own row current.
+const { folder, example, page } = Astro.params;
+const place = folder !== undefined ? { folder, example, page } : undefined;
+const docs = await docPagesOfSite();
 
 // hexpunk's element styles, underneath the repo's, and stopping at an example's preview: the
 // preview shows the example as it is alone, without hexpunk's headings, buttons and code.
@@ -90,11 +96,15 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
   </head>
   <body>
     <hp-background page transition:persist="background"></hp-background>
-    <div class="site" data-sidebar-over={isSidebarOver ? "" : undefined}>
+    <div
+      class="site"
+      data-sidebar-over={isSidebarOver ? "" : undefined}
+      data-sidebar-pinned={isSidebarPinned ? "" : undefined}
+    >
       <header class="site-bar">
         <MenuButton controls="package-sidebar"><span class="site-name">Packages</span></MenuButton>
       </header>
-      <Sidebar id="package-sidebar" packages={sidebarTree(PACKAGES, place)} />
+      <Sidebar id="package-sidebar" tree={sidebarTree(PACKAGES, place, docs)} />
       <div class="site-main">
         <slot />
       </div>
@@ -120,34 +130,67 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
 <style is:global>
   @import "@hexpunk/core/tokens.dark.css" layer(hexpunk);
   @import "@hexpunk/core/tokens.light.css" layer(hexpunk);
+
+  /* The header row's height: the button 14px down and 44px tall, its least height for a touch,
+   * with as much again below it. Whatever the page scrolls to lands below the row. */
+  :root {
+    --site-bar: 72px;
+  }
+
+  @media (min-width: 641px) {
+    :root {
+      scroll-padding-top: var(--site-bar);
+    }
+  }
 </style>
 
 <style>
-  /* The button's row: 14px down and 44px tall, the button's least height for a touch. */
   .site {
-    --site-bar: 58px;
     position: relative;
   }
 
-  /* The sidebar and the page side by side; the page narrows beside an open sidebar. */
+  /* The header row, the button at its top left. */
+  .site-bar {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    height: var(--site-bar);
+    padding: 14px 20px 0;
+    z-index: 3;
+  }
+
+  /* The header across the top, then the sidebar and the page side by side; the page narrows beside
+   * an open sidebar. The header stays as the page scrolls under it, so it takes the page's surface
+   * and the sidebar's edge. */
   .site:not([data-sidebar-over]) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
   }
 
+  .site:not([data-sidebar-over]) > .site-bar {
+    flex: 0 0 100%;
+    position: sticky;
+    top: 0;
+    background: var(--hp-surface);
+    border-bottom: 1px solid var(--hp-outline-faint);
+  }
+
   .site:not([data-sidebar-over]) > .site-main {
     flex: 999 1 560px;
     min-width: 0;
-    padding-top: var(--site-bar);
   }
 
-  /* The button sits over the top left of the page and of the open sidebar, on every page. */
-  .site-bar {
-    position: absolute;
-    top: 14px;
-    left: 20px;
-    z-index: 3;
+  /* Over the explorer's grid the header is only its button: no fill, and the grid takes the rest
+   * of the row's pointer. */
+  .site[data-sidebar-over] > .site-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+
+  .site[data-sidebar-over] > .site-bar > :global(*) {
+    pointer-events: auto;
   }
 
   .site-name {
@@ -160,14 +203,17 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     color: var(--hp-on-surface);
   }
 
-  /* On a small screen the sidebar is a strip above the page, under the button's row. */
+  /* On a small screen the sidebar is a strip above the page, under the button's row, and the row
+   * scrolls away with the page: the strip opens at the page's top, where the button is. */
   @media (max-width: 640px) {
     .site:not([data-sidebar-over]) {
-      padding-top: var(--site-bar);
+      --site-bar: 58px;
     }
 
-    .site:not([data-sidebar-over]) > .site-main {
-      padding-top: 0;
+    .site:not([data-sidebar-over]) > .site-bar {
+      position: static;
+      background: none;
+      border-bottom: none;
     }
   }
 </style>

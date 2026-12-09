@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { checkGroups, holdsValue, type Knob, type KnobGroup } from "../src/knob.js";
+import { checkGroups, holdsValue, knobNameSlot, type Knob, type KnobGroup } from "../src/knob.js";
 
 const NEXT = { label: "Next", run: () => {} };
 
@@ -11,6 +11,13 @@ function group(...knobs: Knob[]): KnobGroup[] {
 function toggle(key: string): Knob {
   return { kind: "toggle", key, label: key, value: false, change: () => {} };
 }
+
+describe("knobNameSlot", () => {
+  test("names a slot by the knob's key, apart from every other key's", () => {
+    expect(knobNameSlot("turnAnimation.duration")).toBe("name:turnAnimation.duration");
+    expect(knobNameSlot("a")).not.toBe(knobNameSlot("b"));
+  });
+});
 
 describe("holdsValue", () => {
   test("is true for choice, number and toggle, and false for the rest", () => {
