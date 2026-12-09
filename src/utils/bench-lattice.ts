@@ -3,10 +3,11 @@
  *
  * The bench is a hex world seen from its middle, where the Packages
  * anchor sits. The packages ring it, each touching it. A picked
- * package's Examples cluster goes further out the same way, its examples
- * on the far side of its centre from the package, so the tether meets
- * the Examples hex with nothing in its way. An empty cell always lies
- * between the package and the cluster's nearest cell, as izelya.me's
+ * package's Examples cluster goes further out the same way, and its Docs
+ * cluster out on the next side round, each cluster's cells on the far
+ * side of its centre from the package, so each tether meets its hex with
+ * nothing in its way. An empty cell always lies between a cluster's
+ * cells and the package, the anchor or the other cluster, as izelya.me's
  * clusters stand clear of their seed. hexpunk's honeycomb cluster places
  * its children by their order alone, so the places facing the package
  * are taken by empty ones.
@@ -41,8 +42,8 @@ export function packageCells(count: number): AxialCell[] {
   return cells.slice(0, count);
 }
 
-/** Where a picked package's Examples cluster sits: its centre, and the places in it its examples take. */
-export interface ExamplesCluster {
+/** Where one of a picked package's clusters sits: its centre, and the places in it its cells take. */
+export interface BenchCluster {
   readonly centre: AxialCell;
   /** The places, in hexpunk's honeycomb order, ascending: 1 to 6 round the centre, then the ring past it. */
   readonly places: number[];
@@ -60,25 +61,54 @@ export function examplesCluster(
   picked: AxialCell,
   packages: readonly AxialCell[],
   count: number
-): ExamplesCluster {
-  const away = sideAway(picked);
-  const places = examplePlaces({ q: -away.q, r: -away.r }, count);
+): BenchCluster {
+  return clearCluster(picked, sideAway(picked), packages, [ANCHOR, ...packages], count);
+}
+
+/** Where a picked package's Docs cluster sits: out from the package on the side next round clockwise from its Examples cluster's, as near as keeps its filled cells clear of the anchor, every package and the Examples cluster's cells. */
+export function docsCluster(
+  picked: AxialCell,
+  packages: readonly AxialCell[],
+  examples: BenchCluster | undefined,
+  count: number
+): BenchCluster {
+  const away = SIDES.indexOf(sideAway(picked));
+  const side = SIDES[(away + 1) % SIDES.length] ?? sideAway(picked);
+  const examplesCells = examples === undefined ? [] : filledCells(examples);
+  return clearCluster(picked, side, packages, [ANCHOR, ...packages, ...examplesCells], count);
+}
+
+/** The cells a cluster fills: its centre, and each place its cells take. */
+export function filledCells({ centre, places }: BenchCluster): AxialCell[] {
+  return [0, ...places].map((place) => {
+    const offset = CLUSTER_PLACES[place] ?? ANCHOR;
+    return { q: centre.q + offset.q, r: centre.r + offset.r };
+  });
+}
+
+/** A cluster out from a package along one side, its cells on its far side from the package: two cells past the outermost package, or as much further as keeps each filled cell clear of every cell it must not touch. */
+function clearCluster(
+  picked: AxialCell,
+  side: AxialCell,
+  packages: readonly AxialCell[],
+  avoided: readonly AxialCell[],
+  count: number
+): BenchCluster {
+  const places = examplePlaces({ q: -side.q, r: -side.r }, count);
   const outermost = Math.max(...packages.map((cell) => stepsFrom(ANCHOR, cell)));
-  const others = [ANCHOR, ...packages];
   for (let steps = outermost - stepsFrom(ANCHOR, picked) + 2; ; steps += 1) {
-    const centre = { q: picked.q + steps * away.q, r: picked.r + steps * away.r };
-    const filled = [0, ...places].map((place) => {
-      const offset = CLUSTER_PLACES[place] ?? ANCHOR;
-      return { q: centre.q + offset.q, r: centre.r + offset.r };
-    });
-    // Touching nothing leaves an empty cell between each filled cell and every package.
-    if (filled.every((cell) => others.every((other) => stepsFrom(cell, other) >= 2))) {
+    const centre = { q: picked.q + steps * side.q, r: picked.r + steps * side.r };
+    // Touching nothing leaves an empty cell between each filled cell and every avoided one.
+    const isClear = filledCells({ centre, places }).every((cell) =>
+      avoided.every((other) => stepsFrom(cell, other) >= 2)
+    );
+    if (isClear) {
       return { centre, places };
     }
   }
 }
 
-/** The places a cluster's examples take, given the side of its centre that faces the package: the one directly away first, then out round the ring, the facing one last. */
+/** The places a cluster's cells take, given the side of its centre that faces the package: the one directly away first, then out round the ring, the facing one last. */
 export function examplePlaces(toward: AxialCell, count: number): number[] {
   // The first ring's places, 1 to 6, as indexes 0 to 5.
   const facing = CLUSTER_PLACES.slice(1, 7).findIndex(

@@ -1,0 +1,27 @@
+/*
+ * ─ The chevron ─
+ *
+ * The small right-pointing triangle that turns down when what it heads
+ * is open, as hexpunk's sidebar groups draw theirs: one mask, filled
+ * with the colour of the words beside it.
+ */
+
+:root {
+  --chevron: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M3.5 2L7 5L3.5 8z'/></svg>");
+}
+
+.chevron {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: var(--hp-on-surface-variant);
+  mask: var(--chevron) center / 10px 10px no-repeat;
+  transition: transform var(--hp-duration-fast) var(--hp-ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

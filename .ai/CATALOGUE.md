@@ -6,6 +6,11 @@ and every name in a folder that exists to be taken. Grouped by folder,
 then file; a file's takers are the folders that take from it. Look
 here first, then search the source, then write.
 
+## src
+
+**src/content.config.ts**
+- Also: `collections`
+
 ## packages/api-reader/src
 
 **packages/api-reader/src/events.ts** (packages/api-reader)
@@ -55,6 +60,7 @@ here first, then search the source, then write.
 - `ValueKnob`: A knob that holds a value the panel keeps.
 - `Knob`: Any of the six kinds of knob.
 - `KnobGroup`: A titled group of knobs, which folds away and shows its values when shut.
+- `knobNameSlot()`: The slot a value knob's name is drawn in.
 - `holdsValue()`: Whether a knob holds a value the panel keeps.
 - `checkGroups()`: Checks a panel's groups before it is drawn, so a mistake shows where the knobs are written.
 
@@ -207,13 +213,39 @@ here first, then search the source, then write.
 
 ## src/utils
 
-**src/utils/base-url.ts** (src/components, src/pages)
+**src/utils/base-url.ts** (src/components, src/molecules, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
 **src/utils/bench-lattice.ts** (src/pages)
+- `AxialCell`: A cell on hexpunk's pointy-top axial lattice.
 - `ANCHOR`: The cell in the middle, where the Packages anchor sits.
 - `packageCells()`: The cells the packages take round the anchor: its first ring, then the next, each going round clockwise from its right.
+- `BenchCluster`: Where one of a picked package's clusters sits: its centre, and the places in it its cells take.
 - `examplesCluster()`: Where a picked package's Examples cluster sits: out from the anchor the way the package lies, two cells past the outermost package, or as much further as keeps its filled cells clear of every package.
+- `docsCluster()`: Where a picked package's Docs cluster sits: out from the package on the side next round clockwise from its Examples cluster's, as near as keeps its filled cells clear of the anchor, every package and the Examples cluster's cells.
+
+**src/utils/docs/blocks.ts** (src/molecules)
+- `TableBlock`: An object type's table.
+- `BlockThrow`: What a member or function throws: the error's type where the tag names one, and when.
+- `BlockParam`: One parameter of a member, its words rendered.
+- `EventsBlock`: The events a class sends.
+
+**src/utils/docs/collection.ts** (src/components, src/pages)
+- `docPagesOfSite()`: Every package's docs pages from the site's content, by its folder, each package's in their order.
+
+**src/utils/docs/knob-links.ts** (src/molecules, src/pages)
+- `optionLinks()`: Where each option path is documented: the first table row keyed by it, in the pages' order and each page's tables in theirs, as the row's page and anchor from the site's base.
+- `KnobExampleLink`: A link from a docs row to an example whose panel holds the row's knob.
+- `knobExamples()`: The examples that hold each knob key, by the key, in the examples' order.
+
+**src/utils/docs/links.ts** (src/pages)
+- `docLinks()`: Links to a package's docs pages, in the order given, the one a page shows marked current.
+
+**src/utils/docs/loader.ts** (src, src/pages)
+- `DocPageData`: A docs page as the site's content holds it.
+
+**src/utils/docs/short-type.ts** (src/molecules)
+- `shortTypeOf()`: A type as a closed row shows it: as written up to the short length, or else `union`, `function` or `object`, a generic's name with what it is given left out, or the start of it.
 
 **src/utils/example-links.ts** (src/pages)
 - `exampleLinks()`: Links to a package's examples, in the package's order, the one a page shows marked current.
@@ -221,8 +253,12 @@ here first, then search the source, then write.
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
 
-**src/utils/highlight.ts** (src/pages)
+**src/utils/highlight.ts** (src/atoms)
+- `CodeLanguage`: The languages the explorer colours: an example's entries and a docs page's code are TypeScript, with or without JSX; any other code is shown as plain text.
 - `colouredCode()`: Colours a piece of code in both of the site's themes, as the lines hp-code draws: one line of HTML for each line of code, joined by newlines.
+
+**src/utils/knob-keys.ts** (src/pages)
+- `knobKeysOfExample()`: The knob keys one of a package's examples declares, each once.
 
 **src/utils/preview-css.ts** (src/components, src/pages)
 - `PREVIEW`: The selector of the element that holds an example's page in the explorer.
@@ -231,11 +267,15 @@ here first, then search the source, then write.
 
 **src/utils/repo.ts** (src/components, src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
+- `EXAMPLE_SCRIPTS`: Each example's scripts, its shared ones too, as text, by its path from the repo root.
+- `examplePagePath()`: The path of an example's `index.html` from the repo root, as EXAMPLE_PAGES holds it.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
 
 **src/utils/sidebar-tree.ts** (src/components)
-- `SidebarPackage`: A package as the sidebar holds it: its name, whether it is internal, whether it starts open, and its groups.
-- `sidebarTree()`: The sidebar's tree for a page: every package, the page's own open with its page current; a group with no rows is left out.
+- `INTERNAL`: The label of the group that holds the internal packages.
+- `SidebarPackage`: A package as the sidebar holds it: its name, whether it starts open, and its groups.
+- `SidebarTree`: The sidebar's tree: the public packages, then the internal ones' group where there are any.
+- `sidebarTree()`: The sidebar's tree for a page: the public packages, then the internal ones in a group of their own, each kept in the order given.
 
 **src/utils/snippet.ts** (src/pages)
 - `exampleSnippet()`: An example's snippet, from the files its entries lead to, with the package's own import as a user of the package writes it.

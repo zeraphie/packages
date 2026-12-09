@@ -10,8 +10,27 @@
 import { createHighlighterCore, type HighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
-/** The languages the explorer colours: an example's entries are TypeScript, with or without JSX. */
-export type CodeLanguage = "typescript" | "tsx";
+/**
+ * The languages the explorer colours: an example's entries and a docs page's code are TypeScript,
+ * with or without JSX; any other code is shown as plain text.
+ */
+export type CodeLanguage = "typescript" | "tsx" | "text";
+
+/**
+ * The language to colour a fenced code block in, from the name its fence gives: TypeScript for
+ * TypeScript or JavaScript, which its grammar reads too, TSX for TSX or JSX, and plain text for
+ * anything else.
+ */
+export function codeLanguageOf(fenceName: string): CodeLanguage {
+  const name = fenceName.trim().toLowerCase();
+  if (["ts", "typescript", "js", "javascript", "mjs", "cjs"].includes(name)) {
+    return "typescript";
+  }
+  if (["tsx", "jsx"].includes(name)) {
+    return "tsx";
+  }
+  return "text";
+}
 
 /** A piece of code coloured for each of the site's themes, as hp-code draws its lines. */
 export interface ColouredCode {

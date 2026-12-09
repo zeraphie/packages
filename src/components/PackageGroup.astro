@@ -1,0 +1,45 @@
+---
+/**
+ * ─ A package in the sidebar ─
+ *
+ * One package as a group of groups: its name, then a group of links for
+ * its examples and one for its docs pages. The sidebar holds it, in its
+ * list or inside its internal group, and styles it.
+ */
+
+import { BASE_URL } from "../utils/base-url.js";
+import type { SidebarPackage } from "../utils/sidebar-tree.js";
+
+/** The package the group shows. */
+interface Props {
+  found: SidebarPackage;
+}
+
+const { found } = Astro.props;
+---
+
+<details class="group" open={found.isOpen}>
+  <summary>{found.name}</summary>
+  <div class="items">
+    {
+      found.groups.map((group) => (
+        <details class="group section" open>
+          <summary>{group.label}</summary>
+          <ul class="items">
+            {group.rows.map((row) => (
+              <li>
+                <a
+                  class="item"
+                  href={`${BASE_URL}${row.path}`}
+                  aria-current={row.isCurrent ? "page" : undefined}
+                >
+                  {row.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </div>
+</details>

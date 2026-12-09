@@ -4,33 +4,86 @@
  *
  * The repo's packages ringed round a Packages anchor in the middle of
  * hexpunk's grid, a hex world the camera starts fitted to. Picking one
- * dims the others and mounts its Examples cluster further out, tethered
- * to it, a cell for each example round the cluster's centre, each a link
- * to the example's page, and the camera eases out to take them in, as
- * izelya.me opens a category. Picking it again, or the anchor, puts it
- * back. Nothing is picked when the page loads, and nothing is kept.
- * Without scripts the examples are a plain list.
+ * dims the others and mounts its Examples and Docs clusters further out,
+ * each tethered to it, a cell for each example or docs page round the
+ * cluster's centre, each a link to its page, and the camera eases out to
+ * take them in, as izelya.me opens a category. A cluster with nothing in
+ * it is left out. Picking it again, or the anchor, puts it back. Nothing
+ * is picked when the page loads, and nothing is kept. Without scripts the
+ * examples and docs pages are a plain list.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
-import { ANCHOR, examplesCluster, packageCells } from "../utils/bench-lattice.js";
+import {
+  ANCHOR,
+  docsCluster,
+  examplesCluster,
+  packageCells,
+  type AxialCell,
+  type BenchCluster,
+} from "../utils/bench-lattice.js";
+import { docPagesOfSite } from "../utils/docs/collection.js";
+import { docLinks } from "../utils/docs/links.js";
 import { exampleLinks } from "../utils/example-links.js";
 import { PACKAGES } from "../utils/repo.js";
 
-const cells = packageCells(PACKAGES.length);
-const bench = PACKAGES.map((found, at) => {
-  const cell = cells[at] ?? ANCHOR;
-  const links = exampleLinks(found);
-  const { centre, places } = examplesCluster(cell, cells, links.length);
-  // hexpunk's cluster places its children by their order: each place up to the last an example
-  // takes holds the next example, or an empty one where an example would face the package.
+/** A link a cluster's cell leads to: its words and its path from the site's base. */
+interface ClusterLink {
+  readonly label: string;
+  readonly path: string;
+}
+
+/** One of a package's clusters as the page draws it: its kind, its centre, and its places in hexpunk's order. */
+interface DrawnCluster {
+  readonly kind: "examples" | "docs";
+  readonly title: string;
+  readonly count: number;
+  readonly centre: AxialCell;
+  readonly members: (ClusterLink | undefined)[];
+}
+
+/** A cluster to draw, or none when it has no links: hexpunk's cluster places its children by their order, so each place up to the last a link takes holds the next link, or an empty one where a link would face the package. */
+function drawn(
+  kind: DrawnCluster["kind"],
+  title: string,
+  links: readonly ClusterLink[],
+  cluster: BenchCluster | undefined
+): DrawnCluster[] {
+  if (cluster === undefined || links.length === 0) {
+    return [];
+  }
+  const { centre, places } = cluster;
   const members = Array.from({ length: Math.max(0, ...places) }, (_, at) =>
     places.includes(at + 1) ? links[places.indexOf(at + 1)] : undefined
   );
-  return { found, cell, cluster: centre, links, members };
+  return [{ kind, title, count: links.length, centre, members }];
+}
+
+const cells = packageCells(PACKAGES.length);
+const docs = await docPagesOfSite();
+const bench = PACKAGES.map((found, at) => {
+  const cell = cells[at] ?? ANCHOR;
+  const links = exampleLinks(found);
+  const pages = docLinks(docs.get(found.folder) ?? []);
+  const examples =
+    links.length > 0 ? examplesCluster(cell, cells, links.length) : undefined;
+  const docsAt =
+    pages.length > 0 ? docsCluster(cell, cells, examples, pages.length) : undefined;
+  const clusters = [
+    ...drawn("examples", "Examples", links, examples),
+    ...drawn("docs", "Docs", pages, docsAt),
+  ];
+  return { found, cell, links, pages, clusters };
 });
+
+/** How a package's cell reads aloud: its name, and how many examples and docs pages it has. */
+function spokenOf(name: string, examples: number, pages: number): string {
+  const examplesWords = `${examples} ${examples === 1 ? "example" : "examples"}`;
+  const pagesWords = `${pages} ${pages === 1 ? "docs page" : "docs pages"}`;
+  return `${name}, ${examplesWords}, ${pagesWords}`;
+}
 ---
 
 <Layout title="Packages" isSidebarOver>
@@ -55,7 +108,7 @@ const bench = PACKAGES.map((found, at) => {
         </span>
       </hp-cell>
       {
-        bench.map(({ found, cell, links }) => (
+        bench.map(({ found, cell, links, pages }) => (
           <hp-cell
             class="package"
             id={`package-${found.folder}`}
@@ -64,8 +117,8 @@ const bench = PACKAGES.map((found, at) => {
             role="button"
             tabindex="0"
             aria-pressed="false"
-            aria-label={`${found.name}, ${links.length} ${links.length === 1 ? "example" : "examples"}`}
-            data-examples={`examples-${found.folder}`}
+            aria-label={spokenOf(found.name, links.length, pages.length)}
+            data-clusters={`clusters-${found.folder}`}
             q={cell.q}
             r={cell.r}
           >
@@ -81,44 +134,48 @@ const bench = PACKAGES.map((found, at) => {
       }
     </hp-grid>
     {
-      bench.map(({ found, cluster, links, members }) => (
-        <template id={`examples-${found.folder}`}>
-          <hp-cluster
-            class="examples"
-            id={`cluster-${found.folder}`}
-            layout="honeycomb"
-            size="sm"
-            drag-handle=":first-child"
-            q={cluster.q}
-            r={cluster.r}
-          >
-            <hp-cell variant="anchor" size="sm">
-              <span class="stack">
-                <span class="fit">Examples</span>
-                <span class="count">{links.length}</span>
-              </span>
-            </hp-cell>
-            {members.map((link) =>
-              link === undefined ? (
-                <span class="gap" aria-hidden="true" />
-              ) : (
-                <a class="example" href={`${BASE_URL}${link.path}`}>
-                  <hp-cell variant="secondary" size="sm">
-                    <span class="fit">{link.label}</span>
-                  </hp-cell>
-                </a>
-              )
-            )}
-          </hp-cluster>
-          <hp-tether from={`#package-${found.folder}`} to={`#cluster-${found.folder}`} directed />
+      bench.map(({ found, clusters }) => (
+        <template id={`clusters-${found.folder}`}>
+          {clusters.map(({ kind, title, count, centre, members }) => (
+            <hp-cluster
+              class="cluster"
+              id={`${kind}-${found.folder}`}
+              layout="honeycomb"
+              size="sm"
+              drag-handle=":first-child"
+              q={centre.q}
+              r={centre.r}
+            >
+              <hp-cell variant="anchor" size="sm">
+                <span class="stack">
+                  <span class="fit">{title}</span>
+                  <span class="count">{count}</span>
+                </span>
+              </hp-cell>
+              {members.map((link) =>
+                link === undefined ? (
+                  <span class="gap" aria-hidden="true" />
+                ) : (
+                  <a class="member" href={`${BASE_URL}${link.path}`}>
+                    <hp-cell variant="secondary" size="sm">
+                      <span class="fit">{link.label}</span>
+                    </hp-cell>
+                  </a>
+                )
+              )}
+            </hp-cluster>
+          ))}
+          {clusters.map(({ kind }) => (
+            <hp-tether from={`#package-${found.folder}`} to={`#${kind}-${found.folder}`} directed />
+          ))}
         </template>
       ))
     }
     <noscript>
       <ul class="plain">
         {
-          bench.map(({ found, links }) =>
-            links.map((link) => (
+          bench.map(({ found, links, pages }) =>
+            [...links, ...pages].map((link) => (
               <li>
                 <a href={`${BASE_URL}${link.path}`}>
                   {found.name}: {link.label}
@@ -214,7 +271,7 @@ const bench = PACKAGES.map((found, at) => {
     if (!bench || !world) {
       return undefined;
     }
-    // What the picked package brought out: its Examples cluster and its tether.
+    // What the picked package brought out: its clusters and their tethers.
     let shown: HTMLElement[] = [];
     let picked: HTMLElement | undefined;
     const anchor = world.querySelector<HTMLElement>(".anchor");
@@ -239,7 +296,7 @@ const bench = PACKAGES.map((found, at) => {
 
     const isStill = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /** Takes the picked package's cluster and tether away: the tether at once, the cluster as it closes. */
+    /** Takes the picked package's clusters and tethers away: the tethers at once, the clusters as they close. */
     const putAway = (): void => {
       for (const node of shown) {
         if (node.localName !== "hp-cluster" || isStill()) {
@@ -252,7 +309,7 @@ const bench = PACKAGES.map((found, at) => {
       shown = [];
     };
 
-    /** Picks a package, or none: its Examples cluster comes out beyond it, tethered, the rest dim, and the camera follows. */
+    /** Picks a package, or none: its clusters come out beyond it, tethered, the rest dim, and the camera follows. */
     const pick = (cell: HTMLElement | undefined): void => {
       putAway();
       picked = cell;
@@ -261,32 +318,37 @@ const bench = PACKAGES.map((found, at) => {
         each.toggleAttribute("filled", each === cell);
       }
       bench.toggleAttribute("data-picked", cell !== undefined);
-      const examples = document.getElementById(cell?.dataset["examples"] ?? "");
-      if (cell && examples instanceof HTMLTemplateElement) {
-        const content = examples.content.cloneNode(true) as DocumentFragment;
-        const cluster = content.querySelector<HTMLElement>("hp-cluster");
-        const tether = content.querySelector<HTMLElement>("hp-tether");
-        if (cluster === null || tether === null) {
-          return;
+      const template = document.getElementById(cell?.dataset["clusters"] ?? "");
+      if (cell && template instanceof HTMLTemplateElement) {
+        const content = template.content.cloneNode(true) as DocumentFragment;
+        const clusters = [...content.querySelectorAll<HTMLElement>("hp-cluster")];
+        const tethers = [...content.querySelectorAll<HTMLElement>("hp-tether")];
+        // Each cluster's cells grow in a little after the one before, as izelya.me's clusters open.
+        for (const cluster of clusters) {
+          [...cluster.children]
+            .filter((child) => !child.classList.contains("gap"))
+            .forEach((child, index) => {
+              child.classList.add("reveal");
+              (child as HTMLElement).style.setProperty("--reveal-delay", `${index * REVEAL_STAGGER}ms`);
+            });
         }
-        // Each cell grows in a little after the one before, as izelya.me's clusters open.
-        [...cluster.children]
-          .filter((child) => !child.classList.contains("gap"))
-          .forEach((child, index) => {
-            child.classList.add("reveal");
-            (child as HTMLElement).style.setProperty("--reveal-delay", `${index * REVEAL_STAGGER}ms`);
-          });
-        // Right after the package, so a keyboard reaches its examples next.
-        cell.after(cluster);
-        world.append(tether);
-        shown = [cluster, tether];
-        window.setTimeout(() => tether.setAttribute("state", "idle"), TETHER_QUIET);
+        // Right after the package, so a keyboard reaches its examples, then its docs, next.
+        cell.after(...clusters);
+        world.append(...tethers);
+        shown = [...clusters, ...tethers];
+        window.setTimeout(() => {
+          for (const tether of tethers) {
+            tether.setAttribute("state", "idle");
+          }
+        }, TETHER_QUIET);
       }
       // The grid places what came out on the frame after it arrives.
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          for (const child of shown[0]?.querySelectorAll(":scope > .reveal") ?? []) {
-            child.classList.add("revealed");
+          for (const node of shown) {
+            for (const child of node.querySelectorAll(":scope > .reveal")) {
+              child.classList.add("revealed");
+            }
           }
           go("flyTo");
           fitLabels(world);
@@ -448,22 +510,22 @@ const bench = PACKAGES.map((found, at) => {
     text-box: trim-both cap alphabetic;
   }
 
-  /* An example's link takes its cell's place in the cluster. */
-  .example {
+  /* A link takes its cell's place in the cluster. */
+  .member {
     display: flex;
     text-decoration: none;
   }
 
   /* A place in the cluster left empty, so the examples sit away from the package: not seen, not
      pressed, and not read. */
-  .examples > :global(.gap) {
+  .cluster > :global(.gap) {
     visibility: hidden;
     pointer-events: none;
   }
 
   /* izelya.me's cluster opening: each cell grows in from a quarter of its size, a beat apart,
      and shrinks away as the cluster goes. */
-  .examples > :global(.reveal) {
+  .cluster > :global(.reveal) {
     opacity: 0;
     scale: 0.25;
     transition:
@@ -472,12 +534,12 @@ const bench = PACKAGES.map((found, at) => {
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  .examples > :global(.revealed) {
+  .cluster > :global(.revealed) {
     opacity: 1;
     scale: 1;
   }
 
-  .examples:global(.closing) > :global(.reveal) {
+  .cluster:global(.closing) > :global(.reveal) {
     opacity: 0;
     scale: 0.25;
   }
@@ -502,7 +564,7 @@ const bench = PACKAGES.map((found, at) => {
   @media (prefers-reduced-motion: reduce) {
     .world,
     .package,
-    .examples > :global(.reveal) {
+    .cluster > :global(.reveal) {
       transition: none;
     }
   }

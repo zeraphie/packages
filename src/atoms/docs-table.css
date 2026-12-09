@@ -1,0 +1,78 @@
+/*
+ * ─ Docs tables ─
+ *
+ * The look the docs pages' tables share, over hexpunk's own table styles:
+ * a panel of hexpunk's raised surface, part see-through so the grid
+ * behind shows faintly, the row a link lands on lit, and on a narrow
+ * screen each row standing as a block, its column names beside its values
+ * in the small label's look.
+ */
+
+@import "./small-label.css";
+
+/* hexpunk's raised surface at three quarters: not see-through, not solid. */
+:root {
+  --docs-panel: color-mix(in srgb, var(--hp-surface-container-high) 75%, transparent);
+}
+
+/* A table, or a panel of folding rows, on that surface with hexpunk's faint edge. */
+.docs-table,
+.docs-panel {
+  background: var(--docs-panel);
+  border: 1px solid var(--hp-outline-faint);
+}
+
+/* A type wraps at its spaces, such as between a union's members, never inside a name. */
+.docs-table code {
+  white-space: normal;
+}
+
+.docs-table td p {
+  margin: 0;
+}
+
+.docs-table td p + p {
+  margin-top: var(--hp-xs);
+}
+
+.docs-table tr:target {
+  background: var(--hp-surface-container);
+}
+
+@media (max-width: 640px) {
+  .docs-table,
+  .docs-table tbody,
+  .docs-table tr,
+  .docs-table td {
+    display: block;
+  }
+
+  .docs-table thead {
+    display: none;
+  }
+
+  .docs-table tr {
+    padding: var(--hp-xs) 0;
+    border-bottom: 1px solid var(--hp-outline-faint);
+  }
+
+  .docs-table td {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--hp-sm);
+    padding: 2px var(--hp-sm);
+    border: 0;
+  }
+
+  .docs-table td:empty {
+    display: none;
+  }
+
+  .docs-table td[data-label]::before {
+    content: attr(data-label);
+  }
+
+  .docs-table code {
+    overflow-wrap: anywhere;
+  }
+}

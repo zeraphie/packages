@@ -1,0 +1,118 @@
+---
+/**
+ * ─ A docs page's contents rail ─
+ *
+ * hexpunk's secondary sidebar beside a docs page, as its own showcase
+ * has one: a Contents title and an hp-sidebar-item for each section of
+ * the page, a class's groups and members indented beneath. It is built
+ * on each visit from the sections the page marks, and the section being
+ * read is marked active as the page scrolls. A page with fewer than two
+ * sections shows no rail.
+ */
+
+import "../atoms/small-label.css";
+
+/** The selector of the element whose sections the rail lists. */
+interface Props {
+  source: string;
+}
+
+const { source } = Astro.props;
+---
+
+<hp-sidebar class="contents" variant="secondary" aria-label="Contents" data-source={source} hidden>
+  <span class="small-label contents-title">Contents</span>
+  <div class="contents-list"></div>
+</hp-sidebar>
+
+<script>
+  import "@hexpunk/core";
+  import { contentsOf, sectionRead, type ContentsSection } from "../utils/docs/contents.js";
+  import { onPageVisit } from "../utils/router/visit.js";
+
+  // How far down the window a section counts as being read, as hexpunk's showcase marks it.
+  const READING_LINE = 96;
+
+  /** A page's sections in order: its own headings, and what its blocks mark with data-contents. */
+  function sectionsOf(page: HTMLElement): ContentsSection[] {
+    const marked = page.querySelectorAll<HTMLElement>(".hp-prose h2[id], .hp-prose h3[id], [data-contents]");
+    return [...marked].map((element) => ({
+      id: element.id,
+      label: element.dataset["contents"] ?? element.textContent?.trim() ?? "",
+      level: Number(element.dataset["contentsLevel"] ?? element.localName.slice(1)),
+    }));
+  }
+
+  onPageVisit((signal) => {
+    // Every page the router shows runs this, and only a docs page has the rail.
+    const rail = document.querySelector<HTMLElement>("hp-sidebar.contents");
+    const list = rail?.querySelector<HTMLElement>(".contents-list");
+    const source = rail?.dataset["source"];
+    const page = source === undefined ? null : document.querySelector<HTMLElement>(source);
+    if (!rail || !list || !page) {
+      return;
+    }
+    const lines = contentsOf(sectionsOf(page));
+    rail.hidden = lines.length === 0;
+    list.replaceChildren(
+      ...lines.map(({ id, label, depth }) => {
+        const item = document.createElement("hp-sidebar-item");
+        item.setAttribute("href", `#${id}`);
+        item.style.setProperty("--depth", String(depth));
+        item.textContent = label;
+        return item;
+      })
+    );
+    const items = new Map(
+      [...list.querySelectorAll<HTMLElement>("hp-sidebar-item")].map((item) => [
+        item.getAttribute("href")?.slice(1) ?? "",
+        item,
+      ])
+    );
+    const targets = lines.flatMap(({ id }) => document.getElementById(id) ?? []);
+
+    let isQueued = false;
+    const markRead = (): void => {
+      isQueued = false;
+      const read = sectionRead(
+        targets.map((target) => ({ id: target.id, top: target.getBoundingClientRect().top })),
+        READING_LINE
+      );
+      for (const [id, item] of items) {
+        item.toggleAttribute("active", id === read);
+      }
+    };
+    const queue = (): void => {
+      if (!isQueued) {
+        isQueued = true;
+        requestAnimationFrame(markRead);
+      }
+    };
+    markRead();
+    window.addEventListener("scroll", queue, { passive: true, signal });
+    window.addEventListener("resize", queue, { signal });
+    return undefined;
+  });
+</script>
+
+<style>
+  /* hexpunk's element shows itself, so the page's own hidden is honoured here. */
+  .contents[hidden] {
+    display: none;
+  }
+
+  .contents {
+    --hp-navbar-height: calc(var(--site-bar) + var(--hp-lg));
+  }
+
+  .contents-title {
+    display: block;
+    margin: 0 0 var(--hp-sm);
+    padding-left: var(--hp-sm);
+  }
+
+  /* A group's members sit in from their group, as hexpunk's showcase indents its h3s. */
+  .contents :global(hp-sidebar-item)::part(link) {
+    padding-left: calc(var(--hp-sm) + var(--depth, 0) * var(--hp-md));
+  }
+</style>

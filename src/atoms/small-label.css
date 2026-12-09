@@ -1,0 +1,15 @@
+/*
+ * ─ The small label ─
+ *
+ * The uppercase label the site writes above or beside a value, such as
+ * "Made with" or a docs table's column name on a narrow screen.
+ */
+
+.small-label,
+.docs-table td[data-label]::before {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hp-on-surface-variant);
+}

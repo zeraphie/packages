@@ -1,0 +1,52 @@
+---
+/** The events a class sends: each by its name, anchored by it, with when it is sent and what it carries. */
+
+import "../atoms/docs-table.css";
+import type { EventsBlock } from "../utils/docs/blocks.js";
+
+/** The events to show. */
+interface Props {
+  events: EventsBlock;
+}
+
+const { events } = Astro.props;
+---
+
+<table class="docs-table">
+  <thead>
+    <tr><th>Event</th><th>When</th></tr>
+  </thead>
+  <tbody>
+    {
+      events.events.map((event) => (
+        <tr id={event.anchor}>
+          <td data-label="Event" class="name">
+            <a href={`#${event.anchor}`}>
+              <code>{event.name}</code>
+            </a>
+          </td>
+          <td data-label="When" set:html={event.html} />
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .name {
+    white-space: nowrap;
+  }
+
+  .name a {
+    color: var(--hp-primary);
+    text-decoration: none;
+  }
+
+  .name code {
+    white-space: nowrap;
+  }
+
+  .name a:hover {
+    text-decoration: underline;
+  }
+</style>

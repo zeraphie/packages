@@ -1,0 +1,60 @@
+---
+/**
+ * ─ Code, coloured at build ─
+ *
+ * A piece of code coloured while the site is built, in both of the site's
+ * themes, so no highlighter is sent to the page. A block is an hp-code,
+ * which takes the lines for the theme where it sits. Inline code, such as
+ * a signature in a heading, holds both colourings and shows the one for
+ * the page's theme.
+ */
+
+import { colouredCode, type CodeLanguage } from "../utils/highlight.js";
+
+/** The code, what it is written in, whether it sits inline, and the slot it goes in inside an element that has slots. */
+interface Props {
+  code: string;
+  language: CodeLanguage;
+  isInline?: boolean;
+  slot?: string;
+}
+
+const { code, language, isInline = false, slot } = Astro.props;
+const coloured = await colouredCode(code, language);
+---
+
+{
+  isInline ? (
+    <code class="coloured-inline">
+      <span data-theme="dark" set:html={coloured.dark} />
+      <span data-theme="light" set:html={coloured.light} />
+    </code>
+  ) : (
+    <hp-code slot={slot} language={language}>
+      <template data-theme="dark" set:html={coloured.dark} />
+      <template data-theme="light" set:html={coloured.light} />
+      {code}
+    </hp-code>
+  )
+}
+
+<script>
+  import { HpCode } from "@hexpunk/core";
+
+  // hp-code asks for its lines; they are the ones coloured for the theme it sits in.
+  HpCode.setHighlighter((_code, _language, element) => {
+    const theme = element && getComputedStyle(element).getPropertyValue("--hp-theme-name").trim();
+    const lines = element?.querySelector<HTMLTemplateElement>(
+      `template[data-theme="${theme === "light" ? "light" : "dark"}"]`
+    );
+    return lines?.innerHTML ?? null;
+  });
+</script>
+
+<style>
+  /* The page's theme is on the root; inline code shows the colouring made for it. */
+  :global(:root:not([data-theme="light"])) .coloured-inline [data-theme="light"],
+  :global(:root[data-theme="light"]) .coloured-inline [data-theme="dark"] {
+    display: none;
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+/**
+ * ─ One entry of a package's API ─
+ *
+ * An exported name or a class's member as a docs page shows it. An
+ * exported name shows how it is written as a block in hp-code, then what
+ * it says. A member is a fold of hexpunk's hp-collapsible: closed, its
+ * coloured signature; open, what it says. A private member is shown in a
+ * quieter tone, its signature saying `private`. Its folded words stay out
+ * of sight until opened, or until find-in-page reaches them.
+ */
+
+import "../atoms/chevron.css";
+import ColouredCode from "../atoms/ColouredCode.astro";
+import type { BlockParam, BlockThrow } from "../utils/docs/blocks.js";
+import EntryBody from "./EntryBody.astro";
+
+/** What the entry shows; an anchor makes it a member, folded under its signature, listed in the page's contents by its name. */
+interface Props {
+  anchor?: string;
+  name?: string;
+  signature?: string;
+  isPrivate?: boolean;
+  html: string;
+  params: readonly BlockParam[];
+  throws: readonly BlockThrow[];
+  examples: readonly string[];
+}
+
+const { anchor, name, signature, isPrivate = false, ...body } = Astro.props;
+---
+
+{
+  anchor !== undefined ? (
+    <hp-collapsible
+      class="entry member"
+      id={anchor}
+      data-private={isPrivate ? "" : undefined}
+      data-contents={name}
+      data-contents-level="4"
+    >
+      <button slot="trigger" type="button" class="member-trigger">
+        <span class="chevron" aria-hidden="true" />
+        {signature !== undefined && (
+          <span class="signature">
+            <ColouredCode code={signature} language="typescript" isInline />
+          </span>
+        )}
+      </button>
+      <div class="fold" hidden="until-found">
+        <EntryBody {...body} />
+      </div>
+    </hp-collapsible>
+  ) : (
+    <section class="entry">
+      {signature !== undefined && <ColouredCode code={signature} language="typescript" />}
+      <EntryBody {...body} />
+    </section>
+  )
+}
+
+<style>
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-sm);
+    scroll-margin-top: var(--hp-lg);
+  }
+
+  .member {
+    display: block;
+    border-bottom: 1px solid var(--hp-outline-faint);
+  }
+
+  .member:last-child {
+    border-bottom: 0;
+  }
+
+  /* The closed member: a row as wide as its panel, its signature in mono beside the chevron. */
+  /* The signature sits in the middle of the row, as the chevron does, on one line or several. */
+  .member-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--hp-sm);
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--hp-xs) var(--hp-sm);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+  }
+
+  .member-trigger .chevron {
+    align-self: center;
+  }
+
+  .member-trigger:hover {
+    background: var(--hp-surface-container-highest);
+  }
+
+  .member-trigger:focus-visible {
+    outline: 2px solid var(--hp-primary);
+    outline-offset: -2px;
+  }
+
+  .member[open] > .member-trigger .chevron {
+    transform: rotate(90deg);
+  }
+
+  .signature {
+    font-size: var(--hp-typo-mono-sm-font-size, 14px);
+  }
+
+  .signature :global(code) {
+    padding: 0;
+    background: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* A private member's signature is quieter: its colours, dimmed. */
+  .member[data-private] .signature {
+    opacity: 0.6;
+  }
+
+  /* An open member lifts into a darker inset, as an open Fumadocs row does. */
+  .member[open] {
+    background: color-mix(in srgb, var(--hp-surface-container-lowest) 70%, transparent);
+  }
+
+  .fold {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hp-sm);
+    padding: var(--hp-xs) var(--hp-sm) var(--hp-md) calc(var(--hp-sm) + 10px + var(--hp-sm));
+  }
+</style>

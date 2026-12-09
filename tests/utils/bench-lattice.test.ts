@@ -3,8 +3,10 @@ import { describe, expect, test } from "bun:test";
 import {
   ANCHOR,
   CLUSTER_PLACES,
+  docsCluster,
   examplePlaces,
   examplesCluster,
+  filledCells,
   packageCells,
   toPage,
   type AxialCell,
@@ -18,14 +20,6 @@ function stepsBetween(a: AxialCell, b: AxialCell): number {
 }
 
 const keyOf = ({ q, r }: AxialCell): string => `${q},${r}`;
-
-/** The cells a cluster fills: its centre and its examples' places. */
-function filledBy(centre: AxialCell, places: readonly number[]): AxialCell[] {
-  return [0, ...places].map((place) => {
-    const offset = CLUSTER_PLACES[place]!;
-    return { q: centre.q + offset.q, r: centre.r + offset.r };
-  });
-}
 
 describe("packageCells", () => {
   test("rings the anchor clockwise from its right", () => {
@@ -102,7 +96,7 @@ describe("examplesCluster", () => {
       for (const picked of packages) {
         for (const examples of [1, 3, 5, 6, 9]) {
           const { centre, places } = examplesCluster(picked, packages, examples);
-          const filled = filledBy(centre, places);
+          const filled = filledCells({ centre, places });
           for (const cell of filled) {
             for (const other of [ANCHOR, ...packages]) {
               expect(stepsBetween(cell, other)).toBeGreaterThanOrEqual(2);
@@ -128,6 +122,88 @@ describe("examplesCluster", () => {
     const picked = eight[6]!;
     const { centre } = examplesCluster(picked, eight, 3);
     expect(stepsBetween(centre, picked)).toBe(2);
+  });
+});
+
+describe("filledCells", () => {
+  test("gives a cluster's centre, then each place its cells take", () => {
+    expect(filledCells({ centre: { q: 3, r: 0 }, places: [3, 4] }).map(keyOf)).toEqual([
+      "3,0",
+      "4,0",
+      "3,1",
+    ]);
+  });
+});
+
+/** How near a line between two cells passes a third, in cell widths on the page. */
+function passesWithin(cell: AxialCell, from: AxialCell, to: AxialCell): number {
+  const [px, py] = toPage(cell);
+  const [ax, ay] = toPage(from);
+  const [bx, by] = toPage(to);
+  const [dx, dy] = [bx - ax, by - ay];
+  const along = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(ax + along * dx - px, ay + along * dy - py);
+}
+
+describe("docsCluster", () => {
+  test("goes out on the side next round clockwise from the Examples cluster's", () => {
+    const three = packageCells(3);
+    const examples = examplesCluster(three[0]!, three, 1);
+    expect(examples.centre).toEqual({ q: 3, r: 0 });
+    // The package lies right of the anchor: its examples go right, its docs down and right.
+    expect(docsCluster(three[0]!, three, examples, 3)).toEqual({
+      centre: { q: 1, r: 2 },
+      places: [3, 4, 5],
+    });
+  });
+
+  test("goes the same way with no Examples cluster, only nearer when that one held it off", () => {
+    const three = packageCells(3);
+    const picked = three[1]!;
+    const examples = examplesCluster(picked, three, 3);
+    expect(docsCluster(picked, three, examples, 3).centre).toEqual({ q: -3, r: 4 });
+    expect(docsCluster(picked, three, undefined, 3).centre).toEqual({ q: -2, r: 3 });
+  });
+
+  for (const count of [1, 2, 6, 18]) {
+    test(`keeps an empty cell between its cells and the anchor, every package and the examples, with ${count} packages`, () => {
+      const packages = packageCells(count);
+      for (const picked of packages) {
+        for (const examplesCount of [0, 1, 3, 6, 9]) {
+          const examples =
+            examplesCount === 0 ? undefined : examplesCluster(picked, packages, examplesCount);
+          const examplesCells = examples === undefined ? [] : filledCells(examples);
+          for (const pages of [1, 2, 3, 6, 9]) {
+            const docs = docsCluster(picked, packages, examples, pages);
+            for (const cell of filledCells(docs)) {
+              for (const other of [ANCHOR, ...packages, ...examplesCells]) {
+                expect(stepsBetween(cell, other)).toBeGreaterThanOrEqual(2);
+              }
+            }
+            expect(docs.places).toHaveLength(pages);
+          }
+        }
+      }
+    });
+  }
+
+  test("leaves each tether clear of the other cluster's cells", () => {
+    for (const count of [1, 2, 3, 6, 8, 18]) {
+      const packages = packageCells(count);
+      for (const picked of packages) {
+        for (const size of [1, 3, 6, 9]) {
+          const examples = examplesCluster(picked, packages, size);
+          const docs = docsCluster(picked, packages, examples, size);
+          // A pointy-top hex reaches half its width from its centre at its sides.
+          for (const cell of filledCells(examples)) {
+            expect(passesWithin(cell, picked, docs.centre)).toBeGreaterThan(0.5);
+          }
+          for (const cell of filledCells(docs)) {
+            expect(passesWithin(cell, picked, examples.centre)).toBeGreaterThan(0.5);
+          }
+        }
+      }
+    }
   });
 });
 

@@ -2,8 +2,9 @@
  * ─ What the repo holds, as the site builds ─
  *
  * The files the explorer reads from the repo, globbed once for every page:
- * each package's manifest, each example's page, and each package's index of
- * its examples. Vite reads them at build time and watches them in dev.
+ * each package's manifest, each example's page and scripts, and each
+ * package's index of its examples. Vite reads them at build time and
+ * watches them in dev.
  */
 
 import { findPackages } from "./packages.js";
@@ -14,6 +15,18 @@ export const EXAMPLE_PAGES = import.meta.glob<string>("/packages/*/example/*/ind
   query: "?raw",
   import: "default",
 });
+
+/** Each example's scripts, its shared ones too, as text, by its path from the repo root. */
+export const EXAMPLE_SCRIPTS = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+/** The path of an example's `index.html` from the repo root, as EXAMPLE_PAGES holds it. */
+export function examplePagePath(folder: string, example: string): string {
+  return `/packages/${folder}/example/${example}/index.html`;
+}
 
 /** The repo's packages, each with its examples, in the order the explorer shows them. */
 export const PACKAGES = findPackages(

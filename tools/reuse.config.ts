@@ -33,6 +33,18 @@ export default {
       instead: "exampleLinks from src/utils/example-links.ts",
     },
     {
+      what: "a docs page's path built by hand",
+      pattern: /\/docs\/\$\{/u,
+      home: "src/utils/docs/links.ts",
+      instead: "docLinks from src/utils/docs/links.ts",
+    },
+    {
+      what: "hp-code's coloured lines written by hand",
+      pattern: /data-theme="dark" set:html/u,
+      home: "src/atoms/ColouredCode.astro",
+      instead: "ColouredCode from src/atoms/ColouredCode.astro",
+    },
+    {
       what: "the Internal mark written by hand",
       pattern: />Internal</u,
       home: "src/atoms/InternalMark.astro",

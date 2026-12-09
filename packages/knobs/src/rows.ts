@@ -8,14 +8,16 @@
  */
 
 import { make } from "./dom.js";
-import type {
-  ActionKnob,
-  ChoiceKnob,
-  KnobValue,
-  LogKnob,
-  NumberKnob,
-  ReadoutKnob,
-  ToggleKnob,
+import {
+  knobNameSlot,
+  type ActionKnob,
+  type ChoiceKnob,
+  type KnobValue,
+  type LogKnob,
+  type NumberKnob,
+  type ReadoutKnob,
+  type ToggleKnob,
+  type ValueKnob,
 } from "./knob.js";
 import { fillOf, numberText, readNumber } from "./number.js";
 import { heardWith } from "./summary.js";
@@ -32,8 +34,11 @@ export type SetValue = (value: KnobValue) => void;
 // A choice with more options than this draws as a select.
 const MOST_SEGMENTS = 4;
 
-function named(label: string): HTMLElement {
-  return make("span", "knob-name", {}, [label]);
+// A value knob's name: its label, in a slot the page may fill by the knob's key.
+function named(knob: ValueKnob): HTMLElement {
+  return make("span", "knob-name", {}, [
+    make("slot", "", { name: knobNameSlot(knob.key) }, [knob.label]),
+  ]);
 }
 
 /** A row of buttons, the main one filled. */
@@ -64,7 +69,7 @@ export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
     );
     select.addEventListener("change", () => set(select.value));
     return {
-      element: make("div", "row", {}, [named(knob.label), select]),
+      element: make("div", "row", {}, [named(knob), select]),
       show: (value) => (select.value = String(value)),
     };
   }
@@ -79,7 +84,7 @@ export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
   });
   group.append(...buttons);
   return {
-    element: make("div", "row", {}, [named(knob.label), group]),
+    element: make("div", "row", {}, [named(knob), group]),
     show: (value) =>
       knob.options.forEach((option, at) =>
         buttons[at]?.setAttribute("aria-pressed", String(option.value === value))
@@ -120,7 +125,7 @@ export function drawNumber(knob: NumberKnob, set: SetValue): ValueRow {
     }
     set(value);
   });
-  return { element: make("div", "row", {}, [named(knob.label), range, box]), show };
+  return { element: make("div", "row", {}, [named(knob), range, box]), show };
 }
 
 /** A switch, its name filling the row. */
@@ -133,7 +138,7 @@ export function drawToggle(knob: ToggleKnob, set: SetValue): ValueRow {
   });
   button.addEventListener("click", () => set(button.getAttribute("aria-checked") !== "true"));
   return {
-    element: make("div", "row toggle", {}, [named(knob.label), button]),
+    element: make("div", "row toggle", {}, [named(knob), button]),
     show: (value) => button.setAttribute("aria-checked", String(value === true)),
   };
 }
