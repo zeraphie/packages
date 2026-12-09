@@ -88,11 +88,11 @@ export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
       ],
     },
     {
-      name: "Heard",
+      name: "Events",
       knobs: [
         {
           kind: "log",
-          label: "Heard",
+          label: "Events",
           target: book,
           events: HEARD,
           say: (event) =>
