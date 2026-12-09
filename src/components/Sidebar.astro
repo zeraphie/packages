@@ -8,7 +8,9 @@
  * tokens. It holds every package as a group of groups. It starts closed;
  * the button that opens it is the page's own, marked by aria-controls. It
  * slides in as the page narrows, and slides back out; under reduced motion
- * it shows and goes at once.
+ * it shows and goes at once. It stays as the router moves from page to
+ * page: the new page's row becomes current, and the highlight alone slides
+ * to it from the last.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
@@ -24,7 +26,7 @@ interface Props {
 const { id, packages } = Astro.props;
 ---
 
-<nav class="sidebar" id={id} aria-label="Packages" hidden data-closed>
+<nav class="sidebar" id={id} aria-label="Packages" hidden data-closed transition:persist="sidebar">
   <div class="panel">
   {
     packages.map((found) => (
@@ -66,35 +68,113 @@ const { id, packages } = Astro.props;
 </nav>
 
 <script>
-  // Each button that controls a sidebar opens and closes it. The open state is the sidebar's
-  // data-closed; once it has slid out, hidden takes it out of the page and the tab order.
-  for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
-    const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
-    if (sidebar?.classList.contains("sidebar")) {
-      let turn = 0;
-      button.addEventListener("click", async () => {
-        const isOpening = sidebar.hasAttribute("data-closed");
-        const thisTurn = ++turn;
-        button.setAttribute("aria-expanded", String(isOpening));
-        if (isOpening) {
-          sidebar.hidden = false;
-          sidebar.inert = false;
-          // Laid out closed first, so taking data-closed away slides it in.
-          sidebar.getBoundingClientRect();
-          sidebar.removeAttribute("data-closed");
-        } else {
-          sidebar.inert = true;
-          sidebar.setAttribute("data-closed", "");
-        }
-        await Promise.allSettled(
-          sidebar.getAnimations({ subtree: true }).map((motion) => motion.finished)
-        );
-        if (thisTurn === turn) {
-          sidebar.hidden = sidebar.hasAttribute("data-closed");
-        }
-      });
+  import { onPageVisit } from "../utils/router/visit.js";
+
+  const SIDEBAR = "nav.sidebar";
+  let turn = 0;
+
+  /** Opens or closes a sidebar; once it has slid out, hidden takes it out of the page and the tab order. */
+  async function toggle(button: HTMLButtonElement, sidebar: HTMLElement): Promise<void> {
+    const isOpening = sidebar.hasAttribute("data-closed");
+    const thisTurn = ++turn;
+    button.setAttribute("aria-expanded", String(isOpening));
+    if (isOpening) {
+      sidebar.hidden = false;
+      sidebar.inert = false;
+      // Laid out closed first, so taking data-closed away slides it in.
+      sidebar.getBoundingClientRect();
+      sidebar.removeAttribute("data-closed");
+    } else {
+      sidebar.inert = true;
+      sidebar.setAttribute("data-closed", "");
+    }
+    await Promise.allSettled(
+      sidebar.getAnimations({ subtree: true }).map((motion) => motion.finished)
+    );
+    if (thisTurn === turn) {
+      sidebar.hidden = sidebar.hasAttribute("data-closed");
     }
   }
+
+  /** Slides the highlight from where the last row stood to the current one, the words staying put. */
+  function slideHighlight(sidebar: HTMLElement, from: DOMRect, row: HTMLElement): void {
+    const panel = sidebar.querySelector<HTMLElement>(".panel");
+    if (panel === null) {
+      return;
+    }
+    panel.querySelector(".highlight")?.remove();
+    const highlight = document.createElement("span");
+    highlight.className = "highlight";
+    highlight.setAttribute("aria-hidden", "true");
+    const box = panel.getBoundingClientRect();
+    const to = row.getBoundingClientRect();
+    highlight.style.top = `${to.top - box.top + panel.scrollTop}px`;
+    highlight.style.left = `${to.left - box.left + panel.scrollLeft}px`;
+    highlight.style.width = `${to.width}px`;
+    highlight.style.height = `${to.height}px`;
+    highlight.style.translate = `${from.left - to.left}px ${from.top - to.top}px`;
+    panel.append(highlight);
+    sidebar.setAttribute("data-sliding", "");
+    // Laid out where the last row stood, so taking the offset away slides it.
+    highlight.getBoundingClientRect();
+    highlight.style.translate = "0 0";
+    const settle = (): void => {
+      highlight.remove();
+      if (panel.querySelector(".highlight") === null) {
+        sidebar.removeAttribute("data-sliding");
+      }
+    };
+    highlight.addEventListener("transitionend", settle, { once: true });
+    highlight.addEventListener("transitioncancel", settle, { once: true });
+  }
+
+  /** Makes the row of the page shown current, opens the groups that hold it, and slides the highlight. */
+  function markCurrent(sidebar: HTMLElement): void {
+    const rows = [...sidebar.querySelectorAll<HTMLAnchorElement>("a.item")];
+    const next = rows.find((row) => row.pathname === location.pathname);
+    const last = rows.find((row) => row.getAttribute("aria-current") === "page");
+    if (next === last) {
+      return;
+    }
+    const from = last?.getBoundingClientRect();
+    last?.removeAttribute("aria-current");
+    if (next === undefined) {
+      return;
+    }
+    next.setAttribute("aria-current", "page");
+    for (let group = next.closest("details"); group; group = group.parentElement?.closest("details") ?? null) {
+      group.open = true;
+    }
+    if (from && from.height > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      slideHighlight(sidebar, from, next);
+    }
+  }
+
+  // Each page brings its own button for the sidebar, which stays: it is wired on every visit.
+  onPageVisit((signal) => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
+      const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
+      if (sidebar?.matches(SIDEBAR)) {
+        button.addEventListener("click", () => void toggle(button, sidebar), { signal });
+      }
+    }
+  });
+
+  // The next page's button says whether the sidebar, which stays, is open, before it is shown.
+  document.addEventListener("astro:before-swap", (event) => {
+    for (const sidebar of document.querySelectorAll<HTMLElement>(SIDEBAR)) {
+      const isOpen = String(!sidebar.hasAttribute("data-closed"));
+      for (const button of event.newDocument.querySelectorAll(`button[aria-controls="${sidebar.id}"]`)) {
+        button.setAttribute("aria-expanded", isOpen);
+      }
+    }
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    for (const sidebar of document.querySelectorAll<HTMLElement>(SIDEBAR)) {
+      markCurrent(sidebar);
+    }
+  });
 </script>
 
 <style>
@@ -130,6 +210,8 @@ const { id, packages } = Astro.props;
     font-size: var(--hp-typo-body-sm-font-size);
     font-family: var(--hp-typo-body-sm-font-family);
     line-height: var(--hp-typo-body-sm-line-height);
+    position: relative;
+    isolation: isolate;
     transition: transform var(--hp-duration-medium) var(--hp-ease-default);
   }
 
@@ -218,6 +300,28 @@ const { id, packages } = Astro.props;
     color: var(--hp-primary);
     background: var(--hp-surface-container);
     border-left-color: var(--hp-primary);
+  }
+
+  /* The page shown changes its look at once: the highlight, not the row, does the moving. */
+  .item[aria-current="page"],
+  .sidebar[data-sliding] .item {
+    transition: none;
+  }
+
+  .sidebar[data-sliding] .item[aria-current="page"] {
+    background: none;
+    border-left-color: transparent;
+  }
+
+  /* The current row's look, on its own, while it slides from the last row to the new one. */
+  .panel :global(.highlight) {
+    position: absolute;
+    z-index: -1;
+    box-sizing: border-box;
+    background: var(--hp-surface-container);
+    border-left: 2px solid var(--hp-primary);
+    pointer-events: none;
+    transition: translate var(--hp-duration-medium) var(--hp-ease-default);
   }
 
   .all {

@@ -7,6 +7,7 @@
  */
 
 export { KNOB_HOME, KnobPanel, type KnobPanelConfig } from "./panel.js";
+export { offerExampleHost, runExample, type ExampleHost, type ExampleStart } from "./run.js";
 export type {
   ActionKnob,
   ChoiceKnob,

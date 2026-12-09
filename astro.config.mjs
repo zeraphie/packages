@@ -77,5 +77,8 @@ function isFile(path) {
 export default defineConfig({
   site: "https://izelya.me",
   base: BASE,
+  // The router fetches a page while its link is on screen, so the next page is in hand before the
+  // click; a sidebar row is on screen only while the sidebar is open.
+  prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   vite: { plugins: [examplesKeepSideEffects(), packagesServedUnderBase()] },
 });
