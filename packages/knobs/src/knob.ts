@@ -13,7 +13,11 @@ export type KnobValue = string | number | boolean;
 export interface KnobAction {
   readonly label: string;
   run(): void;
-  /** The one button of the row drawn filled. */
+  /**
+   * The one button of the row drawn filled.
+   *
+   * @default false
+   */
   readonly isMain?: boolean;
 }
 
