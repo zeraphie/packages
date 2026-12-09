@@ -155,11 +155,11 @@ const groups: KnobGroup[] = [
     ],
   },
   {
-    name: "Heard",
+    name: "Events",
     knobs: [
       {
         kind: "log",
-        label: "Heard",
+        label: "Events",
         target: beacon,
         events: ["beacon-move", "beacon-look"],
         say: (event) => {

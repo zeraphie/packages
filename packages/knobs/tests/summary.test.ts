@@ -47,7 +47,7 @@ const MIXED: KnobGroup = {
     { kind: "action", label: "Turn", actions: [{ label: "Next", run: () => {} }] },
     { kind: "toggle", key: "onePage", label: "One page", value: false, change: () => {} },
     { kind: "readout", label: "Shown", read: () => "Pages 1 and 2" },
-    { kind: "log", label: "Heard", target: new EventTarget(), events: ["x"] },
+    { kind: "log", label: "Events", target: new EventTarget(), events: ["x"] },
   ],
 };
 
