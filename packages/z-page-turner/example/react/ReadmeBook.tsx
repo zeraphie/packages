@@ -2,18 +2,21 @@
  * ─ The README as a book, in React ─
  *
  * The page turner used from React: the component draws the book, its
- * pages the README's sections, makes the page turner and starts the
- * demo in an effect once the book is on the page, keeps what the book
- * says in its own state, and stops it in the cleanup. The pages are
- * drawn once, since the page turner moves them.
+ * pages the README's sections, and in an effect once the book is on the
+ * page makes the page turner, attaches it and shows the knob panel,
+ * taking both down in the cleanup. The pages are drawn once, since the
+ * page turner moves them.
  */
 
 import { memo, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import readme from "../../README.md?raw";
-import { PageTurner, type PageTurnerShape } from "../../src/index.js";
-import { startDemo, type DemoWords } from "../shared/demo.js";
-import { SHAPES, SLIDERS, TURNS, markBare } from "../shared/knobs.js";
+import { startDemo } from "../shared/demo.js";
+import { markBare } from "../shared/knobs.js";
 import { pagesOf } from "../shared/markdown.js";
+// #region snippet
+import { PageTurner } from "../../src/index.js";
+
+// #endregion
 
 /** The README's sections, each a page of the book; memo keeps React from drawing them again. */
 const Pages = memo(function Pages(): ReactElement[] {
@@ -28,12 +31,12 @@ const Pages = memo(function Pages(): ReactElement[] {
   ));
 });
 
-/** A book of the README in a React component, with the demo's controls and what the book says. */
+/** A book of the README in a React component, with the knob panel above it. */
 export function ReadmeBook(): ReactElement {
-  const book = useRef<HTMLDivElement>(null);
-  const turner = useRef<PageTurner | null>(null);
+  const knobs = useRef<HTMLDivElement>(null);
   const [isBare] = useState(markBare);
-  const [words, setWords] = useState<DemoWords>({ shown: "", drawn: "", heard: "" });
+  // #region snippet
+  const book = useRef<HTMLDivElement>(null);
 
   // A layout effect, so the page turner lets go of the pages before React takes them away.
   useLayoutEffect(() => {
@@ -41,60 +44,23 @@ export function ReadmeBook(): ReactElement {
     if (element === null) {
       return undefined;
     }
-    const made = new PageTurner({ pages: ".page" });
-    turner.current = made;
-    const stop = startDemo(made, element, setWords);
+    const turner = new PageTurner({ pages: ".page" });
+    turner.attach(element);
+    // #endregion
+    const stop = startDemo(turner, element, knobs.current ?? document.body);
+    // #region snippet
     return () => {
+      // #endregion
       stop();
-      turner.current = null;
+      // #region snippet
+      turner.detach();
     };
   }, []);
+  // #endregion
 
   return (
     <div className="demo" data-bare={isBare || undefined}>
-      <div className="bar">
-        {TURNS.map(({ label, to }) => (
-          <button key={to} type="button" onClick={() => turner.current?.turn(to)}>
-            {label}
-          </button>
-        ))}
-        <label>
-          Shape
-          <select
-            onChange={(event) =>
-              turner.current?.set("turnAnimation", {
-                shape: event.target.value as PageTurnerShape,
-              })
-            }
-          >
-            {SHAPES.map(({ label, value }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {SLIDERS.map(({ label, key, min, max, step, value }) => (
-          <label key={key}>
-            {label}
-            <input
-              type="range"
-              min={min}
-              max={max}
-              step={step}
-              defaultValue={value}
-              onInput={(event) =>
-                turner.current?.set("turnAnimation", {
-                  [key]: Number(event.currentTarget.value),
-                })
-              }
-            />
-          </label>
-        ))}
-        <span>{words.shown}</span>
-        <span>{words.drawn}</span>
-        <span>{words.heard}</span>
-      </div>
+      <div className="knobs" ref={knobs} />
       <div className="room">
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the book takes the turning keys, so it takes focus */}
         <div id="book" ref={book} tabIndex={0}>

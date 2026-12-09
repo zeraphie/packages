@@ -1,9 +1,9 @@
 /**
  * ─ What the demo says ─
  *
- * The words under every example's bar: the pages lying open, how the
- * book is drawn, and the last event the book sent. Pure, so each
- * framework only puts them on the page.
+ * What the knob panel says of the book: the pages lying open, how it is
+ * drawn, and a line for each event it sends. Pure, so the panel only puts
+ * them on the page.
  */
 
 import type {
@@ -29,13 +29,16 @@ export function viewShown(view: PageTurnerView): string {
     : "Drawn on a hinge: this browser cannot bend a live page, and the shape is not used.";
 }
 
-/** The last event the book sent, said for a reader with what it carried. */
-export function eventHeard(
+/**
+ * An event the book sent, as a line of the panel's log, with what it carried: "zpt-turn-end 3-4 to
+ * 5-6", or "zpt-layout 2 to a view".
+ */
+export function eventLine(
   type: string,
   detail: PageTurnerTurnDetail | PageTurnerLayoutDetail
 ): string {
   if ("from" in detail) {
-    return `Heard ${type}, from ${asRead(detail.from, "-")} to ${asRead(detail.to, "-")}.`;
+    return `${type} ${asRead(detail.from, "-")} to ${asRead(detail.to, "-")}`;
   }
-  return `Heard ${type}, ${detail.pagesPerView} to a view.`;
+  return `${type} ${detail.pagesPerView} to a view`;
 }

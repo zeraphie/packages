@@ -1,16 +1,6 @@
-/* A book whose pages are the README's sections, with a bar of controls above it. */
+/* A book whose pages are the README's sections, with the knob panel above it. */
 
-.bar label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
+.knobs {
   margin: 8px 0 28px;
 }
 
@@ -19,9 +9,9 @@
   padding: 18px;
 }
 
-/* The book alone, with "?bare" on the address: no bar above it, and room for a leaf to rise. Each
+/* The book alone, with "?bare" on the address: no knobs above it, and room for a leaf to rise. Each
    example marks its own demo, which may sit in a shadow root. */
-.demo[data-bare] .bar {
+.demo[data-bare] .knobs {
   display: none;
 }
 
