@@ -7,7 +7,7 @@
  * example where the page offers a knob home, as the explorer does.
  */
 
-import { KnobPanel } from "knobs";
+import { KnobPanel } from "z-internal-knobs";
 import type { PageTurner } from "../../src/index.js";
 import { knobGroups } from "./knobs.js";
 
