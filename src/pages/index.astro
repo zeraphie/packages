@@ -9,6 +9,7 @@
 
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
+import { exampleLinks } from "../utils/example-links.js";
 import { PACKAGES } from "../utils/repo.js";
 ---
 
@@ -23,9 +24,9 @@ import { PACKAGES } from "../utils/repo.js";
             {found.isPrivate && <span class="internal">Internal</span>}
           </h2>
           <ul>
-            {found.examples.map((example) => (
+            {exampleLinks(found).map((link) => (
               <li>
-                <a href={`${BASE_URL}/${found.folder}/${example}/`}>{example}</a>
+                <a href={`${BASE_URL}${link.path}`}>{link.label}</a>
               </li>
             ))}
           </ul>

@@ -25,6 +25,12 @@ export default {
       instead: "BASE_URL from src/utils/base-url.ts",
     },
     {
+      what: "an example page's path built by hand",
+      pattern: /\$\{[\w.]*folder\}\/\$\{[\w.]*example\}\/`/u,
+      home: "src/utils/example-links.ts",
+      instead: "exampleLinks from src/utils/example-links.ts",
+    },
+    {
       what: "a test for reduced motion written by hand",
       pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
       home: `${PAGE_TURNER}/src/motion.ts`,
