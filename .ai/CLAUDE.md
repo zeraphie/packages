@@ -21,6 +21,35 @@ unprompted.**
 - **Release notes are written, not generated.** Each change carries a
   hand-written changeset; commits are history, not changelog.
 
+## Examples and the explorer
+
+- **An example's page is its own index.html.** It opens on an h1 and
+  a p, says what it is made with in `<meta name="made-with">` and its
+  body's height once started in `<meta name="expected-height">`; the
+  explorer shows it as it is, with no second copy.
+- **An example sets its own type and colour on its body.** The
+  explorer's preview resets nothing it inherits.
+- **An example knows nothing of the explorer.** No Astro event names
+  and no explorer imports under `packages/*/example`. An entry hands
+  its start to `runExample` from z-internal-knobs; the start returns
+  what stops it: every listener, panel, attachment and root gone. It
+  still runs alone from its own page.
+- **Knobs come from the package's public options.** A value knob's key
+  is the option's path, written as a string, such as `key:
+  "turnAnimation.duration"`; the explorer links the knob and the
+  option's docs row by it.
+- **The site's page scripts wire a visit** through `onPageVisit`,
+  never `DOMContentLoaded`, `readyState` or wiring that runs once;
+  their listeners take its signal.
+- **API docs come only from doc comments:** an option's default in
+  `@default`, the events a class sends in `@fires`.
+- **A package's docs pages are Markdown** in `packages/<name>/docs`,
+  with marker lines for its API; its README points there rather than
+  copying tables.
+- **An internal package is documented from its public face**, as a
+  published one is.
+- [prose: the prose rule, in Izzy's words]
+
 ## What exists
 
 @CATALOGUE.md
@@ -28,12 +57,18 @@ unprompted.**
 ## Where things live
 
 - `packages/<name>/`: one published package, with its own `src/`,
-  `tests/`, `example/`, `package.json`, `LICENSE` and `mise.toml`.
+  `tests/`, `example/`, `docs/`, `package.json`, `LICENSE` and
+  `mise.toml`.
+- `packages/api-reader/` and `packages/knobs/`: internal packages, not
+  published. The same folders, an `example/` too, but no `LICENSE`.
+- `src/`: the explorer, the Astro site that shows every package's
+  examples and docs.
 - `tools/`: scripts that run across the whole repo, the reuse check
   among them.
-- Import rules, as `tools/reuse.config.ts` holds them: none yet. With
-  the second package, a rule keeps each package from taking another's
-  folder; what one needs from another it imports by package name.
+- Import rules, as `tools/reuse.config.ts` holds them: no package
+  takes another's folder. Each of z-page-turner, knobs and api-reader
+  may not import from the other two's folders; what one needs from
+  another it imports by package name.
 
 ## Key paths
 
@@ -44,4 +79,6 @@ unprompted.**
   table for every package
 - `.ai/CATALOGUE.md`: what's shared, written by `bun run catalogue`
 - `tsconfig.base.json`: the compiler options every package extends
+- `src/content.config.ts`: the site's content, each package's docs pages
+- `packages/<name>/docs/`: a package's docs pages, Markdown
 - `.plan/`: local-only research, ADRs and plans (gitignored)
