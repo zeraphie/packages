@@ -95,9 +95,7 @@ export class KnobPanel {
       this.drawTitle(),
       ...config.groups.map((group) => this.drawGroup(group)),
       make("p", "foot mono", {}, [
-        this.isKept
-          ? `Kept for every ${this.name} example. Reset clears it.`
-          : "Not kept: this browser keeps nothing for the page.",
+        this.isKept ? "[prose: the foot, values kept]" : "[prose: the foot, values not kept]",
       ]),
     ]);
     this.element = make("div", "", { "data-knobs": this.name });

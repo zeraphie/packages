@@ -179,7 +179,7 @@ export function drawLog(knob: LogKnob, heard: () => void): LogRow {
   const draw = (): void => {
     list.replaceChildren(
       ...(lines.length === 0
-        ? [make("li", "quiet", {}, ["Nothing heard yet."])]
+        ? [make("li", "quiet", {}, ["[prose: the log, empty]"])]
         : lines.map((line) => make("li", "", {}, [line])))
     );
   };
