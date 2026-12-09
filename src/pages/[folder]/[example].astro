@@ -11,6 +11,7 @@
 
 import Layout from "../../components/Layout.astro";
 import { readExamplePage } from "../../utils/example-page.js";
+import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
 
@@ -62,6 +63,8 @@ const entryCode = page.entries
     return source.trim();
   })
   .join("\n\n");
+const entryLanguage = page.entries.some((entry) => entry.endsWith(".tsx")) ? "tsx" : "typescript";
+const entryColoured = await colouredCode(entryCode, entryLanguage);
 
 // The example's own styles sit over hexpunk's and under the site's, kept to the preview.
 const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".example")}\n}`;
@@ -84,7 +87,12 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     <section class="stage" aria-label="The example">
       <hp-demo>
         <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
-        <pre slot="code"><code>{entryCode}</code></pre>
+        <hp-code slot="code" language={entryLanguage}
+          ><template data-theme="dark" set:html={entryColoured.dark} /><template
+            data-theme="light"
+            set:html={entryColoured.light}
+          />{entryCode}</hp-code
+        >
       </hp-demo>
       <p class="running">
         Running <code>example/{Astro.params.example}/</code>, live source. The preview keeps the
@@ -190,6 +198,18 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 </style>
 
 <script>
+  import { HpCode } from "@hexpunk/core";
+
+  // The code was coloured when the site was built, in both themes: hp-code takes the lines for the
+  // theme where it sits, so no highlighter is sent to the page.
+  HpCode.setHighlighter((_code, _language, element) => {
+    const theme = element && getComputedStyle(element).getPropertyValue("--hp-theme-name").trim();
+    const lines = element?.querySelector<HTMLTemplateElement>(
+      `template[data-theme="${theme === "light" ? "light" : "dark"}"]`
+    );
+    return lines?.innerHTML ?? null;
+  });
+
   // Every example's entry, loaded only on its own page: each is a chunk of its own.
   const ENTRIES = import.meta.glob("/packages/*/example/*/*.{ts,tsx}");
 
