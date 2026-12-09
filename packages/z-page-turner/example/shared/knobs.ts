@@ -1,67 +1,114 @@
 /**
- * ─ The demo's controls ─
+ * ─ The demo's knobs ─
  *
- * What the bar above every example's book holds, written once so the
- * plain, Lit and React examples offer the same buttons, the same shapes
- * and the same sliders, each slider starting at the page turner's own
- * default.
+ * The page turner's knobs, written once for the plain, Lit and React
+ * examples: turning, the turn's shape and timing, what the book shows,
+ * and what it sends. Each knob that holds a value is keyed by the public
+ * option it sets, and the panel is named for the package, so a value set
+ * on one example is still set on the others.
  */
 
-import { PageTurner, type PageTurnerShape, type PageTurnerTurnTo } from "../../src/index.js";
+import type { ChoiceKnob, KnobGroup, NumberKnob } from "knobs";
+import {
+  PageTurner,
+  type PageTurnerLayoutDetail,
+  type PageTurnerShape,
+  type PageTurnerTurnDetail,
+} from "../../src/index.js";
+import { eventLine, pagesShown, viewShown } from "./shown.js";
 
-/** A button of the bar: its words, and where it turns the book. */
-export interface TurnButton {
-  readonly label: string;
-  readonly to: PageTurnerTurnTo;
-}
+/** The events the panel's log hears on the book. */
+const HEARD = ["zpt-turn-start", "zpt-turn-end", "zpt-layout"] as const;
 
-/** The bar's buttons, in the order they sit. */
-export const TURNS: readonly TurnButton[] = [
-  { label: "First", to: "first" },
-  { label: "Back", to: "previous" },
-  { label: "Forward", to: "next" },
-  { label: "Last", to: "last" },
-];
-
-/** The shapes a bent leaf can take, as the bar's picker offers them. */
-export const SHAPES: readonly { readonly label: string; readonly value: PageTurnerShape }[] = [
-  { label: "Arc", value: "arc" },
-  { label: "Peel", value: "peel" },
-];
-
-/** A slider of the bar: its words, the turn setting it moves, and its range. */
-export interface TurnSlider {
-  readonly label: string;
-  readonly key: "duration" | "fanGap";
-  readonly min: number;
-  readonly max: number;
-  readonly step: number;
-  readonly value: number;
-}
-
-/** The bar's sliders: a whole turn in milliseconds, and the gap between fanned leaves. */
-export const SLIDERS: readonly TurnSlider[] = [
-  {
+/** The page turner's knobs for a turner and the book it is attached to, in the panel's groups. */
+export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
+  const shape: ChoiceKnob<PageTurnerShape> = {
+    kind: "choice",
+    key: "turnAnimation.shape",
+    label: "Shape",
+    value: PageTurner.defaults.turnAnimation.shape,
+    options: [
+      { label: "Arc", value: "arc" },
+      { label: "Peel", value: "peel" },
+    ],
+    change: (value) => turner.set("turnAnimation", { shape: value }),
+  };
+  const time: NumberKnob = {
+    kind: "number",
+    key: "turnAnimation.duration",
     label: "Time",
-    key: "duration",
+    value: PageTurner.defaults.turnAnimation.duration,
     min: 200,
     max: 4000,
     step: 20,
-    value: PageTurner.defaults.turnAnimation.duration,
-  },
-  {
+    unit: "ms",
+    change: (value) => turner.set("turnAnimation", { duration: value }),
+  };
+  const fan: NumberKnob = {
+    kind: "number",
+    key: "turnAnimation.fanGap",
     label: "Fan",
-    key: "fanGap",
+    value: PageTurner.defaults.turnAnimation.fanGap,
     min: 0,
     max: 0.6,
     step: 0.02,
-    value: PageTurner.defaults.turnAnimation.fanGap,
-  },
-];
+    change: (value) => turner.set("turnAnimation", { fanGap: value }),
+  };
+  return [
+    {
+      name: "Turn",
+      knobs: [
+        {
+          kind: "action",
+          label: "Turn",
+          actions: [
+            { label: "First", run: () => turner.turn("first") },
+            { label: "Back", run: () => turner.turn("previous") },
+            { label: "Next", run: () => turner.turn("next"), isMain: true },
+            { label: "Last", run: () => turner.turn("last") },
+          ],
+        },
+      ],
+    },
+    {
+      name: "Animation",
+      knobs: [shape, time, fan],
+      summary: (values) =>
+        `${String(values[shape.key])}, ${String(values[time.key])} ${time.unit ?? ""}`.trim(),
+    },
+    {
+      name: "State",
+      knobs: [
+        {
+          kind: "readout",
+          label: "Shown",
+          read: () => pagesShown(turner.currentPage, turner.totalPages),
+        },
+        { kind: "readout", label: "Drawn", read: () => viewShown(turner.view) },
+      ],
+    },
+    {
+      name: "Heard",
+      knobs: [
+        {
+          kind: "log",
+          label: "Heard",
+          target: book,
+          events: HEARD,
+          say: (event) =>
+            eventLine(
+              event.type,
+              (event as CustomEvent<PageTurnerTurnDetail | PageTurnerLayoutDetail>).detail
+            ),
+        },
+      ],
+    },
+  ];
+}
 
 /**
  * Whether the address asks for the book alone ("?bare"), marking the page's body so its own heading
- * and words step aside; the example marks its own bar and room.
+ * and words step aside; the example marks its own knobs and room.
  */
 export function markBare(): boolean {
   const isBare = new URLSearchParams(location.search).has("bare");
