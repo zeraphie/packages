@@ -18,12 +18,15 @@ import type { PageTurnerView } from "./view.js";
 export type PageTurnerTurnTo = "next" | "previous" | "first" | "last";
 
 /**
- * Turns the pages of a book like paper, each leaf the pages themselves.
+ * Turns the pages of a book like paper, each leaf the pages themselves. The book element sends
+ * its events.
  *
- * The book sends `zpt-turn-start` when a leaf begins to turn and `zpt-turn-end` when it comes to
- * rest, each with a `PageTurnerTurnDetail`: the pages left and the pages turned to. A corner let
- * go that falls back ends on the pages it began on. When the book goes between two pages open
- * and one it sends `zpt-layout`, with a `PageTurnerLayoutDetail`.
+ * @fires zpt-turn-start When a leaf begins to turn, with a `PageTurnerTurnDetail`: the pages left
+ *   and the pages turned to.
+ * @fires zpt-turn-end When a leaf comes to rest, with a `PageTurnerTurnDetail`. A corner let go
+ *   that falls back ends on the pages it began on.
+ * @fires zpt-layout When the book goes between two pages open and one, with a
+ *   `PageTurnerLayoutDetail`.
  *
  * @example
  * const turner = new PageTurner({ pages: ".page", turnAnimation: { shape: "peel" } });

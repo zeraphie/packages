@@ -22,19 +22,38 @@ export interface PageTurnerConfig {
    * The page the book opens at, from 0; the first when it is left out. It is read once, each time
    * a book is attached: set afterwards, it waits for the next `attach` and turns nothing. To move
    * an attached book, use `turn`.
+   *
+   * @default 0
    */
   readonly openAt?: number;
   /** How a leaf turns: any of its shape, time, ease, bend, twist, shade, shadow and fan gap. */
   readonly turnAnimation?: Partial<PageTurnerTurnAnimation>;
   /** How wide a page may be: its `min`, its `max`, or both. */
   readonly pageWidth?: Partial<PageTurnerPageWidth>;
-  /** How far a drag goes, 0 to 1 of the turn, before coming back turns the leaf over. */
+  /**
+   * How far a drag goes, 0 to 1 of the turn, before coming back turns the leaf over.
+   *
+   * @default 0.5
+   */
   readonly turnOverPast?: number;
-  /** How fast a leaf let go must be going the turn's way to fall on short of halfway, in pixels per millisecond. */
+  /**
+   * How fast a leaf let go must be going the turn's way to fall on short of halfway, in pixels per
+   * millisecond.
+   *
+   * @default 0.4
+   */
   readonly flickSpeed?: number;
-  /** How strong the tint is over a corner that turns, 0 to 1. */
+  /**
+   * How strong the tint is over a corner that turns, 0 to 1.
+   *
+   * @default 0.35
+   */
   readonly cornerTint?: number;
-  /** Whether the wheel turns the book, after scrolling a page that scrolls inside itself. */
+  /**
+   * Whether the wheel turns the book, after scrolling a page that scrolls inside itself.
+   *
+   * @default false
+   */
   readonly wheel?: boolean;
 }
 
