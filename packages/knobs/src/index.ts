@@ -2,7 +2,7 @@
  * ─ Knobs ─
  *
  * The knob panel every example in the repo shows: an example lists its knobs
- * once, in folders, and the panel draws them, keeps their values for the
+ * once, in groups, and the panel draws them, keeps their values for the
  * package, and goes where the example puts it or into the page's knob home.
  */
 
@@ -12,7 +12,7 @@ export type {
   ChoiceKnob,
   Knob,
   KnobAction,
-  KnobFolder,
+  KnobGroup,
   KnobOption,
   KnobValue,
   LogKnob,

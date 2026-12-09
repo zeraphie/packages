@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { checkFolders, holdsValue, type Knob, type KnobFolder } from "../src/knob.js";
+import { checkGroups, holdsValue, type Knob, type KnobGroup } from "../src/knob.js";
 
 const NEXT = { label: "Next", run: () => {} };
 
-function folder(...knobs: Knob[]): KnobFolder[] {
+function group(...knobs: Knob[]): KnobGroup[] {
   return [{ name: "A", knobs }];
 }
 
@@ -20,31 +20,31 @@ describe("holdsValue", () => {
   });
 });
 
-describe("checkFolders", () => {
-  test("lets well-written folders through", () => {
+describe("checkGroups", () => {
+  test("lets well-written groups through", () => {
     expect(() =>
-      checkFolders([
-        ...folder({ kind: "action", label: "Turn", actions: [NEXT, { ...NEXT, isMain: true }] }),
-        ...folder(toggle("a"), toggle("b")),
+      checkGroups([
+        ...group({ kind: "action", label: "Turn", actions: [NEXT, { ...NEXT, isMain: true }] }),
+        ...group(toggle("a"), toggle("b")),
       ])
     ).not.toThrow();
   });
 
   test("refuses an action knob with no buttons or more than four", () => {
-    expect(() => checkFolders(folder({ kind: "action", label: "T", actions: [] }))).toThrow(
+    expect(() => checkGroups(group({ kind: "action", label: "T", actions: [] }))).toThrow(
       RangeError
     );
     const five = Array.from({ length: 5 }, () => NEXT);
-    expect(() => checkFolders(folder({ kind: "action", label: "T", actions: five }))).toThrow(
+    expect(() => checkGroups(group({ kind: "action", label: "T", actions: five }))).toThrow(
       RangeError
     );
   });
 
   test("refuses an action knob with two main buttons", () => {
     const main = { ...NEXT, isMain: true };
-    expect(() =>
-      checkFolders(folder({ kind: "action", label: "T", actions: [main, main] }))
-    ).toThrow(RangeError);
+    expect(() => checkGroups(group({ kind: "action", label: "T", actions: [main, main] }))).toThrow(
+      RangeError
+    );
   });
 
   test("refuses a choice with fewer than two options", () => {
@@ -56,12 +56,12 @@ describe("checkFolders", () => {
       options: [{ label: "A", value: "a" }],
       change: () => {},
     };
-    expect(() => checkFolders(folder(one))).toThrow(RangeError);
+    expect(() => checkGroups(group(one))).toThrow(RangeError);
   });
 
-  test("refuses two knobs kept by the same key, even in different folders", () => {
+  test("refuses two knobs kept by the same key, even in different groups", () => {
     expect(() =>
-      checkFolders([
+      checkGroups([
         { name: "A", knobs: [toggle("same")] },
         { name: "B", knobs: [toggle("same")] },
       ])

@@ -52,7 +52,7 @@ function look(name: string, value: string): void {
 
 const panel = new KnobPanel({
   name: "knobs",
-  folders: [
+  groups: [
     {
       name: "Move",
       knobs: [
@@ -69,6 +69,9 @@ const panel = new KnobPanel({
     },
     {
       name: "Look",
+      // Shut, the group says what the beacon is, in its own words.
+      summary: (values) =>
+        `a ${String(values.colour)} ${String(values.shape)}, ${String(values.size)} px`,
       knobs: [
         {
           kind: "choice",

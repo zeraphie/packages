@@ -2,15 +2,23 @@
  * ─ The panel's look ─
  *
  * The panel draws in its own shadow root, so these rules reach nothing outside
- * it and nothing outside reaches in. The colours and type are hexpunk's dark
- * theme as the design has them, held here so the panel looks the same on an
- * example's own page, where hexpunk is not loaded, and in the explorer.
+ * it and nothing outside reaches in, but its faces. The colours and sizes are
+ * hexpunk's dark theme as the design has them, held here so the panel looks
+ * the same on any page. It carries no font, since it needs none to work: its
+ * text is in the face of the page around it, and its values in the mono face
+ * the page gives it, or the browser's monospace.
  */
 
-/** The panel's stylesheet, for its shadow root. */
+/**
+ * The panel's stylesheet, for its shadow root.
+ *
+ * The page around the panel may set `--knobs-mono` to the font family its values are shown in, as
+ * the explorer sets hexpunk's mono face; left unset, they are in the browser's monospace.
+ */
 export const PANEL_CSS = `
 :host {
   all: initial;
+  font-family: inherit;
   display: block;
   max-width: 340px;
   --ink: #eaeff2;
@@ -27,8 +35,7 @@ export const PANEL_CSS = `
   --face: #202325;
   --well: #1a1c1d;
   --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  --sans: "Chakra Petch", Inter, ui-sans-serif, system-ui, sans-serif;
-  --mono: "Fira Code", monospace;
+  --mono: var(--knobs-mono, monospace);
 }
 [hidden] { display: none !important; }
 .panel {
@@ -37,7 +44,6 @@ export const PANEL_CSS = `
   border: 1px solid var(--rule);
   border-radius: 2px;
   color: var(--ink);
-  font-family: var(--sans);
   font-size: 12px;
   line-height: 1.3;
 }
@@ -56,13 +62,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .panel[data-open] .fold svg { transform: none; }
 .reset:hover, .fold:hover, .clear:hover { color: var(--green); }
 
-.folder + .folder { border-top: 1px solid var(--rule-faint); }
-.folder-head { width: 100%; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: none; border: 0; color: var(--muted); text-align: left; }
-.folder-head:hover { color: var(--green); }
-.folder-head svg { transition: transform 150ms; }
-.folder[data-open] .folder-head svg { transform: rotate(90deg); }
-.aside { margin-left: auto; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--faint); }
-.folder-body { display: flex; flex-direction: column; gap: 2px; padding: 0 12px 10px; }
+.group + .group { border-top: 1px solid var(--rule-faint); }
+.group-head { width: 100%; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: none; border: 0; color: var(--muted); text-align: left; }
+.group-head:hover { color: var(--green); }
+.group-head svg { transition: transform 150ms; }
+.group[data-open] .group-head svg { transform: rotate(90deg); }
+.summary { margin-left: auto; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--faint); }
+.group-body { display: flex; flex-direction: column; gap: 2px; padding: 0 12px 10px; }
 
 .row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .row > .knob-name { flex: 0 0 56px; color: var(--muted); }
@@ -113,6 +119,6 @@ input[type="range"]:hover::-moz-range-thumb, input[type="range"]:focus-visible::
 .foot { margin: 0; padding: 8px 12px; border-top: 1px solid var(--rule-faint); font-size: 10px; color: var(--faint); }
 
 @media (prefers-reduced-motion: reduce) {
-  button, .fold svg, .folder-head svg, .switch::after { transition: none; }
+  button, .fold svg, .group-head svg, .switch::after { transition: none; }
 }
 `;
