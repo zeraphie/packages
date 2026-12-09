@@ -5,10 +5,11 @@
  * second copy is kept. This takes the page apart into what the explorer
  * needs: the body to place in the preview, the heading and words it opens
  * on, the stylesheets the head links, the module scripts the body runs,
- * each as a path from the repo root, and what it says it is made with.
+ * each as a path from the repo root, what it says it is made with, and
+ * the height it expects to take once it has started.
  */
 
-/** An example page taken apart: its body without scripts, its heading and words, the files it loads, and what it is made with. */
+/** An example page taken apart: its body without scripts, its heading and words, the files it loads, what it is made with, and its expected height. */
 export interface ExamplePage {
   /** The page's body, as HTML, without its scripts, heading or words. */
   body: string;
@@ -22,12 +23,17 @@ export interface ExamplePage {
   entries: string[];
   /** The framework the page names in its `<meta name="made-with">`, such as `Lit`. */
   madeWith: string;
+  /** The height the page's body takes once its example has started, from its `<meta name="expected-height">`, such as `668px`. */
+  expectedHeight: string;
 }
 
 const BODY = /<body[^>]*>([\s\S]*)<\/body>/iu;
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/giu;
 const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
 const MADE_WITH = /<meta\b[^>]*\bname="made-with"[^>]*>/iu;
+const EXPECTED_HEIGHT = /<meta\b[^>]*\bname="expected-height"[^>]*>/iu;
+// A length a page can be held at before its example draws: a number and an absolute or font unit.
+const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/u;
 // The heading a body opens on, and the paragraph right after it.
 const OPENING = /^<h1\b[^>]*>([\s\S]*?)<\/h1>\s*(?:<p\b[^>]*>([\s\S]*?)<\/p>)?/iu;
 const TAG = /<[^>]*>/gu;
@@ -39,8 +45,8 @@ const TAG = /<[^>]*>/gu;
  * @param path The page's path from the repo root, such as
  *   `/packages/z-page-turner/example/plain/index.html`.
  * @throws {Error} When the page has no body, a script with no `src` or of another type than
- *   `module`, which the explorer could not run, or no `<meta name="made-with">` naming its
- *   framework.
+ *   `module`, which the explorer could not run, no `<meta name="made-with">` naming its
+ *   framework, or no `<meta name="expected-height">` giving its height as a length.
  */
 export function readExamplePage(html: string, path: string): ExamplePage {
   const body = BODY.exec(html)?.[1];
@@ -70,6 +76,13 @@ export function readExamplePage(html: string, path: string): ExamplePage {
     );
   }
 
+  const expectedHeight = attributeOf(EXPECTED_HEIGHT.exec(html)?.[0] ?? "", "content")?.trim();
+  if (expectedHeight === undefined || !LENGTH.test(expectedHeight)) {
+    throw new Error(
+      `${path} does not say how tall its example is once started; give its head <meta name="expected-height" content="600px" />, the body's height with its padding, in px, rem or em (it has ${JSON.stringify(expectedHeight ?? "none")}).`
+    );
+  }
+
   const rest = body.replace(SCRIPT, "").trim();
   const opening = OPENING.exec(rest);
   return {
@@ -79,6 +92,7 @@ export function readExamplePage(html: string, path: string): ExamplePage {
     stylesheets,
     entries,
     madeWith,
+    expectedHeight,
   };
 }
 
