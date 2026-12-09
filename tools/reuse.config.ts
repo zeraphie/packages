@@ -2,6 +2,7 @@ import type { ReuseConfig } from "./reuse.js";
 
 const PAGE_TURNER = "packages/z-page-turner";
 const KNOBS = "packages/knobs";
+const API_READER = "packages/api-reader";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -11,11 +12,12 @@ export default {
   // The explorer's pages are Astro files, so they are read beside the TypeScript.
   pattern: "**/*.{ts,tsx,astro}",
   // Each package's source is offered, so a session sees what is already written before it writes.
-  catalogue: { offered: [`${PAGE_TURNER}/src`, `${KNOBS}/src`] },
+  catalogue: { offered: [`${PAGE_TURNER}/src`, `${KNOBS}/src`, `${API_READER}/src`] },
   // Every package stands alone: what one takes from another it imports by the package's name.
   imports: [
-    { from: PAGE_TURNER, mayNotTake: [KNOBS] },
-    { from: KNOBS, mayNotTake: [PAGE_TURNER] },
+    { from: PAGE_TURNER, mayNotTake: [KNOBS, API_READER] },
+    { from: KNOBS, mayNotTake: [PAGE_TURNER, API_READER] },
+    { from: API_READER, mayNotTake: [PAGE_TURNER, KNOBS] },
   ],
   table: [
     {
@@ -49,6 +51,12 @@ export default {
       instead:
         "isMotionReduced from motion.ts, or PageTurner.isMotionReduced() outside the package",
       within: [PAGE_TURNER],
+    },
+    {
+      what: "TypeScript's own API taken outside the reader",
+      pattern: /from "typescript\/(?:sync|async|ast)/u,
+      home: `${API_READER}/src/read.ts`,
+      instead: "readApi from z-internal-api-reader, whose read.ts is the one file that calls it",
     },
   ],
 } satisfies ReuseConfig;

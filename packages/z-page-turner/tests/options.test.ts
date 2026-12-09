@@ -1,4 +1,7 @@
-import { expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
+import { join } from "node:path";
+
+import { readApi, typeTable, type ApiModel } from "z-internal-api-reader";
 
 import { DEFAULT_OPTIONS } from "../src/options.js";
 
@@ -20,4 +23,32 @@ test("the starting options are the ones judged in the example, and the journal's
     cornerTint: 0.35,
     wheel: false,
   });
+});
+
+// Each option's value in DEFAULT_OPTIONS, by its path, such as `turnAnimation.duration`.
+function leavesOf(value: object, path = ""): [string, unknown][] {
+  return Object.entries(value).flatMap(([key, held]): [string, unknown][] =>
+    typeof held === "object" && held !== null
+      ? leavesOf(held as object, `${path}${key}.`)
+      : [[`${path}${key}`, held]]
+  );
+}
+
+describe("the @default tags", () => {
+  let model: ApiModel;
+
+  beforeAll(() => {
+    model = readApi(join(import.meta.dir, "..", "src", "index.ts"));
+  });
+
+  for (const name of ["PageTurnerOptions", "PageTurnerConfig"]) {
+    test(`on ${name} each say the value DEFAULT_OPTIONS starts with`, () => {
+      const tagged = Object.fromEntries(
+        typeTable(model, name).map((row) => [row.key, row.default])
+      );
+      for (const [key, value] of leavesOf(DEFAULT_OPTIONS)) {
+        expect({ key, value: JSON.parse(tagged[key] ?? "null") }).toEqual({ key, value });
+      }
+    });
+  }
 });
