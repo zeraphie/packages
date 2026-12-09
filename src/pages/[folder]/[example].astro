@@ -12,13 +12,12 @@
  * Beside it is the knob home, where an example's knob panel goes.
  */
 
+import HexShape from "../../atoms/HexShape.astro";
 import Layout from "../../components/Layout.astro";
-import Sidebar from "../../components/Sidebar.astro";
 import { readExamplePage } from "../../utils/example-page.js";
 import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
-import { sidebarTree } from "../../utils/sidebar-tree.js";
 import { exampleSnippet } from "../../utils/snippet.js";
 
 export function getStaticPaths() {
@@ -37,7 +36,6 @@ interface Props {
 }
 
 const { name, path } = Astro.props;
-const { folder = "", example = "" } = Astro.params;
 const page = readExamplePage(EXAMPLE_PAGES[path] ?? "", path);
 if (page.title === undefined) {
   throw new Error(`${path} opens on no <h1>; the explorer shows it as the example's title.`);
@@ -78,29 +76,16 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 
 <Layout title={`${name}: ${Astro.params.example}`}>
   <style is:inline slot="head" set:html={exampleCss}></style>
-  <div class="page">
-  <Sidebar id="package-sidebar" packages={sidebarTree(PACKAGES, { folder, example })} />
   <main>
     <div class="head">
       <div class="title">
-        <button
-          type="button"
-          class="package"
-          aria-expanded="false"
-          aria-controls="package-sidebar"
-        >
-          <hp-pixel type="menu" aria-hidden="true"></hp-pixel>
-          <span class="package-name">{name}</span>
-        </button>
         <h1>{page.title}</h1>
         {page.words !== undefined && <p set:html={page.words} />}
       </div>
       <p class="made-with">
         <span class="made-with-label">Made with</span>
         <span class="made-with-hex">
-          <svg aria-hidden="true" viewBox="0 0 100 115.47">
-            <polygon points="50,3 97,30 97,85.4 50,112.4 3,85.4 3,30"></polygon>
-          </svg>
+          <HexShape stroke={5} />
           <span class="made-with-name">{page.madeWith}</span>
         </span>
       </p>
@@ -129,56 +114,14 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     <aside class="knob-home" aria-label="The example's knobs" data-knob-home></aside>
     </div>
   </main>
-  </div>
 </Layout>
 
 <style>
-  /* The sidebar and the page side by side; the page narrows beside an open sidebar. */
-  .page {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-
   main {
-    flex: 999 1 560px;
-    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
     padding: var(--hp-lg);
-  }
-
-  /* The package's button, which opens its sidebar: hexpunk's menu icon and the package's name. */
-  .package {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 10px 0 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    color: var(--hp-on-surface);
-    font: inherit;
-    letter-spacing: normal;
-    text-transform: none;
-  }
-
-  /* The whole button drives the icon: hover or focus fans it out, an open sidebar gathers it in. */
-  .package:is(:hover, :focus-visible) hp-pixel {
-    --hp-pixel-shadow: var(--hp-pixel-hover);
-  }
-
-  .package[aria-expanded="true"] hp-pixel {
-    --hp-pixel-shadow: var(--hp-pixel-active);
-  }
-
-  .package-name {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.2;
   }
 
   /* The page's head: the example's title and words on the left, what it is made with on the right. */
@@ -241,17 +184,16 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     height: 74px;
   }
 
-  .made-with-hex svg {
+  .made-with-hex {
+    --hex-fill: var(--hp-secondary-container);
+    --hex-stroke: var(--hp-secondary);
+  }
+
+  .made-with-hex :global(.hex-shape) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  .made-with-hex polygon {
-    fill: var(--hp-secondary-container);
-    stroke: var(--hp-secondary);
-    stroke-width: 5;
   }
 
   .made-with-name {

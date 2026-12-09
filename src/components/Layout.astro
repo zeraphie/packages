@@ -4,7 +4,9 @@
  *
  * Every page of the explorer on hexpunk's canvas: its tokens and element
  * styles, its fonts, and hp-background behind everything as the site's
- * background. hexpunk's styles sit in the bottom cascade layer, so this
+ * background. Every page has the packages' sidebar and the Packages
+ * button that opens it, top left: beside the page, which narrows as it
+ * opens, or over it, on the explorer's home. hexpunk's styles sit in the bottom cascade layer, so this
  * repo's own styles override them. The elements register in the browser
  * only, since hexpunk cannot load at build time. Astro's router moves
  * between pages: the new page's content replaces the old at once, with no
@@ -14,15 +16,23 @@
 import hexpunkElementsCss from "@hexpunk/core/elements.css?inline";
 import { ClientRouter } from "astro:transitions";
 import fontsCss from "../../public/fonts/fonts.css?raw";
+import MenuButton from "../atoms/MenuButton.astro";
 import { BASE_URL } from "../utils/base-url.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
+import { PACKAGES } from "../utils/repo.js";
+import { sidebarTree } from "../utils/sidebar-tree.js";
+import Sidebar from "./Sidebar.astro";
 
-/** What a page gives the shell: its title. */
+/** What a page gives the shell: its title, and whether the sidebar opens over it rather than beside it. */
 interface Props {
   title: string;
+  isSidebarOver?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, isSidebarOver = false } = Astro.props;
+// An example's page has its package open in the sidebar and its own row current.
+const { folder, example } = Astro.params;
+const place = folder !== undefined && example !== undefined ? { folder, example } : undefined;
 
 // hexpunk's element styles, underneath the repo's, and stopping at an example's preview: the
 // preview shows the example as it is alone, without hexpunk's headings, buttons and code.
@@ -80,7 +90,15 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
   </head>
   <body>
     <hp-background page transition:persist="background"></hp-background>
-    <slot />
+    <div class="site" data-sidebar-over={isSidebarOver ? "" : undefined}>
+      <header class="site-bar">
+        <MenuButton controls="package-sidebar"><span class="site-name">Packages</span></MenuButton>
+      </header>
+      <Sidebar id="package-sidebar" packages={sidebarTree(PACKAGES, place)} />
+      <div class="site-main">
+        <slot />
+      </div>
+    </div>
     <script>
       // This runs once for the document, which every page the router shows shares.
       import { setNavigate } from "@hexpunk/core";
@@ -102,4 +120,54 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
 <style is:global>
   @import "@hexpunk/core/tokens.dark.css" layer(hexpunk);
   @import "@hexpunk/core/tokens.light.css" layer(hexpunk);
+</style>
+
+<style>
+  /* The button's row: 14px down and 44px tall, the button's least height for a touch. */
+  .site {
+    --site-bar: 58px;
+    position: relative;
+  }
+
+  /* The sidebar and the page side by side; the page narrows beside an open sidebar. */
+  .site:not([data-sidebar-over]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .site:not([data-sidebar-over]) > .site-main {
+    flex: 999 1 560px;
+    min-width: 0;
+    padding-top: var(--site-bar);
+  }
+
+  /* The button sits over the top left of the page and of the open sidebar, on every page. */
+  .site-bar {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    z-index: 3;
+  }
+
+  .site-name {
+    font-family: var(--hp-typo-display-md-font-family);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface);
+  }
+
+  /* On a small screen the sidebar is a strip above the page, under the button's row. */
+  @media (max-width: 640px) {
+    .site:not([data-sidebar-over]) {
+      padding-top: var(--site-bar);
+    }
+
+    .site:not([data-sidebar-over]) > .site-main {
+      padding-top: 0;
+    }
+  }
 </style>

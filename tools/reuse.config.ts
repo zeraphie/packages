@@ -37,6 +37,12 @@ export default {
       instead: "InternalMark from src/atoms/InternalMark.astro",
     },
     {
+      what: "a hex drawn as an SVG polygon",
+      pattern: /<polygon[ >]/u,
+      home: "src/atoms/HexShape.astro",
+      instead: "HexShape from src/atoms/HexShape.astro",
+    },
+    {
       what: "a test for reduced motion written by hand",
       pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
       home: `${PAGE_TURNER}/src/motion.ts`,
