@@ -58,54 +58,11 @@ if (book !== null) {
 
 Given to `new PageTurner(config)`, and changed with `set` and `unset`.
 
-| Key                      | Defaults    | Description                                                         |
-| ------------------------ | ----------- | ------------------------------------------------------------------- |
-| `pages`                  | every child | A selector for which of the book's children are pages               |
-| `openAt`                 | `0`         | The page the book opens at, from 0; read once on `attach` only      |
-| `turnAnimation.shape`    | `arc`       | `arc` or `peel`: how a leaf bends where the browser can bend one    |
-| `turnAnimation.duration` | `760`       | A whole turn, in milliseconds                                       |
-| `turnAnimation.ease`     | `in-out`    | `in-out` or `out`                                                   |
-| `turnAnimation.bend`     | `0.9`       | How far the leaf bows, in radians at its most                       |
-| `turnAnimation.twist`    | `0.24`      | How far the dragged corner leads the rest of the leaf               |
-| `turnAnimation.shade`    | `0.45`      | How dark the leaf gets where it turns from the light, 0 to 1        |
-| `turnAnimation.shadow`   | `0.4`       | How dark the leaf's shadow is on the pages under it, 0 to 1         |
-| `turnAnimation.fanGap`   | `0.2`       | How long after one leaf the next lifts, as a share of a leaf's turn |
-| `pageWidth.min`          | `360`       | The narrowest a page may be, in pixels; two lie open where two fit  |
-| `pageWidth.max`          | `500`       | The widest a page may be, in pixels; the book stops widening there  |
-| `turnOverPast`           | `0.5`       | How far a drag goes, 0 to 1, before coming back turns the leaf over |
-| `flickSpeed`             | `0.4`       | How fast a leaf let go short of halfway must go on, in px per ms    |
-| `cornerTint`             | `0.35`      | The tint over a corner that turns, 0 to 1                           |
-| `wheel`                  | `false`     | Whether the wheel turns the book, after scrolling a page that can   |
-
-## Static
-
-| Static                         | Description                               |
-| ------------------------------ | ----------------------------------------- |
-| `PageTurner.defaults`          | The options a page turner starts with     |
-| `PageTurner.canDrawPages()`    | Whether this browser can bend a leaf      |
-| `PageTurner.isMotionReduced()` | Whether this browser asks for less motion |
-
-## Methods
-
-| Method                 | Description                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `attach(book)`         | Makes an element the book, and its children the pages                                      |
-| `detach()`             | Lets go of the book: its pages are its children again                                      |
-| `set(key, value)`      | Sets one key of the config; a group takes only what is named; `null` puts back the default |
-| `unset(key)`           | Puts one key of the config back to the default                                             |
-| `turnOnKeydown(event)` | Triggers a turn from outside the book from a keydown event; nothing with no book attached  |
+[prose: pointer to the docs site for the full reference]
 
 ## With a book attached
 
 Each of these throws before `attach`.
-
-| Member            | Description                                                                   |
-| ----------------- | ----------------------------------------------------------------------------- |
-| `turn(to, count)` | Turns to `"next"`, `"previous"`, `"first"`, `"last"`, or a page by its number |
-| `currentPage`     | The pages lying open, from 0: `[4, 5]`, or `[4]`                              |
-| `totalPages`      | How many pages the book has                                                   |
-| `pagesPerView`    | How many pages lie open at once: `2` or `1`                                   |
-| `view`            | How this book is drawn: `"mesh"` or `"hinge"`                                 |
 
 ## Events
 
