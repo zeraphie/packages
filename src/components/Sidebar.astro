@@ -6,7 +6,9 @@
  * hp-sidebar, its groups like hp-sidebar-group and its rows like
  * hp-sidebar-item, built from those elements' styles with hexpunk's
  * tokens. It holds every package as a group of groups. It starts closed;
- * the button that opens it is the page's own, marked by aria-controls.
+ * the button that opens it is the page's own, marked by aria-controls. It
+ * slides in as the page narrows, with a short glitch as it arrives, and
+ * slides back out; under reduced motion it shows and goes at once.
  */
 
 import InternalMark from "../atoms/InternalMark.astro";
@@ -22,7 +24,8 @@ interface Props {
 const { id, packages } = Astro.props;
 ---
 
-<nav class="sidebar" id={id} aria-label="Packages" hidden>
+<nav class="sidebar" id={id} aria-label="Packages" hidden data-closed>
+  <div class="panel">
   {
     packages.map((found) => (
       <details class="group" open={found.isOpen}>
@@ -59,46 +62,146 @@ const { id, packages } = Astro.props;
     </svg>
     All packages
   </a>
+  </div>
 </nav>
 
 <script>
-  // Each button that controls a sidebar opens and closes it.
+  // Each button that controls a sidebar opens and closes it. The open state is the sidebar's
+  // data-closed; once it has slid out, hidden takes it out of the page and the tab order.
   for (const button of document.querySelectorAll<HTMLButtonElement>("button[aria-controls]")) {
     const sidebar = document.getElementById(button.getAttribute("aria-controls") ?? "");
     if (sidebar?.classList.contains("sidebar")) {
-      button.addEventListener("click", () => {
-        const isOpen = sidebar.hidden;
-        sidebar.hidden = !isOpen;
-        button.setAttribute("aria-expanded", String(isOpen));
+      let turn = 0;
+      button.addEventListener("click", async () => {
+        const isOpening = sidebar.hasAttribute("data-closed");
+        const thisTurn = ++turn;
+        button.setAttribute("aria-expanded", String(isOpening));
+        if (isOpening) {
+          sidebar.hidden = false;
+          sidebar.inert = false;
+          // Laid out closed first, so taking data-closed away slides it in.
+          sidebar.getBoundingClientRect();
+          sidebar.removeAttribute("data-closed");
+          sidebar.setAttribute("data-glitch", "");
+        } else {
+          sidebar.inert = true;
+          sidebar.setAttribute("data-closed", "");
+          sidebar.removeAttribute("data-glitch");
+        }
+        await Promise.allSettled(
+          sidebar.getAnimations({ subtree: true }).map((motion) => motion.finished)
+        );
+        if (thisTurn === turn) {
+          sidebar.hidden = sidebar.hasAttribute("data-closed");
+          sidebar.removeAttribute("data-glitch");
+        }
       });
     }
   }
 </script>
 
 <style>
-  /* hp-sidebar's look: padding, border, the small body type, sticky with its own scroll. */
+  /* The rail beside the page, sticky, growing from nothing as it opens so the page narrows with it. */
   .sidebar {
+    /* The glitch as it arrives, to tune by eye: how long it lasts, how far its coloured copies
+     * sit from the rows, and their two colours. */
+    --glitch-time: 300ms;
+    --glitch-shift: 6px;
+    --glitch-a: var(--hp-secondary);
+    --glitch-b: var(--hp-error);
     flex: 0 0 260px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
     position: sticky;
     top: 0;
     align-self: flex-start;
     height: 100vh;
-    overflow-y: auto;
-    padding: var(--hp-md) var(--hp-sm) var(--hp-md) var(--hp-md);
-    border-right: 1px solid var(--hp-outline-faint);
-    font-size: var(--hp-typo-body-sm-font-size);
-    font-family: var(--hp-typo-body-sm-font-family);
-    line-height: var(--hp-typo-body-sm-line-height);
+    overflow: hidden;
+    transition: flex-basis var(--hp-duration-medium) var(--hp-ease-default);
   }
 
   .sidebar[hidden] {
     display: none;
   }
 
-  /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
+  .sidebar[data-closed] {
+    flex-basis: 0;
+  }
+
+  /* hp-sidebar's look: padding, border, the small body type, its own scroll. It slides with the rail. */
+  .panel {
+    box-sizing: border-box;
+    width: 260px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: var(--hp-md) var(--hp-sm) var(--hp-md) var(--hp-md);
+    border-right: 1px solid var(--hp-outline-faint);
+    font-size: var(--hp-typo-body-sm-font-size);
+    font-family: var(--hp-typo-body-sm-font-family);
+    line-height: var(--hp-typo-body-sm-line-height);
+    transition: transform var(--hp-duration-medium) var(--hp-ease-default);
+  }
+
+  .sidebar[data-closed] .panel {
+    transform: translateX(-100%);
+  }
+
+  /* The glitch: the rows stay put while coloured copies of a few of them flick to either side,
+   * a few rows at a time, in steps, and a faint ghost of the whole panel shows for a moment
+   * offset down and across. Each copy is the row's own drop shadow, so nothing is drawn twice. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sidebar[data-glitch] .panel {
+      animation: sidebar-ghost var(--glitch-time) step-end;
+    }
+
+    .sidebar[data-glitch] :is(details:nth-child(3n + 1) > summary, li:nth-child(3n + 1) > .item) {
+      animation: sidebar-copy-a var(--glitch-time) step-end;
+    }
+
+    .sidebar[data-glitch] :is(details:nth-child(3n + 2) > summary, li:nth-child(3n + 2) > .item, .all) {
+      animation: sidebar-copy-b var(--glitch-time) step-end;
+    }
+
+    @keyframes sidebar-ghost {
+      0% {
+        filter: drop-shadow(
+          var(--glitch-shift) calc(var(--glitch-shift) / 2) 0
+            color-mix(in srgb, var(--hp-on-surface) 20%, transparent)
+        );
+      }
+      25% {
+        filter: none;
+      }
+    }
+
+    @keyframes sidebar-copy-a {
+      0%,
+      50% {
+        filter: drop-shadow(var(--glitch-shift) 0 0 var(--glitch-a));
+      }
+      20%,
+      70% {
+        filter: none;
+      }
+    }
+
+    @keyframes sidebar-copy-b {
+      0% {
+        filter: none;
+      }
+      10%,
+      60% {
+        filter: drop-shadow(calc(-1 * var(--glitch-shift)) 0 0 var(--glitch-b));
+      }
+      35%,
+      80% {
+        filter: none;
+      }
+    }
+
+    /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
+  }
+
   .group {
     margin: 0;
     padding: 0;
@@ -199,22 +302,43 @@ const { id, packages } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .panel,
     .item,
     .group summary,
     .group summary::before {
       transition: none;
     }
+
   }
 
-  /* hp-sidebar's small screens: a strip above the page, its border below it, not sticky. */
+  /* hp-sidebar's small screens: a strip above the page, its border below it, not sticky. It
+   * slides down as it grows from no height, where the browser can grow to a height of auto. */
   @media (max-width: 640px) {
     .sidebar {
       flex-basis: 100%;
       height: auto;
       position: static;
+      interpolate-size: allow-keywords;
+      transition: height var(--hp-duration-medium) var(--hp-ease-default);
+    }
+
+    .sidebar[data-closed] {
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    .panel {
+      width: auto;
+      height: auto;
+      overflow: visible;
       border-right: none;
       border-bottom: 1px solid var(--hp-outline-faint);
       padding: var(--hp-md) var(--hp-xl);
+    }
+
+    .sidebar[data-closed] .panel {
+      transform: translateY(-100%);
     }
   }
 </style>
