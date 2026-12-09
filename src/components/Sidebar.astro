@@ -1,44 +1,58 @@
 ---
 /**
- * ─ The package's sidebar ─
+ * ─ The packages' sidebar ─
  *
  * A rail beside the page that opens and closes, looking like hexpunk's
- * hp-sidebar: its padding, border, type and stickiness, taken from that
- * element's styles with hexpunk's tokens. It starts closed. The button
- * that opens it is the page's own, marked by aria-controls with this
- * sidebar's id.
+ * hp-sidebar, its groups like hp-sidebar-group and its rows like
+ * hp-sidebar-item, built from those elements' styles with hexpunk's
+ * tokens. It holds every package as a group of groups. It starts closed;
+ * the button that opens it is the page's own, marked by aria-controls.
  */
 
+import InternalMark from "../atoms/InternalMark.astro";
 import { BASE_URL } from "../utils/base-url.js";
-import type { ExampleLink } from "../utils/example-links.js";
+import type { SidebarPackage } from "../utils/sidebar-tree.js";
 
-/** What the sidebar is for: the package it holds, the id its button controls, and the package's examples. */
+/** What the sidebar holds: the id its button controls, and its tree of packages, groups and rows. */
 interface Props {
-  name: string;
   id: string;
-  examples: ExampleLink[];
+  packages: SidebarPackage[];
 }
 
-const { name, id, examples } = Astro.props;
+const { id, packages } = Astro.props;
 ---
 
-<nav class="sidebar" id={id} aria-label={name} hidden>
-  <p class="group-label" id={`${id}-examples`}>Examples</p>
-  <ul class="items" aria-labelledby={`${id}-examples`}>
-    {
-      examples.map((link) => (
-        <li>
-          <a
-            class="item"
-            href={`${BASE_URL}${link.path}`}
-            aria-current={link.isCurrent ? "page" : undefined}
-          >
-            {link.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+<nav class="sidebar" id={id} aria-label="Packages" hidden>
+  {
+    packages.map((found) => (
+      <details class="group" open={found.isOpen}>
+        <summary>
+          {found.name}
+          {found.isPrivate && <InternalMark />}
+        </summary>
+        <div class="items">
+          {found.groups.map((group) => (
+            <details class="group" open>
+              <summary>{group.label}</summary>
+              <ul class="items">
+                {group.rows.map((row) => (
+                  <li>
+                    <a
+                      class="item"
+                      href={`${BASE_URL}${row.path}`}
+                      aria-current={row.isCurrent ? "page" : undefined}
+                    >
+                      {row.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </details>
+    ))
+  }
   <a class="all" href={`${BASE_URL}/`}>
     <svg aria-hidden="true" width="16" height="18" viewBox="0 0 100 115.47">
       <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
@@ -84,13 +98,63 @@ const { name, id, examples } = Astro.props;
     display: none;
   }
 
-  /* hp-sidebar-group's label, always open, so without its chevron. */
-  .group-label {
+  /* hp-sidebar-group: a summary with a chevron that turns on open, its items indented. */
+  .group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .group summary {
+    list-style: none;
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: var(--hp-xs);
     padding: var(--hp-sm);
     color: var(--hp-on-surface);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    user-select: none;
+    transition: background var(--hp-duration-fast) var(--hp-ease-default);
+  }
+
+  .group summary::before {
+    content: "";
+    flex-shrink: 0;
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 0;
+    background-color: var(--hp-on-surface-variant);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M3.5 2L7 5L3.5 8z'/></svg>")
+      center / 10px 10px no-repeat;
+    transition: transform var(--hp-duration-fast) var(--hp-ease-default);
+  }
+
+  .group[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  .group summary:hover {
+    background: var(--hp-surface-container-low);
+  }
+
+  .group summary:hover::before {
+    background-color: var(--hp-on-surface);
+  }
+
+  /* A group inside a group: hp-sidebar-group's uppercase small label. */
+  .group .group summary {
+    font-family: var(--hp-typo-label-sm-font-family);
+    font-size: var(--hp-typo-label-sm-font-size);
+    font-weight: var(--hp-typo-label-sm-font-weight);
+    letter-spacing: var(--hp-typo-label-sm-letter-spacing);
+    color: var(--hp-on-surface-variant);
+    text-transform: uppercase;
   }
 
   .items {
@@ -135,7 +199,9 @@ const { name, id, examples } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .item {
+    .item,
+    .group summary,
+    .group summary::before {
       transition: none;
     }
   }

@@ -31,6 +31,12 @@ export default {
       instead: "exampleLinks from src/utils/example-links.ts",
     },
     {
+      what: "the Internal mark written by hand",
+      pattern: />Internal</u,
+      home: "src/atoms/InternalMark.astro",
+      instead: "InternalMark from src/atoms/InternalMark.astro",
+    },
+    {
       what: "a test for reduced motion written by hand",
       pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
       home: `${PAGE_TURNER}/src/motion.ts`,

@@ -174,8 +174,7 @@ here first, then search the source, then write.
 **src/utils/base-url.ts** (src/components, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
-**src/utils/example-links.ts** (src/components, src/pages)
-- `ExampleLink`: A link to one of a package's example pages, as the explorer lists it.
+**src/utils/example-links.ts** (src/pages)
 - `exampleLinks()`: Links to a package's examples, in the package's order, the one a page shows marked current.
 
 **src/utils/example-page.ts** (src/pages)
@@ -192,6 +191,10 @@ here first, then search the source, then write.
 **src/utils/repo.ts** (src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
+
+**src/utils/sidebar-tree.ts** (src/components, src/pages)
+- `SidebarPackage`: A package as the sidebar holds it: its name, whether it is internal, whether it starts open, and its groups.
+- `sidebarTree()`: The sidebar's tree for a page: every package, the page's own open with its page current; a group with no rows is left out.
 
 **src/utils/snippet.ts** (src/pages)
 - `exampleSnippet()`: An example's snippet, from the files its entries lead to, with the package's own import as a user of the package writes it.

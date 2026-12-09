@@ -7,6 +7,7 @@
  * until the bench takes its place.
  */
 
+import InternalMark from "../atoms/InternalMark.astro";
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
 import { exampleLinks } from "../utils/example-links.js";
@@ -21,7 +22,7 @@ import { PACKAGES } from "../utils/repo.js";
         <section>
           <h2>
             {found.name}
-            {found.isPrivate && <span class="internal">Internal</span>}
+            {found.isPrivate && <InternalMark />}
           </h2>
           <ul>
             {exampleLinks(found).map((link) => (
@@ -62,14 +63,4 @@ import { PACKAGES } from "../utils/repo.js";
   }
 
   /* Kept inside the repo, never published: a small plain mark until the bench gives it a look. */
-  .internal {
-    padding: 2px 6px;
-    border: 1px solid var(--hp-outline-variant);
-    border-radius: 2px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--hp-on-surface-variant);
-  }
 </style>
