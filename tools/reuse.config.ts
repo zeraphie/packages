@@ -1,6 +1,7 @@
 import type { ReuseConfig } from "./reuse.js";
 
 const PAGE_TURNER = "packages/z-page-turner";
+const KNOBS = "packages/knobs";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -10,7 +11,12 @@ export default {
   // The explorer's pages are Astro files, so they are read beside the TypeScript.
   pattern: "**/*.{ts,tsx,astro}",
   // Each package's source is offered, so a session sees what is already written before it writes.
-  catalogue: { offered: [`${PAGE_TURNER}/src`] },
+  catalogue: { offered: [`${PAGE_TURNER}/src`, `${KNOBS}/src`] },
+  // Every package stands alone: what one takes from another it imports by the package's name.
+  imports: [
+    { from: PAGE_TURNER, mayNotTake: [KNOBS] },
+    { from: KNOBS, mayNotTake: [PAGE_TURNER] },
+  ],
   table: [
     {
       what: "a test for reduced motion written by hand",
