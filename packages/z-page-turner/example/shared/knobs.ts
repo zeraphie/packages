@@ -8,7 +8,7 @@
  * on one example is still set on the others.
  */
 
-import type { ChoiceKnob, KnobGroup, NumberKnob } from "knobs";
+import type { ChoiceKnob, KnobGroup, NumberKnob } from "z-internal-knobs";
 import {
   PageTurner,
   type PageTurnerLayoutDetail,
