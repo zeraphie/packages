@@ -32,6 +32,8 @@ export interface LampConfig {
   readonly colours: readonly string[];
   /** Where it shines. */
   target?: HTMLElement;
+  /** Called once it lights. */
+  lit(after: number): void;
 }
 
 /**
@@ -80,7 +82,7 @@ export class Lamp {
 
 /** Makes a lamp with the usual config. */
 export function lamp(): Lamp {
-  return new Lamp({ colours: [] });
+  return new Lamp({ colours: [], lit: () => undefined });
 }
 
 /** How many lamps a room holds. */

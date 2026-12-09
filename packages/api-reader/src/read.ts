@@ -124,7 +124,7 @@ class Reader {
       const value = this.checker.getNonNullableType(this.checker.getTypeOfSymbol(property));
       return {
         name: property.name,
-        type: this.writtenType(property, value),
+        type: this.typeOf(property, value),
         isOptional: (property.flags & SymbolFlags.Optional) !== 0,
         isReadonly: hasModifier(property, SyntaxKind.ReadonlyKeyword),
         doc: this.docOf(property),
@@ -192,11 +192,7 @@ class Reader {
       isStatic,
       isPrivate: symbol.name.startsWith("#") || hasModifier(symbol, SyntaxKind.PrivateKeyword),
       isReadonly: hasModifier(symbol, SyntaxKind.ReadonlyKeyword),
-      // A method's declaration writes only what it returns, so its whole type is printed.
-      type:
-        symbol.flags & SymbolFlags.Method
-          ? this.checker.typeToString(value)
-          : this.writtenType(symbol, value),
+      type: this.typeOf(symbol, value),
       signatures,
       doc: this.docOf(symbol),
       tags: this.tagsOf(symbol).filter((tag) => tag.name !== "param"),
@@ -220,6 +216,14 @@ class Reader {
       // A `@param` tag's text starts at its dash.
       doc: this.docOf(symbol).replace(/^-\s*/u, ""),
     };
+  }
+
+  // A field's or member's type. A method's declaration writes only what it returns, so its whole
+  // type is printed.
+  private typeOf(symbol: TsSymbol, type: Type): string {
+    return symbol.flags & SymbolFlags.Method
+      ? this.checker.typeToString(type)
+      : this.writtenType(symbol, type);
   }
 
   // The type as the source writes it, or as TypeScript prints it where the source writes none.

@@ -68,6 +68,11 @@ describe("readApi", () => {
     });
   });
 
+  test("prints a method field's whole type, not only what it returns", () => {
+    const lit = exported("LampConfig").fields.find((field) => field.name === "lit");
+    expect(lit).toMatchObject({ type: "(after: number) => void", fields: [] });
+  });
+
   test("reads a class's statics, constructor, getter and methods, private ones flagged", () => {
     const members = exported("Lamp").members.map(({ name, kind, isStatic, isPrivate }) => ({
       name,
