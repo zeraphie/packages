@@ -3,10 +3,11 @@
  * ─ An example page ─
  *
  * One example of a package, run in hp-demo's preview from its own
- * `index.html`: the page's body is placed in the preview, its stylesheets
- * are inlined in a cascade layer over hexpunk's and scoped to the preview,
- * and its entry scripts are loaded in the browser. Above it the page says
- * what the example is made with, and hp-demo's code area shows the lines
+ * `index.html`: the page's body, less the heading and words it opens on,
+ * is placed in the preview, its stylesheets are inlined in a cascade layer
+ * over hexpunk's and scoped to the preview, and its entry scripts are
+ * loaded in the browser. Above it, the heading and words and what the
+ * example is made with; hp-demo's code area shows the lines
  * the example marks as how it connects the package.
  * Beside it is the knob home, where an example's knob panel goes.
  */
@@ -35,6 +36,9 @@ interface Props {
 
 const { name, path } = Astro.props;
 const page = readExamplePage(EXAMPLE_PAGES[path] ?? "", path);
+if (page.title === undefined) {
+  throw new Error(`${path} opens on no <h1>; the explorer shows it as the example's title.`);
+}
 
 const STYLESHEETS = import.meta.glob<string>("/packages/*/example/**/*.css", {
   eager: true,
@@ -73,6 +77,10 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
   <style is:inline slot="head" set:html={exampleCss}></style>
   <main>
     <div class="head">
+      <div class="title">
+        <h1>{page.title}</h1>
+        {page.words !== undefined && <p set:html={page.words} />}
+      </div>
       <p class="made-with">
         <span class="made-with-label">Made with</span>
         <span class="made-with-hex">
@@ -85,7 +93,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     </div>
     <div class="bench">
     <section class="stage" aria-label="The example">
-      <hp-demo>
+      <hp-demo caption={page.title}>
         <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
         <hp-code slot="code" language={snippet.language}
           ><template data-theme="dark" set:html={snippetColoured.dark} /><template
@@ -112,13 +120,36 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     padding: var(--hp-lg);
   }
 
-  /* The page's head: the package and the example's title on the left, in a later change. */
+  /* The page's head: the example's title and words on the left, what it is made with on the right. */
   .head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--hp-md);
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 640px;
+  }
+
+  .title h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--hp-on-surface);
+    font-family: inherit;
+    text-transform: none;
+  }
+
+  .title p {
+    margin: 0;
+    color: var(--hp-on-surface-variant);
   }
 
   .made-with {

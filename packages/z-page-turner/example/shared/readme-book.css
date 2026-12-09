@@ -4,6 +4,11 @@
   margin: 8px 0 28px;
 }
 
+/* Where the page offers the panel a home of its own, as the explorer does, its place here stays empty. */
+.knobs:empty {
+  display: none;
+}
+
 /* The room the book has: as wide as the window lets it be. */
 .room {
   padding: 18px;

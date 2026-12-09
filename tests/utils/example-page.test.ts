@@ -19,7 +19,38 @@ describe("reading an example page", () => {
       ),
       PLAIN
     );
-    expect(read.body).toBe('<h1>A book</h1>\n<div id="book"></div>');
+    expect(read.body).toBe('<div id="book"></div>');
+  });
+
+  test("takes the heading and words the body opens on out of it, for the head row", () => {
+    const read = readExamplePage(
+      page(
+        "",
+        '<h1>A <em>book</em></h1>\n<p>\n  Turn it.\n  <a href="../">All</a>\n</p>\n<p>More</p>\n<div id="book"></div>'
+      ),
+      PLAIN
+    );
+    expect(read.title).toBe("A book");
+    expect(read.words).toBe('Turn it. <a href="../">All</a>');
+    expect(read.body).toBe('<p>More</p>\n<div id="book"></div>');
+  });
+
+  test("takes a heading with no words after it", () => {
+    const read = readExamplePage(page("", '<h1>A book</h1><div id="book"></div>'), PLAIN);
+    expect([read.title, read.words, read.body]).toEqual([
+      "A book",
+      undefined,
+      '<div id="book"></div>',
+    ]);
+  });
+
+  test("leaves a body that opens on no heading as it is", () => {
+    const read = readExamplePage(page("", '<div id="book"></div><h1>Later</h1>'), PLAIN);
+    expect([read.title, read.words, read.body]).toEqual([
+      undefined,
+      undefined,
+      '<div id="book"></div><h1>Later</h1>',
+    ]);
   });
 
   test("resolves the entry scripts against the page's folder, in order", () => {
