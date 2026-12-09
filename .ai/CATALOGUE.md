@@ -6,6 +6,36 @@ and every name in a folder that exists to be taken. Grouped by folder,
 then file; a file's takers are the folders that take from it. Look
 here first, then search the source, then write.
 
+## packages/api-reader/src
+
+**packages/api-reader/src/events.ts** (packages/api-reader)
+- `ApiEvent`: One event a name sends.
+- `eventsOf()`: The events an exported name sends, in the order its `@fires` tags list them.
+
+**packages/api-reader/src/members.ts** (packages/api-reader)
+- `ClassMembers`: A class's members, by what a docs page lists them under.
+- `classMembers()`: The members of an exported class, statics apart; a setter goes with the getters.
+
+**packages/api-reader/src/model.ts** (packages/api-reader)
+- `ApiTag`: One tag of a doc comment: its name without the at sign, and its text.
+- `ApiExportKind`: What kind of thing an exported name is.
+- `ApiField`: One field of an object type, with the fields of its own object type when that is the package's.
+- `ApiParam`: One parameter of a signature.
+- `ApiSignature`: One way a function, method or constructor is called.
+- `ApiMemberKind`: What kind of member of a class a member is; a field holding a function counts as a method.
+- `ApiMember`: One member of a class, private ones included.
+- `ApiExport`: One name a package's entry point exports.
+- `ApiModel`: A package's API: every name its entry point exports.
+- `ApiNameError`: Thrown when a page asks the model for a name it does not export, or for the wrong kind of name.
+- `exportNamed()`: The export of that name, checked to be one of the kinds asked for.
+
+**packages/api-reader/src/read.ts** (packages/api-reader)
+- `readApi()`: Reads a package's API from its entry point: every name it exports, with its doc comment.
+
+**packages/api-reader/src/table.ts** (packages/api-reader)
+- `TableRow`: One row of a type's table.
+- `typeTable()`: The table for an exported object type: a row per field, each group's own fields after it.
+
 ## packages/knobs/src
 
 **packages/knobs/src/dom.ts**
