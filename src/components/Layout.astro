@@ -6,10 +6,13 @@
  * styles, its fonts, and hp-background behind everything as the site's
  * background. hexpunk's styles sit in the bottom cascade layer, so this
  * repo's own styles override them. The elements register in the browser
- * only, since hexpunk cannot load at build time.
+ * only, since hexpunk cannot load at build time. Astro's router moves
+ * between pages: the new page's content replaces the old at once, with no
+ * animation, and the background stays.
  */
 
 import hexpunkElementsCss from "@hexpunk/core/elements.css?inline";
+import { ClientRouter } from "astro:transitions";
 import fontsCss from "../../public/fonts/fonts.css?raw";
 import { BASE_URL } from "../utils/base-url.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
@@ -41,7 +44,7 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -73,12 +76,25 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       }
     </style>
     <slot name="head" />
+    <ClientRouter fallback="swap" />
   </head>
   <body>
-    <hp-background page></hp-background>
+    <hp-background page transition:persist="background"></hp-background>
     <slot />
     <script>
-      import "@hexpunk/core";
+      // This runs once for the document, which every page the router shows shares.
+      import { setNavigate } from "@hexpunk/core";
+      import { navigate } from "astro:transitions/client";
+      import { navigateThroughRouter } from "../utils/router/navigate.js";
+      import { persistElementsOnce } from "../utils/router/persist.js";
+      import { restoreScrollAtOnce } from "../utils/router/scroll.js";
+      import { keepThemeAcrossSwaps } from "../utils/router/theme.js";
+
+      navigateThroughRouter(setNavigate, navigate);
+      // Dark is the site's own theme, as the head's script sets it before the first paint.
+      keepThemeAcrossSwaps("dark");
+      restoreScrollAtOnce();
+      persistElementsOnce();
     </script>
   </body>
 </html>

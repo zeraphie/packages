@@ -52,6 +52,12 @@ here first, then search the source, then write.
 - `LogRow`: A drawn log: its element, how many lines it holds, and how to stop it listening.
 - `drawLog()`: A log of the events heard on the example, newest first, with Clear.
 
+**packages/knobs/src/run.ts** (packages/knobs, src/utils)
+- `ExampleStart`: What sets an example going, returning what stops it: every listener, panel and attachment gone.
+- `ExampleHost`: What a page that runs examples offers them: it is handed each example's start, to call itself.
+- `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
+- `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
+
 **packages/knobs/src/store.ts** (packages/knobs)
 - `KnobValues`: The values a package's knobs hold, by each knob's key.
 - `KnobStorage`: The part of the browser's storage the panel uses, so a test can hand in its own.

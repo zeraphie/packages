@@ -3,11 +3,12 @@
  *
  * The page turner with no framework, over a book that is the package's
  * own README: a page for each of its main headings, read when the
- * example loads. The page turner is attached to the book, and the knob
- * panel shown above it.
+ * example starts. The page turner is attached to the book, and the knob
+ * panel shown above it; stopping takes both away.
  */
 
 import readme from "../../README.md?raw";
+import { runExample } from "z-internal-knobs";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 import { pagesOf } from "../shared/markdown.js";
@@ -24,24 +25,30 @@ function need<T extends Element>(selector: string): T {
   return found;
 }
 
-const demo = need<HTMLElement>(".demo");
-const knobs = need<HTMLElement>(".knobs");
-const book = need<HTMLElement>("#book");
+runExample(() => {
+  const demo = need<HTMLElement>(".demo");
+  const knobs = need<HTMLElement>(".knobs");
+  const book = need<HTMLElement>("#book");
 
-demo.toggleAttribute("data-bare", markBare());
+  demo.toggleAttribute("data-bare", markBare());
 
-// Each page says which side of the fold it lies on, for the page's own CSS to shade it.
-pagesOf(readme).forEach((html, at) => {
-  const page = document.createElement("section");
-  page.className = "page";
-  page.dataset["side"] = at % 2 === 0 ? "left" : "right";
-  page.innerHTML = html;
-  book.append(page);
+  // Each page says which side of the fold it lies on, for the page's own CSS to shade it.
+  pagesOf(readme).forEach((html, at) => {
+    const page = document.createElement("section");
+    page.className = "page";
+    page.dataset["side"] = at % 2 === 0 ? "left" : "right";
+    page.innerHTML = html;
+    book.append(page);
+  });
+
+  // #region snippet
+  const turner = new PageTurner({ pages: ".page" });
+  turner.attach(book);
+  // #endregion
+
+  const stop = startDemo(turner, book, knobs);
+  return () => {
+    stop();
+    turner.detach();
+  };
 });
-
-// #region snippet
-const turner = new PageTurner({ pages: ".page" });
-turner.attach(book);
-// #endregion
-
-startDemo(turner, book, knobs);

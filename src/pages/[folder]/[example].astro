@@ -309,6 +309,9 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 
 <script>
   import { HpCode } from "@hexpunk/core";
+  import { offerExampleHost } from "../../../packages/knobs/src/run.js";
+  import { ExampleRunner } from "../../utils/example-runner.js";
+  import { onPageVisit } from "../../utils/router/visit.js";
 
   // The code was coloured when the site was built, in both themes: hp-code takes the lines for the
   // theme where it sits, so no highlighter is sent to the page.
@@ -320,16 +323,27 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     return lines?.innerHTML ?? null;
   });
 
-  // Every example's entry, loaded only on its own page: each is a chunk of its own.
+  // Every example's entry, loaded the first time its page shows: each is a chunk of its own.
   const ENTRIES = import.meta.glob("/packages/*/example/*/*.{ts,tsx}");
 
-  for (const example of document.querySelectorAll<HTMLElement>("[data-entries]")) {
-    for (const path of JSON.parse(example.dataset.entries ?? "[]") as string[]) {
+  // The router swaps the page without running this script again, so the examples are started
+  // on every page that shows one and stopped before it goes.
+  const runner = new ExampleRunner();
+  offerExampleHost(runner.host);
+
+  onPageVisit(() => {
+    const example = document.querySelector<HTMLElement>("[data-entries]");
+    if (example === null) {
+      return undefined;
+    }
+    const entries = JSON.parse(example.dataset.entries ?? "[]") as string[];
+    void runner.arrive(entries, async (path) => {
       const load = ENTRIES[path];
       if (load === undefined) {
         throw new Error(`The example's script ${path} is not one the explorer built.`);
       }
-      await load();
-    }
-  }
+      return load();
+    });
+    return () => runner.leave();
+  });
 </script>
