@@ -8,9 +8,11 @@
  * `example/index.html` links them, so the explorer matches that page.
  */
 
-/** A package the explorer shows: its published name, its folder, and its examples by folder. */
+/** A package the explorer shows: its published name, its version, its folder, and its examples by folder. */
 export interface FoundPackage {
   name: string;
+  /** The version its manifest gives; undefined when it gives none. */
+  version?: string | undefined;
   /** The package's folder under `packages/`. */
   folder: string;
   examples: string[];
@@ -60,6 +62,7 @@ export function findPackages(
       const [, folder = ""] = matchPath(path, MANIFEST_PATH);
       return {
         name: nameOf(manifest, path),
+        version: versionOf(manifest),
         folder,
         examples: inLinkOrder(examplesByFolder.get(folder) ?? [], linksByFolder.get(folder) ?? []),
         isPrivate: (manifest as { private?: unknown }).private === true,
@@ -86,6 +89,14 @@ function matchPath(path: string, pattern: RegExp): RegExpExecArray {
     throw new Error(`The explorer read ${path}, where it expected a path like ${pattern.source}.`);
   }
   return match;
+}
+
+function versionOf(manifest: unknown): string | undefined {
+  const version =
+    typeof manifest === "object" && manifest !== null
+      ? (manifest as { version?: unknown }).version
+      : undefined;
+  return typeof version === "string" && version !== "" ? version : undefined;
 }
 
 function nameOf(manifest: unknown, path: string): string {
