@@ -9,7 +9,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "example": "vite example",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
   }
 }
