@@ -21,7 +21,12 @@ describe("finding the packages", () => {
       examplePath("z-page-turner", "lit"),
     ]);
     expect(found).toEqual([
-      { name: "z-page-turner", folder: "z-page-turner", examples: ["lit", "plain", "react"] },
+      {
+        name: "z-page-turner",
+        folder: "z-page-turner",
+        examples: ["lit", "plain", "react"],
+        isPrivate: false,
+      },
     ]);
   });
 
@@ -72,14 +77,14 @@ describe("finding the packages", () => {
       [examplePath("one", "plain"), examplePath("two", "lit")]
     );
     expect(found).toEqual([
-      { name: "z-one", folder: "one", examples: ["plain"] },
-      { name: "z-two", folder: "two", examples: ["lit"] },
+      { name: "z-one", folder: "one", examples: ["plain"], isPrivate: false },
+      { name: "z-two", folder: "two", examples: ["lit"], isPrivate: false },
     ]);
   });
 
   test("keeps a package with no examples, with none", () => {
     expect(findPackages({ [TURNER]: { name: "z-page-turner" } }, [])).toEqual([
-      { name: "z-page-turner", folder: "z-page-turner", examples: [] },
+      { name: "z-page-turner", folder: "z-page-turner", examples: [], isPrivate: false },
     ]);
   });
 
@@ -87,7 +92,25 @@ describe("finding the packages", () => {
     const found = findPackages({ [TURNER]: { name: "z-page-turner" } }, [
       examplePath("no-manifest", "plain"),
     ]);
-    expect(found).toEqual([{ name: "z-page-turner", folder: "z-page-turner", examples: [] }]);
+    expect(found).toEqual([
+      { name: "z-page-turner", folder: "z-page-turner", examples: [], isPrivate: false },
+    ]);
+  });
+
+  test("says which packages are private, internal to the repo", () => {
+    const found = findPackages(
+      {
+        "/packages/knobs/package.json": { name: "knobs", private: true },
+        [TURNER]: { name: "z-page-turner" },
+        "/packages/odd/package.json": { name: "z-odd", private: "yes" },
+      },
+      []
+    );
+    expect(found.map((each) => [each.name, each.isPrivate])).toEqual([
+      ["knobs", true],
+      ["z-odd", false],
+      ["z-page-turner", false],
+    ]);
   });
 
   test("finds nothing in a repo with no packages", () => {

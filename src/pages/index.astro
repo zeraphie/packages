@@ -2,11 +2,15 @@
 /**
  * ─ The explorer's home ─
  *
- * Lists the repo's packages and their examples, read as the site builds.
+ * Lists the repo's packages and links each of their examples, read as the
+ * site builds. A package kept inside the repo is marked internal. A plain list
+ * until the bench takes its place.
  */
 
 import Layout from "../components/Layout.astro";
 import { PACKAGES } from "../utils/repo.js";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <Layout title="Packages">
@@ -15,10 +19,15 @@ import { PACKAGES } from "../utils/repo.js";
     {
       PACKAGES.map((found) => (
         <section>
-          <h2>{found.name}</h2>
+          <h2>
+            {found.name}
+            {found.isPrivate && <span class="internal">Internal</span>}
+          </h2>
           <ul>
             {found.examples.map((example) => (
-              <li>{example}</li>
+              <li>
+                <a href={`${baseUrl}/${found.folder}/${example}/`}>{example}</a>
+              </li>
             ))}
           </ul>
         </section>
@@ -26,3 +35,41 @@ import { PACKAGES } from "../utils/repo.js";
     }
   </main>
 </Layout>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: var(--hp-lg);
+  }
+
+  h1,
+  h2,
+  ul {
+    margin: 0;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  ul {
+    margin-top: 8px;
+    padding-left: 20px;
+  }
+
+  /* Kept inside the repo, never published: a small plain mark until the bench gives it a look. */
+  .internal {
+    padding: 2px 6px;
+    border: 1px solid var(--hp-outline-variant);
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+</style>

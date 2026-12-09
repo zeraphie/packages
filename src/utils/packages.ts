@@ -14,6 +14,8 @@ export interface FoundPackage {
   /** The package's folder under `packages/`. */
   folder: string;
   examples: string[];
+  /** Whether its manifest marks it private: internal to the repo, never published. */
+  isPrivate: boolean;
 }
 
 const MANIFEST_PATH = /^\/packages\/([^/]+)\/package\.json$/u;
@@ -60,6 +62,7 @@ export function findPackages(
         name: nameOf(manifest, path),
         folder,
         examples: inLinkOrder(examplesByFolder.get(folder) ?? [], linksByFolder.get(folder) ?? []),
+        isPrivate: (manifest as { private?: unknown }).private === true,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
