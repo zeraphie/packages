@@ -7,6 +7,7 @@
  * are inlined in a cascade layer over hexpunk's and scoped to the preview,
  * and its entry scripts are loaded in the browser. Above it the page says
  * what the example is made with, and hp-demo's code area shows its entry.
+ * Beside it is the knob home, where an example's knob panel goes.
  */
 
 import Layout from "../../components/Layout.astro";
@@ -84,6 +85,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
         </span>
       </p>
     </div>
+    <div class="bench">
     <section class="stage" aria-label="The example">
       <hp-demo>
         <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
@@ -99,6 +101,9 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
         package's own look; the code below is this framework's entry.
       </p>
     </section>
+    <!-- The knobs package puts an example's panel in the element marked data-knob-home. -->
+    <aside class="knob-home" aria-label="The example's knobs" data-knob-home></aside>
+    </div>
   </main>
 </Layout>
 
@@ -169,7 +174,26 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     color: var(--hp-on-secondary-container);
   }
 
+  /* The example and its knobs side by side, the knobs going under it when the row is narrow. */
+  .bench {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .knob-home {
+    flex: 1 1 300px;
+    max-width: 340px;
+  }
+
+  .knob-home:empty {
+    display: none;
+  }
+
   .stage {
+    flex: 999 1 520px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--hp-sm);
