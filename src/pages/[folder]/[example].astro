@@ -87,9 +87,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
           aria-expanded="false"
           aria-controls="package-sidebar"
         >
-          <svg aria-hidden="true" width="30" height="34" viewBox="0 0 100 115.47">
-            <polygon points="50,4 96,30.6 96,84.9 50,111.5 4,84.9 4,30.6"></polygon>
-          </svg>
+          <hp-pixel type="menu" aria-hidden="true"></hp-pixel>
           <span class="package-name">{name}</span>
         </button>
         <h1>{page.title}</h1>
@@ -144,7 +142,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     padding: var(--hp-lg);
   }
 
-  /* The package's button, which opens its sidebar: a hex and the package's name. */
+  /* The package's button, which opens its sidebar: hexpunk's menu icon and the package's name. */
   .package {
     align-self: flex-start;
     display: flex;
@@ -161,14 +159,13 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     text-transform: none;
   }
 
-  .package polygon {
-    fill: var(--hp-surface-container-low);
-    stroke: var(--hp-primary);
-    stroke-width: 6;
+  /* The whole button drives the icon: hover or focus fans it out, an open sidebar gathers it in. */
+  .package:is(:hover, :focus-visible) hp-pixel {
+    --hp-pixel-shadow: var(--hp-pixel-hover);
   }
 
-  .package[aria-expanded="true"] polygon {
-    fill: var(--hp-primary-container);
+  .package[aria-expanded="true"] hp-pixel {
+    --hp-pixel-shadow: var(--hp-pixel-active);
   }
 
   .package-name {
