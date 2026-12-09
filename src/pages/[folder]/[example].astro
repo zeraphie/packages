@@ -108,7 +108,12 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     <div class="bench">
     <section class="stage" aria-label="The example">
       <hp-demo caption={page.title}>
-        <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
+        <div
+          class="example"
+          style={`--expected-height: ${page.expectedHeight}`}
+          data-entries={JSON.stringify(page.entries)}
+          set:html={page.body}
+        />
         <hp-code slot="code" language={snippet.language}
           ><template data-theme="dark" set:html={snippetColoured.dark} /><template
             data-theme="light"
@@ -301,9 +306,16 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
   }
 
   /* hp-demo lays its preview out as a row; the example takes the whole of it. */
+  /* The example's body. It holds the height the example expects from the first paint, so the page
+   * does not jump once the example draws; what is shorter sits in its middle. */
   .example {
     flex: 1 1 100%;
     min-width: 0;
+    box-sizing: border-box;
+    min-height: var(--expected-height);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
   }
 </style>
 

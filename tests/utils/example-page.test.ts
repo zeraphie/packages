@@ -5,9 +5,15 @@ import { readExamplePage } from "../../src/utils/example-page.js";
 const PLAIN = "/packages/z-page-turner/example/plain/index.html";
 
 const MADE_WITH = '<meta name="made-with" content="Plain" />';
+const EXPECTED_HEIGHT = '<meta name="expected-height" content="668px" />';
 
-function page(head: string, body: string, madeWith = MADE_WITH): string {
-  return `<!doctype html>\n<html lang="en">\n<head>${madeWith}${head}</head>\n<body>\n${body}\n</body>\n</html>`;
+function page(
+  head: string,
+  body: string,
+  madeWith = MADE_WITH,
+  expectedHeight = EXPECTED_HEIGHT
+): string {
+  return `<!doctype html>\n<html lang="en">\n<head>${madeWith}${expectedHeight}${head}</head>\n<body>\n${body}\n</body>\n</html>`;
 }
 
 describe("reading an example page", () => {
@@ -102,6 +108,29 @@ describe("reading an example page", () => {
     expect(() =>
       readExamplePage(page("", "", '<meta name="description" content="Lit" />'), PLAIN)
     ).toThrow(Error);
+  });
+
+  test("takes the height the page expects its example to take", () => {
+    expect(readExamplePage(page("", ""), PLAIN).expectedHeight).toBe("668px");
+    expect(
+      readExamplePage(
+        page("", "", MADE_WITH, '<meta content=" 24.5rem " name="expected-height">'),
+        PLAIN
+      ).expectedHeight
+    ).toBe("24.5rem");
+  });
+
+  test("refuses a page with no expected height, or one that is not a length", () => {
+    for (const meta of [
+      "",
+      '<meta name="expected-height" content="" />',
+      '<meta name="expected-height" content="668" />',
+      '<meta name="expected-height" content="50%" />',
+      '<meta name="expected-height" content="1px; color: red" />',
+      '<meta name="expected-height" content="1px}body{x:1" />',
+    ]) {
+      expect(() => readExamplePage(page("", "", MADE_WITH, meta), PLAIN)).toThrow(Error);
+    }
   });
 
   test("refuses a page with no body", () => {
