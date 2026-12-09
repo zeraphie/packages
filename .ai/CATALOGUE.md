@@ -185,3 +185,6 @@ here first, then search the source, then write.
 **src/utils/repo.ts** (src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
+
+**src/utils/snippet.ts** (src/pages)
+- `exampleSnippet()`: An example's snippet, from the files its entries lead to, with the package's own import as a user of the package writes it.

@@ -7,7 +7,10 @@
  * readouts say what it is. The knobs are listed once, as the panel takes them.
  */
 
-import { KnobPanel } from "../../src/index.js";
+// #region snippet
+import { KnobPanel, type KnobGroup } from "../../src/index.js";
+
+// #endregion
 
 /** An element the example's page must hold. */
 function need(selector: string): HTMLElement {
@@ -50,126 +53,127 @@ function look(name: string, value: string): void {
   beacon.dispatchEvent(new CustomEvent("beacon-look", { detail: { name, value } }));
 }
 
-const panel = new KnobPanel({
-  name: "knobs",
-  groups: [
-    {
-      name: "Move",
-      knobs: [
-        {
-          kind: "action",
-          label: "Move",
-          actions: [
-            { label: "Left", run: () => moveTo("left") },
-            { label: "Centre", run: () => moveTo("centre"), isMain: true },
-            { label: "Right", run: () => moveTo("right") },
-          ],
+/** The beacon's knobs, in the panel's groups. */
+const groups: KnobGroup[] = [
+  {
+    name: "Move",
+    knobs: [
+      {
+        kind: "action",
+        label: "Move",
+        actions: [
+          { label: "Left", run: () => moveTo("left") },
+          { label: "Centre", run: () => moveTo("centre"), isMain: true },
+          { label: "Right", run: () => moveTo("right") },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Look",
+    // Shut, the group says what the beacon is, in its own words.
+    summary: (values) =>
+      `a ${String(values.colour)} ${String(values.shape)}, ${String(values.size)} px`,
+    knobs: [
+      {
+        kind: "choice",
+        key: "shape",
+        label: "Shape",
+        value: "hex",
+        options: [
+          { label: "Hex", value: "hex" },
+          { label: "Square", value: "square" },
+        ],
+        change: (value) => {
+          beacon.dataset.shape = value;
+          look("shape", value);
         },
-      ],
-    },
-    {
-      name: "Look",
-      // Shut, the group says what the beacon is, in its own words.
-      summary: (values) =>
-        `a ${String(values.colour)} ${String(values.shape)}, ${String(values.size)} px`,
-      knobs: [
-        {
-          kind: "choice",
-          key: "shape",
-          label: "Shape",
-          value: "hex",
-          options: [
-            { label: "Hex", value: "hex" },
-            { label: "Square", value: "square" },
-          ],
-          change: (value) => {
-            beacon.dataset.shape = value;
-            look("shape", value);
-          },
+      },
+      {
+        kind: "choice",
+        key: "colour",
+        label: "Colour",
+        value: "blue",
+        options: Object.keys(COLOURS).map((name) => ({
+          label: name[0]?.toUpperCase() + name.slice(1),
+          value: name,
+        })),
+        change: (value) => {
+          beacon.style.setProperty("--colour", COLOURS[value as keyof typeof COLOURS]);
+          look("colour", value);
         },
-        {
-          kind: "choice",
-          key: "colour",
-          label: "Colour",
-          value: "blue",
-          options: Object.keys(COLOURS).map((name) => ({
-            label: name[0]?.toUpperCase() + name.slice(1),
-            value: name,
-          })),
-          change: (value) => {
-            beacon.style.setProperty("--colour", COLOURS[value as keyof typeof COLOURS]);
-            look("colour", value);
-          },
+      },
+      {
+        kind: "number",
+        key: "size",
+        label: "Size",
+        value: 96,
+        min: 32,
+        max: 200,
+        step: 4,
+        unit: "px",
+        change: (value) => {
+          beacon.style.setProperty("--size", `${value}px`);
+          look("size", `${value}px`);
         },
-        {
-          kind: "number",
-          key: "size",
-          label: "Size",
-          value: 96,
-          min: 32,
-          max: 200,
-          step: 4,
-          unit: "px",
-          change: (value) => {
-            beacon.style.setProperty("--size", `${value}px`);
-            look("size", `${value}px`);
-          },
+      },
+      {
+        kind: "number",
+        key: "spin",
+        label: "Spin",
+        value: 0,
+        min: 0,
+        max: 180,
+        step: 15,
+        unit: "deg",
+        change: (value) => {
+          beacon.style.setProperty("--spin", `${value}deg`);
+          look("spin", `${value}deg`);
         },
-        {
-          kind: "number",
-          key: "spin",
-          label: "Spin",
-          value: 0,
-          min: 0,
-          max: 180,
-          step: 15,
-          unit: "deg",
-          change: (value) => {
-            beacon.style.setProperty("--spin", `${value}deg`);
-            look("spin", `${value}deg`);
-          },
+      },
+      {
+        kind: "toggle",
+        key: "ringing",
+        label: "Ring it",
+        value: false,
+        change: (value) => {
+          beacon.toggleAttribute("data-ringing", value);
+          look("ringing", String(value));
         },
-        {
-          kind: "toggle",
-          key: "ringing",
-          label: "Ring it",
-          value: false,
-          change: (value) => {
-            beacon.toggleAttribute("data-ringing", value);
-            look("ringing", String(value));
-          },
+      },
+    ],
+  },
+  {
+    name: "State",
+    knobs: [
+      { kind: "readout", label: "Where", read: () => place },
+      {
+        kind: "readout",
+        label: "Size",
+        read: () => getComputedStyle(beacon).width,
+      },
+    ],
+  },
+  {
+    name: "Heard",
+    knobs: [
+      {
+        kind: "log",
+        label: "Heard",
+        target: beacon,
+        events: ["beacon-move", "beacon-look"],
+        say: (event) => {
+          const { detail } = event as CustomEvent<Record<string, string>>;
+          return event.type === "beacon-move"
+            ? `beacon-move ${detail.from} to ${detail.to}`
+            : `beacon-look ${detail.name} ${detail.value}`;
         },
-      ],
-    },
-    {
-      name: "State",
-      knobs: [
-        { kind: "readout", label: "Where", read: () => place },
-        {
-          kind: "readout",
-          label: "Size",
-          read: () => getComputedStyle(beacon).width,
-        },
-      ],
-    },
-    {
-      name: "Heard",
-      knobs: [
-        {
-          kind: "log",
-          label: "Heard",
-          target: beacon,
-          events: ["beacon-move", "beacon-look"],
-          say: (event) => {
-            const { detail } = event as CustomEvent<Record<string, string>>;
-            return event.type === "beacon-move"
-              ? `beacon-move ${detail.from} to ${detail.to}`
-              : `beacon-look ${detail.name} ${detail.value}`;
-          },
-        },
-      ],
-    },
-  ],
-});
+      },
+    ],
+  },
+];
 
+// #region snippet
+const panel = new KnobPanel({ name: "knobs", groups });
 panel.show(bench);
+// #endregion

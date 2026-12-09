@@ -6,7 +6,8 @@
  * `index.html`: the page's body is placed in the preview, its stylesheets
  * are inlined in a cascade layer over hexpunk's and scoped to the preview,
  * and its entry scripts are loaded in the browser. Above it the page says
- * what the example is made with, and hp-demo's code area shows its entry.
+ * what the example is made with, and hp-demo's code area shows the lines
+ * the example marks as how it connects the package.
  * Beside it is the knob home, where an example's knob panel goes.
  */
 
@@ -15,6 +16,7 @@ import { readExamplePage } from "../../utils/example-page.js";
 import { colouredCode } from "../../utils/highlight.js";
 import { PREVIEW, scopedToPreview } from "../../utils/preview-css.js";
 import { EXAMPLE_PAGES, PACKAGES } from "../../utils/repo.js";
+import { exampleSnippet } from "../../utils/snippet.js";
 
 export function getStaticPaths() {
   return PACKAGES.flatMap((found) =>
@@ -48,24 +50,20 @@ const linkedCss = page.stylesheets.map((sheet) => {
   return css;
 });
 
-// Each example's entry script, as text, to show in the code area.
-const ENTRY_SOURCES = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
+// Each example's scripts, as text, for the lines the code area shows.
+const SOURCES = import.meta.glob<string>("/packages/*/example/*/*.{ts,tsx}", {
   eager: true,
   query: "?raw",
   import: "default",
 });
 
-const entryCode = page.entries
-  .map((entry) => {
-    const source = ENTRY_SOURCES[entry];
-    if (source === undefined) {
-      throw new Error(`${path} loads ${entry}, which is not a script in the example's folder.`);
-    }
-    return source.trim();
-  })
-  .join("\n\n");
-const entryLanguage = page.entries.some((entry) => entry.endsWith(".tsx")) ? "tsx" : "typescript";
-const entryColoured = await colouredCode(entryCode, entryLanguage);
+for (const entry of page.entries) {
+  if (SOURCES[entry] === undefined) {
+    throw new Error(`${path} loads ${entry}, which is not a script in the example's folder.`);
+  }
+}
+const snippet = exampleSnippet(page.entries, SOURCES, name);
+const snippetColoured = await colouredCode(snippet.code, snippet.language);
 
 // The example's own styles sit over hexpunk's and under the site's, kept to the preview.
 const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".example")}\n}`;
@@ -89,16 +87,16 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     <section class="stage" aria-label="The example">
       <hp-demo>
         <div class="example" data-entries={JSON.stringify(page.entries)} set:html={page.body} />
-        <hp-code slot="code" language={entryLanguage}
-          ><template data-theme="dark" set:html={entryColoured.dark} /><template
+        <hp-code slot="code" language={snippet.language}
+          ><template data-theme="dark" set:html={snippetColoured.dark} /><template
             data-theme="light"
-            set:html={entryColoured.light}
-          />{entryCode}</hp-code
+            set:html={snippetColoured.light}
+          />{snippet.code}</hp-code
         >
       </hp-demo>
       <p class="running">
         Running <code>example/{Astro.params.example}/</code>, live source. The preview keeps the
-        package's own look; the code below is this framework's entry.
+        package's own look; the code below is how it connects the package.
       </p>
     </section>
     <!-- The knobs package puts an example's panel in the element marked data-knob-home. -->
