@@ -2,7 +2,7 @@
  * ─ What the sidebar holds ─
  *
  * Every package the explorer lists, in the home page's order, each a group
- * of groups of links: its examples under "Getting started" today, and room
+ * of groups of links: its examples under "Examples" today, and room
  * for more groups, such as its API, without the sidebar changing shape.
  * The page's own package starts open and its page is marked current.
  */
@@ -11,7 +11,7 @@ import { type ExampleLink, exampleLinks } from "./example-links.js";
 import type { FoundPackage } from "./packages.js";
 
 /** The label of the group that holds a package's examples. */
-export const GETTING_STARTED = "Getting started";
+export const EXAMPLES = "Examples";
 
 /** A group of links inside a package's group: its label, and its rows in order. */
 export interface SidebarGroup {
@@ -41,7 +41,7 @@ export function sidebarTree(
   return packages.map((found) => {
     const isHere = found.folder === place?.folder;
     const groups: SidebarGroup[] = [
-      { label: GETTING_STARTED, rows: exampleLinks(found, isHere ? place?.example : undefined) },
+      { label: EXAMPLES, rows: exampleLinks(found, isHere ? place?.example : undefined) },
     ];
     return {
       name: found.name,

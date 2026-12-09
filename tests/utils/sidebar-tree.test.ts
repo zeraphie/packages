@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { GETTING_STARTED, sidebarTree } from "../../src/utils/sidebar-tree.js";
+import { EXAMPLES, sidebarTree } from "../../src/utils/sidebar-tree.js";
 
 const KNOBS = { name: "z-internal-knobs", folder: "knobs", examples: ["plain"], isPrivate: true };
 const TURNER = {
@@ -24,9 +24,9 @@ describe("sidebarTree", () => {
     expect(tree.map((found) => found.isOpen)).toEqual([false, true]);
   });
 
-  test("puts a package's examples under Getting started, in its order", () => {
+  test("puts a package's examples under Examples, in its order", () => {
     const [, turner] = sidebarTree(PACKAGES);
-    expect(turner?.groups.map((group) => group.label)).toEqual([GETTING_STARTED]);
+    expect(turner?.groups.map((group) => group.label)).toEqual([EXAMPLES]);
     expect(turner?.groups[0]?.rows.map((row) => row.path)).toEqual([
       "/z-page-turner/plain/",
       "/z-page-turner/lit/",
