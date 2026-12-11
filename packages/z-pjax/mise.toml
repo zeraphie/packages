@@ -1,0 +1,17 @@
+# The package's own tasks, over its bun scripts. The root runs them across every package.
+
+[tasks.build]
+description = "Build z-pjax to dist: the bundle, then its types"
+run = "bun run build"
+sources = [
+  "src/**/*.ts",
+  "tsconfig.json",
+  "tsconfig.build.json",
+  "../../tsconfig.base.json",
+  "../../tools/build-package.ts",
+]
+outputs = ["dist/index.js", "dist/index.d.ts"]
+
+[tasks.test]
+description = "Run z-pjax's tests"
+run = "bun run test"

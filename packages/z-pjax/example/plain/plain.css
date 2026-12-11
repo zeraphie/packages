@@ -1,0 +1,61 @@
+/* The example's page: its colours, its type, and the frame whose tone each page loaded sets. */
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #1d1f24;
+  color: #e6e1d6;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+a {
+  color: inherit;
+}
+
+.knobs {
+  margin: 16px 0;
+}
+
+.frame {
+  max-width: 640px;
+  padding: 20px 24px;
+  border-left: 6px solid var(--tone);
+  background: color-mix(in oklab, var(--tone) 18%, #1d1f24);
+  transition: background-color 200ms ease-out;
+}
+
+.frame[data-tone="dusk"] {
+  --tone: #8a7ad6;
+}
+
+.frame[data-tone="moss"] {
+  --tone: #6fae6a;
+}
+
+.frame[data-tone="ember"] {
+  --tone: #d9804a;
+}
+
+.frame h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.frame nav {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}

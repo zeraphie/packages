@@ -216,6 +216,13 @@ here first, then search the source, then write.
 **packages/z-password-gen/src/password-gen.ts**
 - `PasswordGen`: Password generator class
 
+## packages/z-pjax/src
+
+**packages/z-pjax/src/pjax.ts**
+- `PjaxAttribute`: An attribute carried over from the page loaded: each element the selector finds takes its match's.
+- `PjaxReplace`: What is carried over from the page loaded, outside the container.
+- `PJAX`: Handles PJAX for a site: it uses pushstate and history to load only a portion of the page, lowering the requests a page makes and so speeding up the user's experience.
+
 ## src/utils
 
 **src/utils/base-url.ts** (src/components, src/molecules, src/pages)
