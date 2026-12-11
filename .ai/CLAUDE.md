@@ -17,7 +17,9 @@ unprompted.**
 - **Every package shows itself in use.** Each example sits in a folder
   of its own under `example/`, with what they share in
   `example/shared/` and an `example/index.html` that links them all;
-  they stay out of the published files.
+  they stay out of the published files. A package of helpers that
+  draw nothing, such as z-astro-helpers, needs no example: its tests
+  and docs show it in use.
 - **Release notes are written, not generated.** Each change carries a
   hand-written changeset; commits are history, not changelog.
 
@@ -57,8 +59,8 @@ unprompted.**
 ## Where things live
 
 - `packages/<name>/`: one published package, with its own `src/`,
-  `tests/`, `example/`, `docs/`, `package.json`, `LICENSE` and
-  `mise.toml`.
+  `tests/`, `example/` (unless it draws nothing), `docs/`,
+  `package.json`, `LICENSE` and `mise.toml`.
 - `packages/api-reader/` and `packages/knobs/`: internal packages, not
   published. The same folders, an `example/` too, but no `LICENSE`.
 - `src/`: the explorer, the Astro site that shows every package's
