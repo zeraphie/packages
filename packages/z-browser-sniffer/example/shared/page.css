@@ -1,0 +1,30 @@
+/* The page round every example: its colours and its type. */
+
+/* The examples' colours, the one place each is written; a Lit element reads them through its shadow root. */
+:root {
+  --example-ground: #1d2330;
+  --example-text: #d9e2f2;
+  --example-card: #283044;
+  --example-muted: #8d9ab3;
+  --example-yes: #7fd8a4;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--example-ground);
+  color: var(--example-text);
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+/* The links between the examples. */
+p a {
+  color: inherit;
+}
