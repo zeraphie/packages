@@ -296,15 +296,33 @@ function spokenOf(name: string, examples: number, pages: number): string {
 
     const isStill = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /** Takes the picked package's clusters and tethers away: the tethers at once, the clusters as they close. */
+    // Clusters that have closed, kept out of sight until the next pick takes them out.
+    let closed: HTMLElement[] = [];
+
+    /**
+     * Takes the picked package's clusters and tethers away: the tethers at once, the clusters as
+     * they close. The grid draws every tether afresh whenever its children change, so a closing
+     * cluster is not taken out on its own later, which would redraw the next package's tethers
+     * mid-flight: it leaves the grid's count now, and the DOM with the next change.
+     */
     const putAway = (): void => {
+      for (const node of closed) {
+        node.remove();
+      }
+      closed = [];
       for (const node of shown) {
         if (node.localName !== "hp-cluster" || isStill()) {
           node.remove();
           continue;
         }
+        // hp-grid leaves a child with this mark out of its occupants, so a closing cluster is in
+        // no tether's way.
+        node.setAttribute("data-hp-decoration", "");
         node.classList.add("closing");
-        window.setTimeout(() => node.remove(), CLOSE_TIME);
+        closed.push(node);
+        window.setTimeout(() => {
+          node.hidden = true;
+        }, CLOSE_TIME);
       }
       shown = [];
     };
@@ -542,6 +560,11 @@ function spokenOf(name: string, examples: number, pages: number): string {
   .cluster:global(.closing) > :global(.reveal) {
     opacity: 0;
     scale: 0.25;
+  }
+
+  /* A closed cluster waits, out of sight, for the next pick to take it out. */
+  .cluster[hidden] {
+    display: none;
   }
 
   /* With a package picked, the others step back, still there to switch to. */
