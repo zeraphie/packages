@@ -111,6 +111,31 @@ here first, then search the source, then write.
 - `summaryOf()`: What a group shows beside its name: nothing while it is open; shut, its own wording if it gives one, or else its values in order, with a number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
 - `heardWith()`: A log's lines with a new one heard: newest first, and no more than it keeps.
 
+## packages/z-astro-helpers/src
+
+**packages/z-astro-helpers/src/navigate.ts** (packages/z-astro-helpers)
+- `RouterNavigate`: A router's navigate: goes to an address in the same document.
+- `SetNavigate`: What registers a navigation delegate, as hexpunk's setNavigate does.
+- `navigateThroughRouter()`: Sends every element navigation through the router, once for the document.
+
+**packages/z-astro-helpers/src/persist.ts** (packages/z-astro-helpers)
+- `holdPersistedCopies()`: Swaps each persisted custom element of the incoming document that the current one already holds for an inert template with the same mark, so the copy never starts.
+- `persistElementsOnce()`: Holds back the incoming copies of persisted custom elements on every swap the router makes.
+
+**packages/z-astro-helpers/src/scroll.ts** (packages/z-astro-helpers)
+- `ScrollPosition`: A scroll position, in pixels from the page's top left.
+- `storedScroll()`: The scroll position the router keeps in a history entry's state, if it holds one.
+- `restoreScrollAtOnce()`: Puts every swapped-in page at its history entry's scroll position at once.
+
+**packages/z-astro-helpers/src/theme.ts** (packages/z-astro-helpers)
+- `stampTheme()`: Gives the incoming document the theme the current one shows, or the fallback when it shows none.
+- `keepThemeAcrossSwaps()`: Keeps the page's theme across every swap the router makes, the fallback where none is set.
+
+**packages/z-astro-helpers/src/visit.ts** (packages/z-astro-helpers)
+- `Teardown`: Releases what a visit took that its signal cannot.
+- `VisitSetup`: Wires one visit of a page.
+- `onPageVisit()`: Runs `setup` on every arrival at a page and its teardown on every departure.
+
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**

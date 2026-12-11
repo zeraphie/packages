@@ -113,10 +113,12 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       // This runs once for the document, which every page the router shows shares.
       import { setNavigate } from "@hexpunk/core";
       import { navigate } from "astro:transitions/client";
-      import { navigateThroughRouter } from "../utils/router/navigate.js";
-      import { persistElementsOnce } from "../utils/router/persist.js";
-      import { restoreScrollAtOnce } from "../utils/router/scroll.js";
-      import { keepThemeAcrossSwaps } from "../utils/router/theme.js";
+      import {
+        keepThemeAcrossSwaps,
+        navigateThroughRouter,
+        persistElementsOnce,
+        restoreScrollAtOnce,
+      } from "z-astro-helpers";
 
       navigateThroughRouter(setNavigate, navigate);
       // Dark is the site's own theme, as the head's script sets it before the first paint.

@@ -195,7 +195,7 @@ function spokenOf(name: string, examples: number, pages: number): string {
   import "@hexpunk/core/wip";
   import { CLUSTER_PLACES, toPage } from "../utils/bench-lattice.js";
   import { frameFor, type CameraFrame, type WorldBox } from "../utils/bench-camera.js";
-  import { onPageVisit } from "../utils/router/visit.js";
+  import { onPageVisit } from "z-astro-helpers";
 
   /** The part of hp-grid the bench drives: its camera, and its own way home. */
   interface World extends HTMLElement {

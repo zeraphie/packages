@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { navigateThroughRouter } from "../../../src/utils/router/navigate.js";
+import { navigateThroughRouter } from "../src/navigate.js";
 
 describe("navigateThroughRouter", () => {
   test("registers a delegate that hands each address to the router", () => {

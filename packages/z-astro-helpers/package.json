@@ -1,0 +1,41 @@
+{
+  "name": "z-astro-helpers",
+  "version": "0.1.0",
+  "description": "[prose: one line on what the package is]",
+  "keywords": [
+    "astro",
+    "client-router",
+    "view-transitions"
+  ],
+  "homepage": "https://github.com/zeraphie/packages/tree/main/packages/z-astro-helpers#readme",
+  "bugs": {
+    "url": "https://github.com/zeraphie/packages/issues"
+  },
+  "license": "MIT",
+  "author": "Izzy (zeraphie)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zeraphie/packages.git",
+    "directory": "packages/z-astro-helpers"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "bun run ../../tools/build-package.ts && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

@@ -28,7 +28,7 @@ const { source } = Astro.props;
 <script>
   import "@hexpunk/core";
   import { contentsOf, sectionRead, type ContentsSection } from "../utils/docs/contents.js";
-  import { onPageVisit } from "../utils/router/visit.js";
+  import { onPageVisit } from "z-astro-helpers";
 
   // How far down the window a section counts as being read, as hexpunk's showcase marks it.
   const READING_LINE = 96;

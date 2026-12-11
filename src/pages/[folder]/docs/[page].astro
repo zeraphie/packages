@@ -104,8 +104,7 @@ const { name, page, knobs } = Astro.props;
 </Layout>
 
 <script>
-  import { storedScroll } from "../../../utils/router/scroll.js";
-  import { onPageVisit } from "../../../utils/router/visit.js";
+  import { onPageVisit, storedScroll } from "z-astro-helpers";
 
   /** The part of hp-collapsible the page drives. */
   interface Fold extends HTMLElement {

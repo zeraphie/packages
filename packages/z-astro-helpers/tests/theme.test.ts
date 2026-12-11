@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { stampTheme } from "../../../src/utils/router/theme.js";
+import { stampTheme } from "../src/theme.js";
 
 /** A document whose html element holds the given attributes. */
 function page(attributes: Record<string, string> = {}) {

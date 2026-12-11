@@ -273,7 +273,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
   import { offerExampleHost } from "../../../packages/knobs/src/run.js";
   import { knobAnchor } from "../../utils/docs/knob-links.js";
   import { ExampleRunner } from "../../utils/example-runner.js";
-  import { onPageVisit } from "../../utils/router/visit.js";
+  import { onPageVisit } from "z-astro-helpers";
 
   // Every example's entry, loaded the first time its page shows: each is a chunk of its own.
   const ENTRIES = import.meta.glob("/packages/*/example/*/*.{ts,tsx}");

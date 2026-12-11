@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { onPageVisit } from "../../../src/utils/router/visit.js";
+import { onPageVisit } from "../src/visit.js";
 
 /** A page-show event, as the browser sends one: from the back-forward cache or not. */
 function pageshow(persisted: boolean): Event {

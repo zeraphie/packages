@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { storedScroll } from "../../../src/utils/router/scroll.js";
+import { storedScroll } from "../src/scroll.js";
 
 describe("storedScroll", () => {
   test("reads the position the router keeps in the entry", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { holdPersistedCopies } from "../../../src/utils/router/persist.js";
+import { holdPersistedCopies } from "../src/persist.js";
 
 /** A stand-in element: its tag, its attributes, and what it was replaced with. */
 class Stub {
