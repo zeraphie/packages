@@ -5,6 +5,7 @@ const KNOBS = "packages/knobs";
 const API_READER = "packages/api-reader";
 const PASSWORD_GEN = "packages/z-password-gen";
 const BROWSER_SNIFFER = "packages/z-browser-sniffer";
+const SOCIAL_LINKS = "packages/z-social-links";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -23,15 +24,35 @@ export default {
       `${API_READER}/src`,
       `${PASSWORD_GEN}/src`,
       `${BROWSER_SNIFFER}/src`,
+      `${SOCIAL_LINKS}/src`,
     ],
   },
   // Every package stands alone: what one takes from another it imports by the package's name.
   imports: [
-    { from: PAGE_TURNER, mayNotTake: [KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER] },
-    { from: KNOBS, mayNotTake: [PAGE_TURNER, API_READER, PASSWORD_GEN, BROWSER_SNIFFER] },
-    { from: API_READER, mayNotTake: [PAGE_TURNER, KNOBS, PASSWORD_GEN, BROWSER_SNIFFER] },
-    { from: PASSWORD_GEN, mayNotTake: [PAGE_TURNER, KNOBS, API_READER, BROWSER_SNIFFER] },
-    { from: BROWSER_SNIFFER, mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN] },
+    {
+      from: PAGE_TURNER,
+      mayNotTake: [KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, SOCIAL_LINKS],
+    },
+    {
+      from: KNOBS,
+      mayNotTake: [PAGE_TURNER, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, SOCIAL_LINKS],
+    },
+    {
+      from: API_READER,
+      mayNotTake: [PAGE_TURNER, KNOBS, PASSWORD_GEN, BROWSER_SNIFFER, SOCIAL_LINKS],
+    },
+    {
+      from: PASSWORD_GEN,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, BROWSER_SNIFFER, SOCIAL_LINKS],
+    },
+    {
+      from: BROWSER_SNIFFER,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, SOCIAL_LINKS],
+    },
+    {
+      from: SOCIAL_LINKS,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER],
+    },
   ],
   table: [
     {

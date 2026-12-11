@@ -1,0 +1,17 @@
+# The package's own tasks, over its bun scripts. The root runs them across every package.
+
+[tasks.build]
+description = "Build z-social-links to dist: the bundle, then its types"
+run = "bun run build"
+sources = [
+  "src/**/*.ts",
+  "../../tools/build-package.ts",
+  "tsconfig.json",
+  "tsconfig.build.json",
+  "../../tsconfig.base.json",
+]
+outputs = ["dist/index.js", "dist/index.d.ts"]
+
+[tasks.test]
+description = "Run z-social-links's tests"
+run = "bun run test"
