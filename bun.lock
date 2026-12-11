@@ -20,6 +20,11 @@
     "packages/api-reader": {
       "name": "z-internal-api-reader",
       "version": "0.0.0",
+      "devDependencies": {
+        "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
+        "vite": "^8.4.1",
+        "z-internal-knobs": "workspace:*",
+      },
       "peerDependencies": {
         "typescript": "7.1.1-rc",
       },

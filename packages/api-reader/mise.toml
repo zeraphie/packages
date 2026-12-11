@@ -4,3 +4,7 @@
 [tasks.test]
 description = "Run the API reader's tests"
 run = "bun run test"
+
+[tasks.snapshot]
+description = "Write the example's snapshot, the lamp as the reader reads it"
+run = "bun run snapshot"
