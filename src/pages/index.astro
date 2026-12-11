@@ -9,9 +9,11 @@
  * curve runs from each picked hex to the hexes of the next level. A path
  * is always picked, from the first package to its first page. Clicking a
  * hex picks it; the arrow keys move between levels and along one, Enter
- * opens the picked page, and Escape steps back a level. A page's hex is
- * a link. The page is drawn as it starts at build time, so it shows
- * before its script runs; without scripts it is a plain list.
+ * opens the picked page, and Escape steps back a level. A wheel turns
+ * with the scroll, the one nearest the pointer, and wraps round; what
+ * it brings to its centre row is picked. A page's hex is a link. The
+ * page is drawn as it starts at build time, so it shows before its
+ * script runs; without scripts it is a plain list.
  */
 
 import FlatHex from "../atoms/FlatHex.astro";
@@ -69,9 +71,11 @@ function hexAttributes(level: Level, at: number | Section, key: string): Record<
     "data-level": level,
     "data-at": at,
     hidden: hex === undefined,
-    style: place === undefined ? undefined : `--x: ${place.x}; --y: ${place.y}`,
+    style:
+      place === undefined || hex === undefined
+        ? undefined
+        : `--x: ${place.x}; --y: ${place.y}; --flat-hex-opacity: ${hex.opacity}`,
     "data-picked": hex?.isPicked === true ? "" : undefined,
-    "data-faded": hex?.isFaded === true ? "" : undefined,
     "aria-pressed": level === "page" ? undefined : String(hex?.isPicked === true),
   };
 }
@@ -132,18 +136,23 @@ const tethers = drawing.tethers
     </ul>
     <svg class="tethers" aria-hidden="true">
       {
-        tethers.map(({ curve, isPicked }) => (
-          <path d={tetherPath(curve, middle)} data-picked={isPicked ? "" : undefined} />
+        tethers.map(({ curve, isPicked, opacity }) => (
+          <path
+            d={tetherPath(curve, middle)}
+            data-picked={isPicked ? "" : undefined}
+            style={`--tether-opacity: ${opacity}`}
+          />
         ))
       }
       {
-        tethers.flatMap(({ curve, isPicked }) =>
+        tethers.flatMap(({ curve, isPicked, opacity }) =>
           [curve.start, curve.end].map((point) => (
             <circle
               cx={point.x - middle.x}
               cy={point.y - middle.y}
               r="4.5"
               data-picked={isPicked ? "" : undefined}
+              style={`--tether-opacity: ${opacity}`}
             />
           ))
         )
@@ -191,21 +200,29 @@ const tethers = drawing.tethers
 
 <script>
   import { hexKey, HOME_RADIUS, homeDrawing, homeMiddle, placeOf } from "../utils/home/drawing.js";
-  import { LEVELS, type Level } from "../utils/home/levels.js";
-  import {
-    type HomeGroup,
-    movedPick,
-    pickedLevels,
-    type Picks,
-    startingPicks,
-    withPick,
-  } from "../utils/home/picks.js";
+  import { LEVELS, type Level, nearestWheel } from "../utils/home/levels.js";
+  import { type HomeGroup, pickedLevels, type Picks, startingPicks } from "../utils/home/picks.js";
   import { tetherBetween, tetherPath } from "../utils/home/tether.js";
+  import { scrollRows } from "../utils/home/turn.js";
+  import {
+    areAtRest,
+    glided,
+    settled,
+    type Turned,
+    turned,
+    turnedByStep,
+    turnedToPick,
+    wheelsAt,
+  } from "../utils/home/wheels.js";
+  import { isMotionReduced } from "../utils/motion.js";
   import { onPageVisit } from "z-astro-helpers";
 
   const SVG = "http://www.w3.org/2000/svg";
   // The dot at each end of a tether, as the page draws it at build time.
   const SOCKET_RADIUS = "4.5";
+  // A scroll that has sent nothing for this long has stopped, and its wheel settles on the
+  // nearest item, in milliseconds: long enough to span the gaps in a trackpad's glide.
+  const SCROLL_REST_MS = 140;
 
   /** The key of the hex picked at a level, if the level has one. */
   function pickedKey(picks: Picks, level: Level): string | undefined {
@@ -232,18 +249,30 @@ const tethers = drawing.tethers
     const hexes = [...home.querySelectorAll<HTMLElement>("[data-key]")];
     const middle = homeMiddle(HOME_RADIUS);
     let picks = startingPicks(groups);
+    let wheels = wheelsAt(picks);
     // The level the arrow keys move along.
     let active: Level = "package";
+    // The frame asked for while a wheel is turning, when the last one was drawn, and when the
+    // last scroll came; 0 for none.
+    let frame = 0;
+    let frameAt = 0;
+    let scrolledAt = 0;
 
-    /** Shows what is picked: each hex on show put in its place and marked, the rest hidden, and the tethers drawn afresh. */
+    /**
+     * Shows what is picked, where the wheels are: each hex on show put in its place and marked,
+     * the rest hidden, and the tethers drawn afresh from the same places, so they keep to their
+     * hexes as a wheel turns.
+     */
     const draw = (): void => {
-      const drawing = homeDrawing(groups, picks);
+      const drawing = homeDrawing(groups, picks, {
+        package: wheels.package.shown,
+        page: wheels.page.shown,
+      });
       const drawn = new Map(drawing.hexes.map((hex) => [hex.key, hex]));
       for (const element of hexes) {
         const hex = drawn.get(element.dataset["key"] ?? "");
         element.hidden = hex === undefined;
         element.toggleAttribute("data-picked", hex?.isPicked === true);
-        element.toggleAttribute("data-faded", hex?.isFaded === true);
         if (element.hasAttribute("aria-pressed")) {
           element.setAttribute("aria-pressed", String(hex?.isPicked === true));
         }
@@ -251,32 +280,57 @@ const tethers = drawing.tethers
           const place = placeOf(hex.cell, HOME_RADIUS);
           element.style.setProperty("--x", String(place.x));
           element.style.setProperty("--y", String(place.y));
+          element.style.setProperty("--flat-hex-opacity", String(hex.opacity));
         }
       }
       // The picked path is drawn last, over the rest.
       const tethers = drawing.tethers
         .map((tether) => ({
-          isPicked: tether.isPicked,
+          ...tether,
           curve: tetherBetween(tether.from, tether.to, HOME_RADIUS),
         }))
         .sort((a, b) => Number(a.isPicked) - Number(b.isPicked));
-      const paths = tethers.map(({ curve, isPicked }) => {
+      const paths = tethers.map(({ curve, isPicked, opacity }) => {
         const path = document.createElementNS(SVG, "path");
         path.setAttribute("d", tetherPath(curve, middle));
         path.toggleAttribute("data-picked", isPicked);
+        path.style.setProperty("--tether-opacity", String(opacity));
         return path;
       });
-      const sockets = tethers.flatMap(({ curve, isPicked }) =>
+      const sockets = tethers.flatMap(({ curve, isPicked, opacity }) =>
         [curve.start, curve.end].map((point) => {
           const socket = document.createElementNS(SVG, "circle");
           socket.setAttribute("cx", String(point.x - middle.x));
           socket.setAttribute("cy", String(point.y - middle.y));
           socket.setAttribute("r", SOCKET_RADIUS);
           socket.toggleAttribute("data-picked", isPicked);
+          socket.style.setProperty("--tether-opacity", String(opacity));
           return socket;
         })
       );
       wires.replaceChildren(...paths, ...sockets);
+    };
+
+    /** Draws a frame, and asks for the next while a wheel is still turning or a scroll may go on. */
+    const turn = (now: number): void => {
+      if (scrolledAt > 0 && now - scrolledAt >= SCROLL_REST_MS) {
+        wheels = settled(wheels);
+        scrolledAt = 0;
+      }
+      wheels = glided(wheels, isMotionReduced() ? Infinity : Math.max(0, now - frameAt));
+      frameAt = now;
+      draw();
+      frame = scrolledAt > 0 || !areAtRest(wheels) ? requestAnimationFrame(turn) : 0;
+    };
+
+    /** Takes new picks and wheels, and draws them: at once, then frame by frame until the wheels rest. */
+    const show = (next: Turned): void => {
+      picks = next.picks;
+      wheels = next.wheels;
+      if (frame === 0) {
+        frameAt = performance.now();
+        turn(frameAt);
+      }
     };
 
     const elementAt = (level: Level): HTMLElement | undefined => {
@@ -302,11 +356,29 @@ const tethers = drawing.tethers
         if (element === null || level === undefined || at === undefined) {
           return;
         }
-        picks = withPick(groups, picks, level, level === "section" ? (at as "examples" | "docs") : Number(at));
+        const value = level === "section" ? (at as "examples" | "docs") : Number(at);
+        show(turnedToPick(groups, picks, wheels, level, value));
         active = level;
-        draw();
       },
       { signal }
+    );
+    home.addEventListener(
+      "wheel",
+      (event) => {
+        // With Ctrl or the command key held, a scroll is the browser's zoom.
+        if (event.ctrlKey || event.metaKey) {
+          return;
+        }
+        event.preventDefault();
+        const box = home.getBoundingClientRect();
+        const across = event.clientX - (box.left + box.width / 2) + middle.x;
+        const level = nearestWheel(across, HOME_RADIUS);
+        const rows = scrollRows(event.deltaY, event.deltaMode, HOME_RADIUS);
+        scrolledAt = performance.now();
+        show(turned(groups, picks, wheels, level, rows));
+        active = level;
+      },
+      { signal, passive: false }
     );
     home.addEventListener(
       "focusin",
@@ -329,8 +401,7 @@ const tethers = drawing.tethers
         const levels = pickedLevels(picks);
         const depth = levels.indexOf(active);
         if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-          picks = movedPick(groups, picks, active, event.key === "ArrowUp" ? -1 : 1);
-          draw();
+          show(turnedByStep(groups, picks, wheels, active, event.key === "ArrowUp" ? -1 : 1));
           goTo(active);
         } else if (event.key === "ArrowLeft" || event.key === "Escape") {
           goTo(levels[depth - 1]);
@@ -346,7 +417,7 @@ const tethers = drawing.tethers
       },
       { signal }
     );
-    return undefined;
+    return () => cancelAnimationFrame(frame);
   });
 </script>
 
@@ -381,9 +452,6 @@ const tethers = drawing.tethers
     left: 50%;
     margin: calc(-0.866 * var(--flat-hex-radius)) 0 0 calc(-1 * var(--flat-hex-radius));
     translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
-    transition:
-      translate 300ms ease,
-      opacity 300ms ease;
   }
 
   /* The tethers lie over the hexes, from the same middle, and take no pointer. The script draws
@@ -403,28 +471,23 @@ const tethers = drawing.tethers
     stroke: var(--hp-primary);
     stroke-width: 2.5;
     stroke-linecap: round;
-    opacity: 0.7;
+    opacity: calc(0.7 * var(--tether-opacity, 1));
   }
 
   .tethers :global(path[data-picked]) {
     stroke: var(--hp-secondary);
     stroke-width: 4;
-    opacity: 1;
+    opacity: var(--tether-opacity, 1);
   }
 
   .tethers :global(circle) {
     fill: var(--hp-surface);
     stroke: var(--hp-primary);
     stroke-width: 3;
+    opacity: var(--tether-opacity, 1);
   }
 
   .tethers :global(circle[data-picked]) {
     stroke: var(--hp-secondary);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .home :global(.flat-hex) {
-      transition: none;
-    }
   }
 </style>

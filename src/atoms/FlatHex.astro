@@ -5,8 +5,8 @@
  * A hex with a point to its left and right, holding a few words, one to
  * a line: a link when it has somewhere to go, or else a button. Its edge
  * is the outline's colour, or the picked colour when it is marked
- * data-picked; marked data-faded it steps back. Its size comes from
- * --flat-hex-radius, from its centre to a point.
+ * data-picked. Its size comes from --flat-hex-radius, from its centre
+ * to a point, and how strongly it shows from --flat-hex-opacity.
  */
 
 /** The hex's words, where it goes if it is a link, and any attributes for its element. */
@@ -57,6 +57,7 @@ const words = label.split(" ");
     text-decoration: none;
     text-transform: none;
     cursor: pointer;
+    opacity: var(--flat-hex-opacity, 1);
   }
 
   .flat-hex[hidden] {
@@ -66,10 +67,6 @@ const words = label.split(" ");
   .flat-hex[data-picked] {
     --flat-hex-edge: var(--hp-secondary);
     --flat-hex-fill: color-mix(in srgb, var(--hp-secondary) 15%, var(--hp-surface));
-  }
-
-  .flat-hex[data-faded] {
-    opacity: 0.35;
   }
 
   .flat-hex:hover {

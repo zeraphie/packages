@@ -8,7 +8,7 @@
  * where it has it, and a new section starts at its first page.
  */
 
-import type { Level } from "./levels.js";
+import type { Level, PairLevel, WheelLevel } from "./levels.js";
 import { keptSection, type Section } from "./sections.js";
 
 /** One of a package's sections as the home page holds it: which it is, and how many pages it has. */
@@ -64,31 +64,37 @@ export function withPick(
 }
 
 /**
- * The picks with one level's moved to the item before or after it; unchanged at either end of
- * the level, or where the level has nothing picked.
+ * The picks with a pair's moved to its other hex; unchanged where the pair has no hex that way,
+ * or nothing picked. A wheel's pick moves by turning the wheel.
  *
- * @param by - -1 for the item before, 1 for the one after.
+ * @param by - -1 for the hex above, 1 for the one below.
  */
 export function movedPick(
   groups: readonly HomeGroup[],
   picks: Picks,
-  level: Level,
+  level: PairLevel,
   by: -1 | 1
 ): Picks {
+  if (level === "group") {
+    const to = picks.group + by;
+    return to < 0 || to >= groups.length ? picks : withPick(groups, picks, level, to);
+  }
   const found = groups[picks.group]?.packages[picks.package ?? -1];
-  if (level === "section") {
-    const kinds = found?.sections.map((section) => section.kind) ?? [];
-    const to = kinds[kinds.indexOf(picks.section ?? "examples") + by];
-    return picks.section === undefined || to === undefined
-      ? picks
-      : withPick(groups, picks, level, to);
+  const kinds = found?.sections.map((section) => section.kind) ?? [];
+  const to = kinds[kinds.indexOf(picks.section ?? "examples") + by];
+  return picks.section === undefined || to === undefined
+    ? picks
+    : withPick(groups, picks, level, to);
+}
+
+/** How many items a wheel holds for what is picked: the picked group's packages, or the picked section's pages. */
+export function wheelCount(groups: readonly HomeGroup[], picks: Picks, level: WheelLevel): number {
+  const group = groups[picks.group];
+  if (level === "package") {
+    return group?.packages.length ?? 0;
   }
-  const at = pickAt(picks, level);
-  const count = countAt(groups, picks, level);
-  if (typeof at !== "number" || at + by < 0 || at + by >= count) {
-    return picks;
-  }
-  return withPick(groups, picks, level, at + by);
+  const found = group?.packages[picks.package ?? -1];
+  return found?.sections.find((section) => section.kind === picks.section)?.pages ?? 0;
 }
 
 /** The levels that have something picked, left to right. */
@@ -109,18 +115,6 @@ function before(level: Level): string {
     page: "section",
   };
   return names[level];
-}
-
-function countAt(groups: readonly HomeGroup[], picks: Picks, level: Level): number {
-  const group = groups[picks.group];
-  if (level === "group") {
-    return groups.length;
-  }
-  if (level === "package") {
-    return group?.packages.length ?? 0;
-  }
-  const found = group?.packages[picks.package ?? -1];
-  return found?.sections.find((section) => section.kind === picks.section)?.pages ?? 0;
 }
 
 // A level's pick changed drops the picks after it, but for the section, which the next package keeps.

@@ -205,6 +205,13 @@ export default {
       within: [PAGE_TURNER],
     },
     {
+      what: "a test for reduced motion written by hand in the explorer",
+      pattern: /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/u,
+      home: "src/utils/motion.ts",
+      instead: "isMotionReduced from src/utils/motion.ts",
+      within: ["src"],
+    },
+    {
       what: "TypeScript's own API taken outside the reader",
       pattern: /from "typescript\/(?:sync|async|ast)/u,
       home: `${API_READER}/src/read.ts`,

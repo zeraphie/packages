@@ -53,6 +53,7 @@ const { id, tree } = Astro.props;
 </nav>
 
 <script>
+  import { isMotionReduced } from "../utils/motion.js";
   import { onPageVisit } from "z-astro-helpers";
 
   const SIDEBAR = "nav.sidebar";
@@ -148,7 +149,7 @@ const { id, tree } = Astro.props;
     for (let group = next.closest("details"); group; group = group.parentElement?.closest("details") ?? null) {
       group.open = true;
     }
-    if (from && from.height > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (from && from.height > 0 && !isMotionReduced()) {
       slideHighlight(sidebar, from, next);
     }
   }

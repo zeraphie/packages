@@ -25,3 +25,6 @@ export function groupsOf(count: number): HomeGroup[] {
 
 /** The counts of packages every layout test runs with. */
 export const COUNTS = [1, 4, 12, 24];
+
+/** How many items every wheel test runs with: each of the small wheels, a full one, and long ones. */
+export const WHEEL_COUNTS = [1, 2, 3, 4, 5, 12, 24];

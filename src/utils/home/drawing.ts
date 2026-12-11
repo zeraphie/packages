@@ -3,13 +3,14 @@
  *
  * From what is picked, the hexes on show and the tethers between them.
  * Each level shows the items of the one picked before it: a pair shows
- * both of its hexes, a wheel the picked item and its neighbours. A tether
- * runs from each picked item to every item of the next level in reach,
- * the one that carries on the picked path marked.
+ * both of its hexes, a wheel the picked item and its neighbours, where
+ * its turn puts them. A tether runs from each picked item to every item
+ * of the next level in reach, the one that carries on the picked path
+ * marked.
  */
 
 import { cellCentre, columnX, type HexCell, type Point } from "./lattice.js";
-import { LEVEL_COLUMNS, type Level, pairCell, wheelPlaces } from "./levels.js";
+import { LEVEL_COLUMNS, type Level, pairCell, type WheelLevel, wheelPlaces } from "./levels.js";
 import type { HomeGroup, Picks } from "./picks.js";
 import type { Section } from "./sections.js";
 
@@ -22,16 +23,20 @@ export interface DrawnHex {
   readonly key: string;
   readonly cell: HexCell;
   readonly isPicked: boolean;
-  /** Whether it is the faded one at a wheel's end. */
-  readonly isFaded: boolean;
+  /** How strongly it shows, from 0 to 1: less than 1 toward a wheel's ends. */
+  readonly opacity: number;
 }
 
-/** A tether on show: the cells it joins, and whether it is on the picked path. */
+/** A tether on show: the cells it joins, whether it is on the picked path, and how strongly it shows, from 0 to 1. */
 export interface DrawnTether {
   readonly from: HexCell;
   readonly to: HexCell;
   readonly isPicked: boolean;
+  readonly opacity: number;
 }
+
+/** Where each wheel is: its turn, 0 with its first item on the centre row. */
+export type WheelTurns = Readonly<Record<WheelLevel, number>>;
 
 /** Everything the home page draws for what is picked. */
 export interface HomeDrawing {
@@ -50,18 +55,33 @@ export function hexKey(group: number, found?: number, section?: Section, page?: 
   return [group, found, section, page].filter((part) => part !== undefined).join("-");
 }
 
-/** The hexes and tethers on show for what is picked. */
-export function homeDrawing(groups: readonly HomeGroup[], picks: Picks): HomeDrawing {
+// A hex with how strongly its tether shows, which the drawing keeps on the tether.
+type Hung = DrawnHex & { readonly tetherOpacity: number };
+
+/**
+ * The hexes and tethers on show for what is picked.
+ *
+ * @param turns - Where each wheel is; left out, each rests on its pick.
+ */
+export function homeDrawing(
+  groups: readonly HomeGroup[],
+  picks: Picks,
+  turns: WheelTurns = { package: picks.package ?? 0, page: picks.page ?? 0 }
+): HomeDrawing {
   const hexes: DrawnHex[] = [];
   const tethers: DrawnTether[] = [];
   // Each level's hexes hang from the picked hex of the level before.
-  const hang = (parent: DrawnHex | undefined, level: Level, children: DrawnHex[]): void => {
-    hexes.push(...children);
-    if (parent === undefined) {
-      return;
-    }
-    for (const child of children.filter((each) => !each.isFaded)) {
-      tethers.push({ from: parent.cell, to: child.cell, isPicked: child.isPicked });
+  const hang = (parent: DrawnHex | undefined, children: Hung[]): void => {
+    for (const { tetherOpacity, ...hex } of children) {
+      hexes.push(hex);
+      if (parent !== undefined && tetherOpacity > 0) {
+        tethers.push({
+          from: parent.cell,
+          to: hex.cell,
+          isPicked: hex.isPicked,
+          opacity: tetherOpacity,
+        });
+      }
     }
   };
   const pickedOf = (children: readonly DrawnHex[]): DrawnHex | undefined =>
@@ -72,22 +92,24 @@ export function homeDrawing(groups: readonly HomeGroup[], picks: Picks): HomeDra
     key: hexKey(at),
     cell: pairCell("group", at === 0 ? 0 : 1),
     isPicked: at === picks.group,
-    isFaded: false,
+    opacity: 1,
+    tetherOpacity: 1,
   }));
-  hang(undefined, "group", groupHexes);
+  hang(undefined, groupHexes);
 
   const packages = groups[picks.group]?.packages ?? [];
   const packageHexes =
     picks.package === undefined
       ? []
-      : wheelPlaces("package", packages.length, picks.package).map((place) => ({
+      : wheelPlaces("package", packages.length, turns.package).map((place) => ({
           level: "package" as const,
           key: hexKey(picks.group, place.index),
           cell: place.cell,
           isPicked: place.index === picks.package,
-          isFaded: place.isFaded,
+          opacity: place.opacity,
+          tetherOpacity: place.tetherOpacity,
         }));
-  hang(pickedOf(groupHexes), "package", packageHexes);
+  hang(pickedOf(groupHexes), packageHexes);
 
   const sections = packages[picks.package ?? -1]?.sections ?? [];
   const sectionHexes = sections.map((section) => ({
@@ -95,22 +117,24 @@ export function homeDrawing(groups: readonly HomeGroup[], picks: Picks): HomeDra
     key: hexKey(picks.group, picks.package, section.kind),
     cell: pairCell("section", SECTION_PLACES[section.kind]),
     isPicked: section.kind === picks.section,
-    isFaded: false,
+    opacity: 1,
+    tetherOpacity: 1,
   }));
-  hang(pickedOf(packageHexes), "section", sectionHexes);
+  hang(pickedOf(packageHexes), sectionHexes);
 
   const pages = sections.find((section) => section.kind === picks.section)?.pages ?? 0;
   const pageHexes =
     picks.page === undefined
       ? []
-      : wheelPlaces("page", pages, picks.page).map((place) => ({
+      : wheelPlaces("page", pages, turns.page).map((place) => ({
           level: "page" as const,
           key: hexKey(picks.group, picks.package, picks.section, place.index),
           cell: place.cell,
           isPicked: place.index === picks.page,
-          isFaded: place.isFaded,
+          opacity: place.opacity,
+          tetherOpacity: place.tetherOpacity,
         }));
-  hang(pickedOf(sectionHexes), "page", pageHexes);
+  hang(pickedOf(sectionHexes), pageHexes);
 
   return { hexes, tethers };
 }

@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { movedPick, pickedLevels, startingPicks, withPick } from "../../../src/utils/home/picks.js";
+import {
+  movedPick,
+  pickedLevels,
+  startingPicks,
+  wheelCount,
+  withPick,
+} from "../../../src/utils/home/picks.js";
 import { COUNTS, docsOnly, full, groupsOf } from "./fixtures.js";
 
 describe("what the home page starts with", () => {
@@ -76,20 +82,7 @@ describe("picking at a level", () => {
   });
 });
 
-describe("moving a pick", () => {
-  for (const count of COUNTS) {
-    test(`goes through all ${count} packages and stops at each end`, () => {
-      const groups = groupsOf(count);
-      let picks = startingPicks(groups);
-      expect(movedPick(groups, picks, "package", -1)).toEqual(picks);
-      for (let at = 1; at < count; at += 1) {
-        picks = movedPick(groups, picks, "package", 1);
-        expect(picks.package).toBe(at);
-      }
-      expect(movedPick(groups, picks, "package", 1)).toEqual(picks);
-    });
-  }
-
+describe("moving a pair's pick", () => {
   test("moves between Examples and Docs, and stops at each", () => {
     const groups = groupsOf(4);
     const docs = movedPick(groups, startingPicks(groups), "section", 1);
@@ -98,18 +91,36 @@ describe("moving a pick", () => {
     expect(movedPick(groups, docs, "section", -1).section).toBe("examples");
   });
 
-  test("moves between the two groups, and through a section's pages", () => {
+  test("moves between the two groups, and stops at each", () => {
     const groups = groupsOf(4);
-    expect(movedPick(groups, startingPicks(groups), "group", 1).group).toBe(1);
-    expect(movedPick(groups, startingPicks(groups), "page", 1).page).toBe(1);
+    const start = startingPicks(groups);
+    expect(movedPick(groups, start, "group", -1)).toEqual(start);
+    const internal = movedPick(groups, start, "group", 1);
+    expect(internal.group).toBe(1);
+    expect(movedPick(groups, internal, "group", 1)).toEqual(internal);
   });
 
-  test("leaves a level with nothing picked as it is", () => {
+  test("leaves a pair with nothing picked as it is", () => {
     const groups = [{ packages: [] }];
     const picks = startingPicks(groups);
-    expect(movedPick(groups, picks, "package", 1)).toEqual(picks);
     expect(movedPick(groups, picks, "section", 1)).toEqual(picks);
-    expect(movedPick(groups, picks, "page", 1)).toEqual(picks);
+  });
+});
+
+describe("how many items a wheel holds", () => {
+  test("is the picked group's packages, and the picked section's pages", () => {
+    const groups = [{ packages: [full(3, 2), docsOnly(4)] }, { packages: [full(1, 1)] }];
+    const start = startingPicks(groups);
+    expect(wheelCount(groups, start, "package")).toBe(2);
+    expect(wheelCount(groups, start, "page")).toBe(3);
+    expect(wheelCount(groups, withPick(groups, start, "section", "docs"), "page")).toBe(2);
+    expect(wheelCount(groups, withPick(groups, start, "group", 1), "package")).toBe(1);
+  });
+
+  test("is none where nothing is picked to hold them", () => {
+    const groups = [{ packages: [] }];
+    expect(wheelCount(groups, startingPicks(groups), "package")).toBe(0);
+    expect(wheelCount(groups, startingPicks(groups), "page")).toBe(0);
   });
 });
 

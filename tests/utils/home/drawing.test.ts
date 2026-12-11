@@ -39,7 +39,7 @@ describe("what the home page draws", () => {
       const groups = groupsOf(count);
       const { hexes, tethers } = homeDrawing(groups, startingPicks(groups));
       expect(tethers.filter((tether) => tether.isPicked)).toHaveLength(3);
-      const shown = hexes.filter((hex) => hex.level !== "group" && !hex.isFaded);
+      const shown = hexes.filter((hex) => hex.level !== "group" && hex.opacity === 1);
       expect(tethers).toHaveLength(shown.length);
       for (const tether of tethers) {
         expect(tether.to.column - tether.from.column).toBe(3);
@@ -61,15 +61,33 @@ describe("what the home page draws", () => {
       groups,
       withPick(groups, startingPicks(groups), "package", 5)
     );
-    const faded = hexes.filter((hex) => hex.isFaded);
-    expect(faded.map((hex) => hex.key)).toEqual([
-      hexKey(0, 3),
-      hexKey(0, 7),
-      hexKey(0, 5, "examples", 2),
-    ]);
+    const faded = hexes.filter((hex) => hex.opacity < 1);
+    expect(faded.map((hex) => hex.key)).toEqual([hexKey(0, 3), hexKey(0, 7)]);
     for (const hex of faded) {
       expect(tethers.some((tether) => tether.to === hex.cell)).toBe(false);
     }
+  });
+
+  test("wraps a wheel: the last package shows above the first", () => {
+    const groups = groupsOf(12);
+    const { hexes } = homeDrawing(groups, startingPicks(groups));
+    const last = hexes.find((hex) => hex.key === hexKey(0, 11));
+    expect(last?.cell).toEqual({ column: 4, row: -1 });
+  });
+
+  test("moves a wheel's hexes between rows at a turn between two items, their tethers with them", () => {
+    const groups = groupsOf(12);
+    const { hexes, tethers } = homeDrawing(groups, startingPicks(groups), {
+      package: 0.5,
+      page: 0,
+    });
+    const first = hexes.find((hex) => hex.key === hexKey(0, 0));
+    expect(first?.cell.row).toBeCloseTo(-0.5);
+    expect(tethers.some((tether) => tether.to === first?.cell)).toBe(true);
+    const fading = hexes.find((hex) => hex.key === hexKey(0, 2));
+    const tether = tethers.find((each) => each.to === fading?.cell);
+    expect(fading?.cell.row).toBeCloseTo(1.5);
+    expect(tether?.opacity).toBeCloseTo(0.5);
   });
 
   test("keeps Docs in the lower place for a package with no examples", () => {
@@ -82,9 +100,7 @@ describe("what the home page draws", () => {
   test("shows only the group where it holds no packages", () => {
     const groups = [{ packages: [] }];
     expect(homeDrawing(groups, startingPicks(groups))).toEqual({
-      hexes: [
-        { level: "group", key: "0", cell: pairCell("group", 0), isPicked: true, isFaded: false },
-      ],
+      hexes: [{ level: "group", key: "0", cell: pairCell("group", 0), isPicked: true, opacity: 1 }],
       tethers: [],
     });
   });

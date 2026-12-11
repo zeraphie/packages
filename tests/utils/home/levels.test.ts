@@ -9,7 +9,7 @@ import {
   wheelPlaces,
 } from "../../../src/utils/home/levels.js";
 
-import { COUNTS } from "./fixtures.js";
+import { WHEEL_COUNTS } from "./fixtures.js";
 
 const RADIUS = 64;
 
@@ -40,32 +40,33 @@ describe("where the levels sit", () => {
 });
 
 describe("what a wheel shows", () => {
-  for (const count of COUNTS) {
-    test(`shows the picked of ${count} on the centre row, whichever is picked`, () => {
+  for (const count of WHEEL_COUNTS) {
+    test(`shows the picked of ${count} whole on the centre row, whichever is picked`, () => {
       for (let picked = 0; picked < count; picked += 1) {
-        const places = wheelPlaces("package", count, picked);
-        const centre = places.find((place) => place.index === picked);
+        const centre = wheelPlaces("package", count, picked).find(
+          (place) => place.index === picked
+        );
         expect(centre?.cell).toEqual({ column: LEVEL_COLUMNS.package, row: 0 });
-        expect(centre?.isFaded).toBe(false);
+        expect(centre?.opacity).toBe(1);
       }
     });
 
-    test(`shows of ${count} no more than two either side, in order, the furthest faded`, () => {
+    test(`shows each of ${count} once at most, on a row of its own, at any turn`, () => {
+      for (let turn = -2 * count; turn <= 2 * count; turn += 0.25) {
+        const places = wheelPlaces("package", count, turn);
+        expect(places.length).toBeLessThanOrEqual(Math.min(count, 6));
+        expect(new Set(places.map((place) => place.index)).size).toBe(places.length);
+        expect(new Set(places.map((place) => place.cell.row)).size).toBe(places.length);
+      }
+    });
+
+    test(`shows no more of ${count} than two rows either side of the centre row at rest`, () => {
       for (let picked = 0; picked < count; picked += 1) {
         const places = wheelPlaces("package", count, picked);
-        const expected = [];
-        for (let index = picked - 2; index <= picked + 2; index += 1) {
-          if (index >= 0 && index < count) {
-            expected.push({ index, row: index - picked, isFaded: Math.abs(index - picked) === 2 });
-          }
+        expect(places).toHaveLength(Math.min(count, 5));
+        for (const place of places) {
+          expect(Math.abs(place.cell.row)).toBeLessThanOrEqual(2);
         }
-        expect(
-          places.map((place) => ({
-            index: place.index,
-            row: place.cell.row,
-            isFaded: place.isFaded,
-          }))
-        ).toEqual(expected);
       }
     });
 
@@ -84,10 +85,50 @@ describe("what a wheel shows", () => {
     });
   }
 
-  test("shows five of 12 from the middle, and three from either end", () => {
-    expect(wheelPlaces("package", 12, 5).map((place) => place.index)).toEqual([3, 4, 5, 6, 7]);
-    expect(wheelPlaces("package", 12, 0).map((place) => place.index)).toEqual([0, 1, 2]);
-    expect(wheelPlaces("package", 12, 11).map((place) => place.index)).toEqual([9, 10, 11]);
+  test("shows five of 12: the picked, a neighbour either side, and one more faded beyond each", () => {
+    const places = wheelPlaces("package", 12, 5);
+    expect(places.map((place) => place.index)).toEqual([3, 4, 5, 6, 7]);
+    expect(places.map((place) => place.cell.row)).toEqual([-2, -1, 0, 1, 2]);
+    expect(places.map((place) => place.opacity)).toEqual([
+      expect.closeTo(0.35),
+      1,
+      1,
+      1,
+      expect.closeTo(0.35),
+    ]);
+  });
+
+  test("tethers the picked item and its neighbours, not the faded ones", () => {
+    const places = wheelPlaces("package", 12, 5);
+    expect(places.map((place) => place.tetherOpacity)).toEqual([0, 1, 1, 1, 0]);
+  });
+
+  test("wraps: the last of 12 sit above the first, and the first below the last", () => {
+    const byRow = (turn: number): number[] =>
+      [...wheelPlaces("package", 12, turn)]
+        .sort((a, b) => a.cell.row - b.cell.row)
+        .map((place) => place.index);
+    expect(byRow(0)).toEqual([10, 11, 0, 1, 2]);
+    expect(byRow(11)).toEqual([9, 10, 11, 0, 1]);
+  });
+
+  test("shows a wheel of one its one item, and of two the other below", () => {
+    expect(wheelPlaces("package", 1, 0).map((place) => place.cell.row)).toEqual([0]);
+    expect(wheelPlaces("package", 2, 0).map((place) => place.cell.row)).toEqual([0, 1]);
+    expect(wheelPlaces("package", 2, 1).map((place) => place.cell.row)).toEqual([1, 0]);
+  });
+
+  test("shows a wheel of three a neighbour either side, and of four one more faded below", () => {
+    expect(wheelPlaces("package", 3, 0).map((place) => place.cell.row)).toEqual([0, 1, -1]);
+    const four = wheelPlaces("package", 4, 0);
+    expect(four.map((place) => place.cell.row)).toEqual([0, 1, 2, -1]);
+    expect(four[2]?.opacity).toBeCloseTo(0.35);
+  });
+
+  test("puts the items between rows while the wheel is between two of them", () => {
+    const places = wheelPlaces("package", 12, 0.5);
+    expect(places.find((place) => place.index === 0)?.cell.row).toBeCloseTo(-0.5);
+    expect(places.find((place) => place.index === 1)?.cell.row).toBeCloseTo(0.5);
   });
 
   test("puts a wheel's items in its own level's column", () => {
@@ -96,12 +137,6 @@ describe("what a wheel shows", () => {
 
   test("shows nothing for a wheel that holds nothing", () => {
     expect(wheelPlaces("page", 0, 0)).toEqual([]);
-  });
-
-  test("refuses a pick the wheel does not hold", () => {
-    expect(() => wheelPlaces("package", 4, 4)).toThrow(RangeError);
-    expect(() => wheelPlaces("package", 4, -1)).toThrow(RangeError);
-    expect(() => wheelPlaces("package", 4, 1.5)).toThrow(RangeError);
   });
 });
 
