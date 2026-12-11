@@ -1,0 +1,35 @@
+/* The page round every example: its colours, its type, and the password's box. */
+
+/* The examples' colours, the one place each is written; a Lit element reads them through its shadow root. */
+:root {
+  --example-ground: #1d2330;
+  --example-text: #dfe6f2;
+  --example-box: #10141c;
+  --example-edge: #3a4558;
+  --example-key: #7fd1b9;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--example-ground);
+  color: var(--example-text);
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+/* The links between the examples. */
+p a {
+  color: inherit;
+}
+
+/* The password alone, with "?bare" on the address: the page's own heading and words step aside. */
+body[data-bare] > :is(h1, p) {
+  display: none;
+}
