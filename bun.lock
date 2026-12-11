@@ -63,6 +63,14 @@
         "z-internal-knobs": "workspace:*",
       },
     },
+    "packages/z-pjax": {
+      "name": "z-pjax",
+      "version": "1.0.3",
+      "devDependencies": {
+        "vite": "^8.4.1",
+        "z-internal-knobs": "workspace:*",
+      },
+    },
   },
   "trustedDependencies": [
     "@hexpunk/core",
@@ -827,6 +835,8 @@
     "z-page-turner": ["z-page-turner@workspace:packages/z-page-turner"],
 
     "z-password-gen": ["z-password-gen@workspace:packages/z-password-gen"],
+
+    "z-pjax": ["z-pjax@workspace:packages/z-pjax"],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 

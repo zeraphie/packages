@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="made-with" content="Plain" />
+    <meta name="expected-height" content="224px" />
+    <title>z-pjax: a plain example</title>
+    <link rel="stylesheet" href="./plain.css" />
+  </head>
+  <body>
+    <h1>z-pjax: a plain example</h1>
+    <p>[prose: what the example shows] <a href="../">All examples</a></p>
+    <!-- The knob panel is put in .knobs by plain.ts, and the links are pointed at the pages. -->
+    <div class="knobs"></div>
+    <div id="pjax-frame" class="frame" data-tone="dusk">
+      <h2 id="pjax-title">One</h2>
+      <nav>
+        <a class="pjax-link" data-page="one">One</a>
+        <a class="pjax-link" data-page="two">Two</a>
+        <a class="pjax-link" data-page="three">Three</a>
+      </nav>
+      <section id="pjax-page">
+        <p>[prose: page one, as the example opens on it]</p>
+      </section>
+    </div>
+
+    <script type="module" src="./plain.ts"></script>
+  </body>
+</html>
