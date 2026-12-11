@@ -66,9 +66,8 @@ unprompted.**
 - `tools/`: scripts that run across the whole repo, the reuse check
   among them.
 - Import rules, as `tools/reuse.config.ts` holds them: no package
-  takes another's folder. Each of z-page-turner, knobs and api-reader
-  may not import from the other two's folders; what one needs from
-  another it imports by package name.
+  takes another's folder: what one needs from another it imports by
+  package name.
 
 ## Key paths
 

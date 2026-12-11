@@ -1,45 +1,44 @@
 {
   "name": "z-password-gen",
   "version": "1.0.3",
-  "description": "A library to generate a cryptographically secure password",
-  "main": "src/PasswordGen.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "description": "Cryptographically strong passwords, drawn from the character sets you pick.",
+  "keywords": [
+    "cryptographically secure",
+    "generator",
+    "password"
+  ],
+  "license": "MIT",
+  "author": "Izzy (zeraphie)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zeraphie/passwordGenJS.git"
+    "url": "git+https://github.com/zeraphie/packages.git",
+    "directory": "packages/z-password-gen"
   },
-  "keywords": [
-    "Password",
-    "Generator",
-    "Generation",
-    "Cryptographic",
-    "Cryptograpically",
-    "Strong",
-    "Cryptographically",
-    "Secure"
+  "files": [
+    "dist"
   ],
-  "author": "Izzy (zeraphie)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/zeraphie/passwordGenJS/issues"
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "homepage": "https://github.com/zeraphie/passwordGenJS#readme",
+  "scripts": {
+    "build": "bun run ../../tools/build-package.ts && tsc -p tsconfig.build.json",
+    "example": "vite example",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p example/tsconfig.json",
+    "test": "bun test"
+  },
   "devDependencies": {
-    "babel-cli": "^6.26.0",
-    "babel-core": "^6.26.0",
-    "babel-preset-env": "^1.6.1",
-    "babelify": "^8.0.0",
-    "browserify": "^15.2.0",
-    "del": "^3.0.0",
-    "gulp": "^4.0.2",
-    "gulp-plumber": "^1.2.0",
-    "gulp-sourcemaps": "^2.6.3",
-    "gulp-uglify": "^3.0.0",
-    "gulp-util": "^3.0.8",
-    "run-sequence": "^2.2.1",
-    "vinyl-buffer": "^1.0.1",
-    "vinyl-source-stream": "^2.0.0"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "lit": "^3.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.1",
+    "z-internal-knobs": "workspace:*"
   }
 }
