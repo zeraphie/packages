@@ -1,0 +1,47 @@
+{
+  "name": "z-browser-sniffer",
+  "version": "1.0.1",
+  "description": "A small helper class for getting information about a browser from the userAgent",
+  "keywords": [
+    "Browser",
+    "Sniffer"
+  ],
+  "bugs": {
+    "url": "https://github.com/zeraphie/packages/issues"
+  },
+  "license": "MIT",
+  "author": "Izzy (zeraphie)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zeraphie/packages.git",
+    "directory": "packages/z-browser-sniffer"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "bun run ../../tools/build-package.ts && tsc -p tsconfig.build.json",
+    "example": "vite example",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p example/tsconfig.json",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "lit": "^3.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.1",
+    "z-internal-knobs": "workspace:*"
+  }
+}
