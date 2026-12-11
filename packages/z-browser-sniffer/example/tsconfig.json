@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    // Lit's decorators, and React's JSX. Kept here so the package's own build never reads them.
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "jsx": "react-jsx"
+  },
+  "include": ["."]
+}
