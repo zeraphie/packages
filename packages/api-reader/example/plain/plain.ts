@@ -14,9 +14,8 @@ import { colouredBlock, themedLines } from "z-internal-highlight";
 import { KnobPanel, runExample, type KnobGroup } from "z-internal-knobs";
 
 import type { ApiModel } from "../../src/model.js";
-import type { ColouredBlocks } from "../write-snapshot.js";
 import snapshot from "./lamp.json";
-import { colouredFrom } from "./lines.js";
+import { colouredFrom, type BlockLines } from "./lines.js";
 import { keyOf, TAG_KINDS, withTags, type TagKind } from "./source.js";
 import { drawTree } from "./tree-view.js";
 import { pathOf } from "./tree.js";
@@ -70,7 +69,7 @@ runExample(() => {
   const preview = need("#preview");
   const bench = need(".bench");
   const models = snapshot.models as Record<string, ApiModel>;
-  const coloured = snapshot.coloured as Record<string, ColouredBlocks>;
+  const coloured = snapshot.coloured as Record<string, BlockLines>;
   const kept = new Set<TagKind>(TAG_KINDS);
   // What is open in the tree: each helper's output and the first row of the first, to start with.
   const allKept = models[keyOf(TAG_KINDS)];
@@ -84,13 +83,13 @@ runExample(() => {
   function draw(): void {
     const keptNow = TAG_KINDS.filter((kind) => kept.has(kind));
     const model = models[keyOf(keptNow)];
-    const blocks = coloured[keyOf(keptNow)];
-    if (model === undefined || blocks === undefined) {
+    const sourceLines = coloured[keyOf(keptNow)];
+    if (model === undefined || sourceLines === undefined) {
       throw new Error(`lamp.json holds no model for "${keyOf(keptNow)}"; run bun run snapshot.`);
     }
     const sourceText = withTags(snapshot.source, keptNow);
     source.replaceChildren(
-      colouredBlock(sourceText, "typescript", colouredFrom(snapshot.lines, blocks.source))
+      colouredBlock(sourceText, "typescript", colouredFrom(snapshot.lines, sourceLines))
     );
     output.replaceChildren(drawTree(lampOutput(model), open));
     preview.replaceChildren(...lampTables(model).map(drawTable));

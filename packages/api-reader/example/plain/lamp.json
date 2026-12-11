@@ -8439,1667 +8439,460 @@
     "<span class=\"line\"><span style=\"color:#D73A49\">export</span><span style=\"color:#D73A49\"> function</span><span style=\"color:#6F42C1\"> lamp</span><span style=\"color:#24292E\">()</span><span style=\"color:#D73A49\">:</span><span style=\"color:#6F42C1\"> Lamp</span><span style=\"color:#24292E\"> {</span></span>",
     "<span class=\"line\"><span style=\"color:#D73A49\">  return</span><span style=\"color:#D73A49\"> new</span><span style=\"color:#6F42C1\"> Lamp</span><span style=\"color:#24292E\">({ colours: [], </span><span style=\"color:#6F42C1\">lit</span><span style=\"color:#24292E\">: () </span><span style=\"color:#D73A49\">=></span><span style=\"color:#005CC5\"> undefined</span><span style=\"color:#24292E\"> });</span></span>",
     "<span class=\"line\"><span style=\"color:#6A737D\">/** How many lamps a room holds. */</span></span>",
-    "<span class=\"line\"><span style=\"color:#D73A49\">export</span><span style=\"color:#D73A49\"> const</span><span style=\"color:#005CC5\"> LAMPS_PER_ROOM</span><span style=\"color:#D73A49\"> =</span><span style=\"color:#005CC5\"> 4</span><span style=\"color:#24292E\">;</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">{</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">  \"</span><span style=\"color:#7AA2F7\">typeTable(model, </span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">LampConfig</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">)</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">    {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">beam</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Beam</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">isOptional</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> true</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">default</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"\\\"</span><span style=\"color:#9ECE6A\">wide</span><span style=\"color:#89DDFF\">\\\"\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">How the light falls.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">tags</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">    }</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">fade</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Partial&#x3C;Fade></span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">How the light fades.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">fade.duration</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">number</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">default</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">300</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">How long a fade takes, in milliseconds.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">colours</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">readonly string[]</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">isOptional</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> false</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">The colours it cycles through.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">target</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">HTMLElement</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Where it shines.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">key</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lit</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(after: number) => void</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Called once it lights.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">    }</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">  ]</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">  \"</span><span style=\"color:#7AA2F7\">eventsOf(model, </span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">Lamp</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">)</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lamp-on</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">When it lights, with no detail.</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lamp-off</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">      \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">When it goes out.</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">  \"</span><span style=\"color:#7AA2F7\">classMembers(model, </span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">Lamp</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">)</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">statics</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">      {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">brightness</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">kind</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">property</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isStatic</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> true</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isPrivate</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> false</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isReadonly</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> true</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">1</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">signatures</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">How bright a lamp starts.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">tags</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">      }</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">    ]</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">constructors</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">constructor</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">kind</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">constructor</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isStatic</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> false</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isReadonly</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> false</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">signatures</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">          {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">new (config: LampConfig): Lamp</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">params</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">              {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">config</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">LampConfig</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">isOptional</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> false</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">What it is made with.</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">              }</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">            ]</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">returns</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Lamp</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">          }</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">        ]</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Makes a lamp.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">getters</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">isLit</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">kind</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">getter</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">boolean</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Whether it is lit.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">tags</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">throws</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">With no target.</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">        ]</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">methods</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">on</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">kind</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">method</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(after?: number | undefined) => void</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(after?: number | undefined): void</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">after</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">number</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">isOptional</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> true</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">How long to wait first, in milliseconds.</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">returns</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">void</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Turns it on.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">      }</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">wait</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">isPrivate</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#FF9E64\"> true</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(time: number) => number</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(time: number): number</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">time</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">                \"</span><span style=\"color:#E0AF68\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">            \"</span><span style=\"color:#BB9AF7\">returns</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">number</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">properties</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">config</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">LampConfig</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">    ]</span></span>",
-    "<span class=\"line\"><span style=\"color:#9ABDF5\">  }</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">  \"</span><span style=\"color:#7AA2F7\">exportNamed(model, </span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">lamp</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">, [</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">function</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">])</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> {</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lamp</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">kind</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">function</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">doc</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Makes a lamp with the usual config.</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">tags</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">name</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">example</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lamp().on(200);</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">type</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">lamp</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">fields</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">members</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">signatures</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> [</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">text</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">(): Lamp</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">params</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">        \"</span><span style=\"color:#7DCFFF\">returns</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#89DDFF\"> \"</span><span style=\"color:#9ECE6A\">Lamp</span><span style=\"color:#89DDFF\">\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">{</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">  \"typeTable(model, \\\"LampConfig\\\")\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">    {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"beam\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Beam\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"isOptional\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"default\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"</span><span style=\"color:#005CC5\">\\\"</span><span style=\"color:#032F62\">wide</span><span style=\"color:#005CC5\">\\\"</span><span style=\"color:#032F62\">\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"How the light falls.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"tags\"</span><span style=\"color:#24292E\">: []</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">    },</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"fade\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Partial&#x3C;Fade>\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"How the light fades.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"fade.duration\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"number\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"default\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"300\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"How long a fade takes, in milliseconds.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"colours\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"readonly string[]\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"isOptional\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"The colours it cycles through.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"target\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"HTMLElement\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Where it shines.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"key\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lit\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(after: number) => void\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Called once it lights.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">    }</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">  ],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">  \"eventsOf(model, \\\"Lamp\\\")\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lamp-on\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"When it lights, with no detail.\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lamp-off\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">      \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"When it goes out.\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">  \"classMembers(model, \\\"Lamp\\\")\"</span><span style=\"color:#24292E\">: {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"statics\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">      {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"brightness\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"kind\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"property\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isStatic\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isPrivate\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isReadonly\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"1\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"signatures\"</span><span style=\"color:#24292E\">: [],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"How bright a lamp starts.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"tags\"</span><span style=\"color:#24292E\">: []</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">      }</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">    ],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"constructors\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"constructor\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"kind\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"constructor\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isStatic\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isReadonly\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"signatures\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">          {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"new (config: LampConfig): Lamp\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"params\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">              {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"config\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"LampConfig\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"isOptional\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"What it is made with.\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">              }</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">            ],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"returns\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Lamp\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">          }</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">        ],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Makes a lamp.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"getters\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"isLit\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"kind\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"getter\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"boolean\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Whether it is lit.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"tags\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"throws\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"With no target.\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">        ]</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"methods\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"on\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"kind\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"method\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(after?: number | undefined) => void\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(after?: number | undefined): void\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"after\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"number\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"isOptional\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"How long to wait first, in milliseconds.\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"returns\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"void\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Turns it on.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">      },</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"wait\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"isPrivate\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(time: number) => number\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(time: number): number\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"time\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">                \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">            \"returns\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"number\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"properties\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"config\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"LampConfig\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">    ]</span></span>",
-    "<span class=\"line\"><span style=\"color:#24292E\">  },</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">  \"exportNamed(model, \\\"lamp\\\", [\\\"function\\\"])\"</span><span style=\"color:#24292E\">: {</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lamp\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"kind\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"function\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"doc\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Makes a lamp with the usual config.\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"tags\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"name\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"example\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lamp().on(200);\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"type\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"lamp\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"fields\"</span><span style=\"color:#24292E\">: [],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"members\"</span><span style=\"color:#24292E\">: [],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"signatures\"</span><span style=\"color:#24292E\">: [</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"text\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"(): Lamp\"</span><span style=\"color:#24292E\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"params\"</span><span style=\"color:#24292E\">: [],</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">        \"returns\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"Lamp\"</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">  \"</span><span style=\"color:#7AA2F7\">eventsOf(model, </span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">Lamp</span><span style=\"color:#89DDFF\">\\\"</span><span style=\"color:#7AA2F7\">)</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">  \"eventsOf(model, \\\"Lamp\\\")\"</span><span style=\"color:#24292E\">: [],</span></span>",
-    "<span class=\"line\"><span style=\"color:#89DDFF\">    \"</span><span style=\"color:#0DB9D7\">tags</span><span style=\"color:#89DDFF\">\"</span><span style=\"color:#89DDFF\">:</span><span style=\"color:#9ABDF5\"> []</span><span style=\"color:#89DDFF\">,</span></span>",
-    "<span class=\"line\"><span style=\"color:#005CC5\">    \"tags\"</span><span style=\"color:#24292E\">: [],</span></span>"
+    "<span class=\"line\"><span style=\"color:#D73A49\">export</span><span style=\"color:#D73A49\"> const</span><span style=\"color:#005CC5\"> LAMPS_PER_ROOM</span><span style=\"color:#D73A49\"> =</span><span style=\"color:#005CC5\"> 4</span><span style=\"color:#24292E\">;</span></span>"
   ],
   "coloured": {
     "default+fires+example+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48,
-          15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6,
-          69, 105, 71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113,
-          114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191,
-          172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199,
-          174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168,
-          208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214,
-          162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220,
-          221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163,
-          218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308,
-          289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316,
-          291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285,
-          325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331,
-          279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337,
-          338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280,
-          335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15,
+        49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69,
+        105, 71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114,
+        75, 6, 115, 116, 6
+      ]
     },
     "fires+example+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
-          39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42,
-          6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71,
-          106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6,
-          115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192,
-          193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175,
-          200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169,
-          209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163,
-          164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222,
-          223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42,
-          17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309,
-          310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292,
-          317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286,
-          326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280,
-          281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339,
-          340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100,
-          75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39,
+        15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51,
+        52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73,
+        107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+example+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50,
-          42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105,
-          71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75,
-          6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153,
-          196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204,
-          183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211,
-          201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208,
-          158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164,
-          227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270,
-          313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321,
-          300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328,
-          318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325,
-          275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281,
-          344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
+        39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6,
+        51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106,
+        73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116,
+        6
+      ]
     },
     "example+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40,
-          41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52,
-          42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71,
-          97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197,
-          168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184,
-          205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178,
-          212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217,
-          160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228,
-          229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314,
-          285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301,
-          322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295,
-          329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334,
-          277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345,
-          346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40, 41,
+        42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17,
+        6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71, 97, 73,
+        98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108, 100,
+        6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48,
-          15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6,
-          69, 105, 71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75,
-          6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191,
-          172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199,
-          174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168,
-          208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214,
-          162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220,
-          221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308,
-          289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316,
-          291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285,
-          325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331,
-          279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337,
-          338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15,
+        49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69,
+        105, 71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115,
+        116, 6
+      ]
     },
     "fires+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
-          39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42,
-          6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71,
-          106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192,
-          193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175,
-          200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169,
-          209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163,
-          164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222,
-          223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309,
-          310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292,
-          317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286,
-          326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280,
-          281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339,
-          340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39,
+        15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51,
+        52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73,
+        107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          13, 39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50,
-          42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105,
-          71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115,
-          116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153,
-          196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204,
-          183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211,
-          201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208,
-          158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153,
-          231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270,
-          313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321,
-          300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328,
-          318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325,
-          275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270,
-          348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
+        39, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6,
+        51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106,
+        73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "throws+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40,
-          41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52,
-          42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71,
-          97, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197,
-          168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184,
-          205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178,
-          212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217,
-          160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232,
-          233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314,
-          285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301,
-          322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295,
-          329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334,
-          277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349,
-          350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40, 41,
+        42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17,
+        6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71, 97, 73,
+        98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108, 100,
+        6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+example+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49,
-          50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105,
-          71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75,
-          6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162,
-          163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202,
-          203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172,
-          210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153,
-          216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153,
-          225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279,
-          280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319,
-          320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289,
-          327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270,
-          333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270,
-          342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50,
+        42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71,
+        106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115,
+        116, 6
+      ]
     },
     "fires+example+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
-          39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51,
-          52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73,
-          107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164,
-          195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180,
-          181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174,
-          175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155,
-          168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226,
-          163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281,
-          312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297,
-          298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291,
-          292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272,
-          285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343,
-          280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39,
+        15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42,
+        17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108,
+        100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+example+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6,
-          51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106,
-          73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115,
-          116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169,
-          198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206,
-          153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181,
-          213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162,
-          163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153,
-          231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286,
-          315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323,
-          270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298,
-          330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279,
-          280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270,
-          348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
+        39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52,
+        42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107,
+        108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "example+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40,
-          41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17,
-          6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71,
-          97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108,
-          100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171,
-          172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207,
-          197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183,
-          184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218,
-          219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232,
-          233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288,
-          289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324,
-          314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300,
-          301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335,
-          336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349,
-          350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40, 41,
+        42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
+        53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71, 97, 73,
+        98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108, 100, 6, 109,
+        110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49,
-          50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105,
-          71, 106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115,
-          116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162,
-          163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202,
-          203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172,
-          210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153,
-          216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227,
-          228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279,
-          280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319,
-          320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289,
-          327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270,
-          333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344,
-          345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50,
+        42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71,
+        106, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "fires+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
-          39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51,
-          52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73,
-          107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164,
-          195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180,
-          181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174,
-          175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155,
-          168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229,
-          230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281,
-          312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297,
-          298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291,
-          292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272,
-          285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346,
-          347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39,
+        15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42,
+        17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108,
+        100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          13, 39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6,
-          51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106,
-          73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169,
-          198, 171, 172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206,
-          153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181,
-          213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162,
-          163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218,
-          42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286,
-          315, 288, 289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323,
-          270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298,
-          330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279,
-          280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335,
-          100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13,
+        39, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52,
+        42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 71, 97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107,
+        108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "param": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40,
-          41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17,
-          6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71,
-          97, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108,
-          100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171,
-          172, 199, 174, 175, 200, 201, 202, 203, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207,
-          197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183,
-          184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218,
-          219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288,
-          289, 316, 291, 292, 317, 318, 319, 320, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324,
-          314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300,
-          301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335,
-          336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 13, 39, 15, 40, 41,
+        42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 13, 48, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
+        53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 71, 97, 73,
+        98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 71, 106, 73, 107, 108, 100, 6, 109,
+        110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+example+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42,
-          6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105,
-          73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115,
-          116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191,
-          172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199,
-          174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168,
-          208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214,
-          162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220,
-          221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163,
-          218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308,
-          289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316,
-          291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285,
-          325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331,
-          279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337,
-          338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280,
-          335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51,
+        52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73,
+        107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "fires+example+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
-          40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42,
-          17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108,
-          100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192,
-          193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175,
-          200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169,
-          209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163,
-          164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222,
-          223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42,
-          17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309,
-          310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292,
-          317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286,
-          326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280,
-          281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339,
-          340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100,
-          75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40,
+        41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6,
+        0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
+        109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+example+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52,
-          42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153,
-          196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204,
-          183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211,
-          201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208,
-          158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164,
-          227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270,
-          313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321,
-          300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328,
-          318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325,
-          275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281,
-          344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
+        40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17,
+        6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100,
+        6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "example+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42,
-          6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53,
-          2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73,
-          98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
-          109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197,
-          168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184,
-          205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178,
-          212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217,
-          160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228,
-          229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314,
-          285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301,
-          322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295,
-          329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334,
-          277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345,
-          346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42, 6,
+        11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2,
+        54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73, 98, 99,
+        100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
+        100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42,
-          6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105,
-          73, 107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191,
-          172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199,
-          174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168,
-          208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214,
-          162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220,
-          221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308,
-          289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316,
-          291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285,
-          325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331,
-          279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337,
-          338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51,
+        52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73,
+        107, 108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "fires+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
-          40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42,
-          17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108,
-          100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192,
-          193, 183, 194, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175,
-          200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169,
-          209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163,
-          164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222,
-          223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309,
-          310, 300, 311, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292,
-          317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286,
-          326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280,
-          281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339,
-          340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40,
+        41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6,
+        0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
+        109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          15, 40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52,
-          42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153,
-          196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204,
-          183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211,
-          201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208,
-          158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153,
-          231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270,
-          313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321,
-          300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328,
-          318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325,
-          275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270,
-          348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
+        40, 41, 42, 6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17,
+        6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 73, 98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100,
+        6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "throws": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42,
-          6, 11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53,
-          5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73,
-          98, 99, 100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
-          109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 191, 172, 192, 193, 183, 194, 163, 164, 195, 153, 196, 197,
-          168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184,
-          205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178,
-          212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217,
-          160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232,
-          233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 308, 289, 309, 310, 300, 311, 280, 281, 312, 270, 313, 314,
-          285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301,
-          322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295,
-          329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334,
-          277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349,
-          350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42, 6,
+        11, 43, 13, 44, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5,
+        55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73, 98, 99,
+        100, 6, 69, 101, 71, 102, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
+        100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires+example": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51,
-          52, 42, 17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162,
-          163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202,
-          212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172,
-          210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153,
-          216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153,
-          225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279,
-          280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319,
-          329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289,
-          327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270,
-          333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270,
-          342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42,
+        17, 6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108,
+        100, 6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "fires+example": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
-          40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
-          53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
-          109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164,
-          195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180,
-          181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174,
-          175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155,
-          168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226,
-          163, 164, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281,
-          312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297,
-          298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291,
-          292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272,
-          285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343,
-          280, 281, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40,
+        41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53,
+        2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
+        100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+example": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17,
-          6, 0, 53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100,
-          6, 109, 110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169,
-          198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206,
-          153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181,
-          213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162,
-          163, 218, 219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153,
-          231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286,
-          315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323,
-          270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298,
-          330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279,
-          280, 335, 336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270,
-          348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
+        40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
+        53, 2, 54, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109,
+        110, 100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "example": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42,
-          6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54,
-          5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73,
-          98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
-          100, 75, 6, 59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171,
-          172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207,
-          197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183,
-          184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218,
-          219, 220, 221, 222, 223, 224, 153, 225, 226, 163, 164, 227, 228, 229, 230, 153, 231, 232,
-          233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288,
-          289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324,
-          314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300,
-          301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335,
-          336, 337, 338, 339, 340, 341, 270, 342, 343, 280, 281, 344, 345, 346, 347, 270, 348, 349,
-          350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42, 6,
+        11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 2, 54, 5,
+        55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73, 98, 99,
+        100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6,
+        59, 111, 61, 112, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default+fires": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37,
-          6, 11, 38, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51,
-          52, 42, 17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93,
-          94, 6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107,
-          108, 100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149,
-          150, 144, 145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
-          153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181,
-          182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162,
-          163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202,
-          212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172,
-          210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153,
-          216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227,
-          228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266,
-          267, 261, 262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
-          270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298,
-          299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279,
-          280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319,
-          329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289,
-          327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270,
-          333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344,
-          345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6,
+        11, 38, 15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42,
+        17, 6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94,
+        6, 95, 6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108,
+        100, 6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "fires": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
-          40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
-          53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6,
-          69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6,
-          109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 146, 119, 147, 148, 126, 119, 149, 150, 144,
-          145, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166,
-          167, 168, 157, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183,
-          184, 185, 162, 163, 164, 186, 153, 187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164,
-          195, 153, 196, 197, 168, 157, 169, 198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180,
-          181, 204, 183, 184, 205, 162, 206, 153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174,
-          175, 211, 201, 178, 212, 180, 181, 213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155,
-          168, 208, 158, 217, 160, 214, 162, 163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229,
-          230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 263, 236, 264, 265, 243, 236, 266, 267, 261,
-          262, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283,
-          284, 285, 274, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300,
-          301, 302, 279, 280, 281, 303, 270, 304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281,
-          312, 270, 313, 314, 285, 274, 286, 315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297,
-          298, 321, 300, 301, 322, 279, 323, 270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291,
-          292, 328, 318, 295, 329, 297, 298, 330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272,
-          285, 325, 275, 334, 277, 331, 279, 280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346,
-          347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 2, 32, 33, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40,
+        41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53,
+        5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 61, 90, 91, 64, 92, 93, 94, 6, 95, 6, 69, 96,
+        73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
+        100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "default": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13,
-          21, 15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38,
-          15, 40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17,
-          6, 0, 53, 5, 55, 56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69,
-          78, 71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95,
-          6, 69, 96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100,
-          6, 109, 110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119,
-          130, 131, 122, 132, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122,
-          140, 125, 126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156,
-          157, 158, 159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172,
-          173, 174, 175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153,
-          187, 188, 168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169,
-          198, 171, 172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206,
-          153, 207, 197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181,
-          213, 183, 184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162,
-          163, 218, 219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218,
-          42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236,
-          247, 248, 239, 249, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239,
-          257, 242, 243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273,
-          274, 275, 276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289,
-          290, 291, 292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270,
-          304, 305, 285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286,
-          315, 288, 289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323,
-          270, 324, 314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298,
-          330, 300, 301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279,
-          280, 335, 336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335,
-          100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 6, 18, 19, 11, 20, 13, 21,
+        15, 22, 23, 24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15,
+        40, 41, 42, 6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0,
+        53, 5, 55, 56, 17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 71, 72, 73, 74, 75, 6, 76, 77, 69, 78,
+        71, 79, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69,
+        96, 73, 98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109,
+        110, 100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     },
     "": {
-      "source": {
-        "dark": [
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23,
-          24, 25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42,
-          6, 11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55,
-          56, 17, 6, 57, 58, 6
-        ],
-        "light": [
-          59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73,
-          80, 81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73,
-          98, 99, 100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110,
-          100, 75, 6, 59, 111, 64, 113, 114, 75, 6, 115, 116, 6
-        ]
-      },
-      "output": {
-        "dark": [
-          117, 118, 119, 120, 121, 122, 124, 125, 126, 119, 127, 128, 122, 129, 125, 126, 119, 130,
-          131, 122, 133, 125, 126, 119, 134, 135, 136, 137, 125, 126, 119, 138, 139, 122, 140, 125,
-          126, 119, 141, 142, 136, 143, 125, 144, 145, 351, 151, 152, 153, 154, 155, 156, 157, 158,
-          159, 160, 161, 162, 163, 164, 165, 153, 166, 167, 168, 157, 169, 170, 171, 172, 173, 174,
-          175, 176, 177, 178, 212, 180, 181, 182, 183, 184, 185, 162, 163, 164, 186, 153, 187, 188,
-          168, 157, 169, 189, 160, 190, 162, 163, 164, 195, 153, 196, 197, 168, 157, 169, 198, 171,
-          172, 199, 174, 175, 200, 201, 202, 212, 180, 181, 204, 183, 184, 205, 162, 206, 153, 207,
-          197, 168, 208, 169, 209, 171, 172, 210, 174, 175, 211, 201, 178, 212, 180, 181, 213, 183,
-          184, 214, 162, 163, 164, 215, 153, 216, 155, 168, 208, 158, 217, 160, 214, 162, 163, 218,
-          219, 220, 221, 222, 223, 353, 227, 228, 229, 230, 153, 231, 232, 233, 163, 218, 42, 17
-        ],
-        "light": [
-          234, 235, 236, 237, 238, 239, 241, 242, 243, 236, 244, 245, 239, 246, 242, 243, 236, 247,
-          248, 239, 250, 242, 243, 236, 251, 252, 253, 254, 242, 243, 236, 255, 256, 239, 257, 242,
-          243, 236, 258, 259, 253, 260, 242, 261, 262, 352, 268, 269, 270, 271, 272, 273, 274, 275,
-          276, 277, 278, 279, 280, 281, 282, 270, 283, 284, 285, 274, 286, 287, 288, 289, 290, 291,
-          292, 293, 294, 295, 329, 297, 298, 299, 300, 301, 302, 279, 280, 281, 303, 270, 304, 305,
-          285, 274, 286, 306, 277, 307, 279, 280, 281, 312, 270, 313, 314, 285, 274, 286, 315, 288,
-          289, 316, 291, 292, 317, 318, 319, 329, 297, 298, 321, 300, 301, 322, 279, 323, 270, 324,
-          314, 285, 325, 286, 326, 288, 289, 327, 291, 292, 328, 318, 295, 329, 297, 298, 330, 300,
-          301, 331, 279, 280, 281, 332, 270, 333, 272, 285, 325, 275, 334, 277, 331, 279, 280, 335,
-          336, 337, 338, 339, 340, 354, 344, 345, 346, 347, 270, 348, 349, 350, 280, 335, 100, 75
-        ]
-      }
+      "dark": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 15, 16, 17, 6, 18, 19, 11, 20, 15, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 17, 6, 0, 31, 5, 34, 35, 36, 6, 37, 6, 11, 38, 15, 40, 41, 42, 6,
+        11, 43, 15, 45, 46, 42, 6, 11, 47, 15, 49, 50, 42, 6, 51, 52, 42, 17, 6, 0, 53, 5, 55, 56,
+        17, 6, 57, 58, 6
+      ],
+      "light": [
+        59, 60, 61, 62, 63, 64, 6, 65, 66, 6, 67, 68, 69, 70, 73, 74, 75, 6, 76, 77, 69, 78, 73, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 75, 6, 59, 89, 64, 92, 93, 94, 6, 95, 6, 69, 96, 73, 98, 99,
+        100, 6, 69, 101, 73, 103, 104, 100, 6, 69, 105, 73, 107, 108, 100, 6, 109, 110, 100, 75, 6,
+        59, 111, 64, 113, 114, 75, 6, 115, 116, 6
+      ]
     }
   }
 }

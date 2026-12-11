@@ -1,7 +1,7 @@
 /**
  * ─ Coloured lines, each kept once ─
  *
- * The snapshot holds the source and the output coloured for every set of
+ * The snapshot holds the source coloured for every set of
  * kept tags, and most lines are the same from one set to the next. So it
  * keeps each distinct coloured line once, and each block as the places of
  * its lines in that list.
