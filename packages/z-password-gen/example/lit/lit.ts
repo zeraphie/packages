@@ -13,7 +13,7 @@ import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 import passwordCss from "../shared/password.css?inline";
 // #region snippet
-import { PasswordGen } from "../../src/index.js";
+import PasswordGen from "../../src/index.js";
 
 // #endregion
 
@@ -28,7 +28,7 @@ import { PasswordGen } from "../../src/index.js";
 @customElement("zpg-example-password")
 export class ExamplePassword extends LitElement {
   @query(".password") private output!: HTMLOutputElement;
-  private readonly generator = new PasswordGen({ length: 16, sets: "luns" });
+  private readonly generator = new PasswordGen().setLength(16).generateKeyspace("luns");
 
   // #endregion
   // The same styles as the other examples, taken into the shadow root.

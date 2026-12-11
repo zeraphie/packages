@@ -18,8 +18,8 @@ export function knobGroups(generator: PasswordGen, show: () => void): KnobGroup[
     kind: "number",
     key: "length",
     label: "Length",
-    value: PasswordGen.defaults.length,
-    min: 8,
+    value: PasswordGen.default_length,
+    min: PasswordGen.minimum_length,
     max: 64,
     step: 1,
     change: (value) => {
@@ -31,7 +31,7 @@ export function knobGroups(generator: PasswordGen, show: () => void): KnobGroup[
     kind: "choice",
     key: "sets",
     label: "Sets",
-    value: PasswordGen.defaults.sets,
+    value: PasswordGen.default_sets,
     options: [
       { label: "luns", value: "luns" },
       { label: "lun", value: "lun" },

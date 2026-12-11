@@ -10,7 +10,7 @@ import { runExample } from "z-internal-knobs";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 // #region snippet
-import { PasswordGen } from "../../src/index.js";
+import PasswordGen from "../../src/index.js";
 
 // #endregion
 
@@ -30,7 +30,7 @@ runExample(() => {
   demo.toggleAttribute("data-bare", markBare());
 
   // #region snippet
-  const generator = new PasswordGen({ length: 16, sets: "luns" });
+  const generator = new PasswordGen().setLength(16).generateKeyspace("luns");
   output.textContent = generator.password;
   // #endregion
 

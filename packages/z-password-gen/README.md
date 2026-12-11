@@ -9,9 +9,12 @@
 ## Using it
 
 ```ts
-import { PasswordGen } from "z-password-gen";
+import PasswordGen from "z-password-gen";
 
-const generator = new PasswordGen({ length: 24, sets: "luns" });
+const generator = new PasswordGen();
+
+// Chainable: 32 characters from lowercase, uppercase, numbers, special characters and whitespace.
+generator.setLength(32).generateKeyspace("lunsw");
 
 // A new password each time it is read: keep it to use it again.
 const password = generator.password;
