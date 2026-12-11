@@ -92,6 +92,7 @@ describe("the onload queue", () => {
     const ran: string[] = [];
     // 1.x logs a function that throws; the log is held here so the test prints nothing.
     const log = spyOn(globalThis.console, "log").mockImplementation(() => {});
+    let logged = 0;
     try {
       pjax
         .onload(() => {
@@ -99,10 +100,12 @@ describe("the onload queue", () => {
         })
         .onload(() => ran.push("after"));
       pjax.execQueue();
+      // Read before the restore, which clears the calls.
+      logged = log.mock.calls.length;
     } finally {
       log.mockRestore();
     }
-    expect(log).toHaveBeenCalledTimes(1);
+    expect(logged).toBe(1);
     expect(ran).toEqual(["after"]);
   });
 });
