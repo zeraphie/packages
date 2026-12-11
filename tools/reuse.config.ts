@@ -6,6 +6,7 @@ const API_READER = "packages/api-reader";
 const PASSWORD_GEN = "packages/z-password-gen";
 const BROWSER_SNIFFER = "packages/z-browser-sniffer";
 const PJAX = "packages/z-pjax";
+const SOCIAL_LINKS = "packages/z-social-links";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -25,16 +26,39 @@ export default {
       `${PASSWORD_GEN}/src`,
       `${BROWSER_SNIFFER}/src`,
       `${PJAX}/src`,
+      `${SOCIAL_LINKS}/src`,
     ],
   },
   // Every package stands alone: what one takes from another it imports by the package's name.
   imports: [
-    { from: PAGE_TURNER, mayNotTake: [KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, PJAX] },
-    { from: KNOBS, mayNotTake: [PAGE_TURNER, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, PJAX] },
-    { from: API_READER, mayNotTake: [PAGE_TURNER, KNOBS, PASSWORD_GEN, BROWSER_SNIFFER, PJAX] },
-    { from: PASSWORD_GEN, mayNotTake: [PAGE_TURNER, KNOBS, API_READER, BROWSER_SNIFFER, PJAX] },
-    { from: BROWSER_SNIFFER, mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, PJAX] },
-    { from: PJAX, mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER] },
+    {
+      from: PAGE_TURNER,
+      mayNotTake: [KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, PJAX, SOCIAL_LINKS],
+    },
+    {
+      from: KNOBS,
+      mayNotTake: [PAGE_TURNER, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, PJAX, SOCIAL_LINKS],
+    },
+    {
+      from: API_READER,
+      mayNotTake: [PAGE_TURNER, KNOBS, PASSWORD_GEN, BROWSER_SNIFFER, PJAX, SOCIAL_LINKS],
+    },
+    {
+      from: PASSWORD_GEN,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, BROWSER_SNIFFER, PJAX, SOCIAL_LINKS],
+    },
+    {
+      from: BROWSER_SNIFFER,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, PJAX, SOCIAL_LINKS],
+    },
+    {
+      from: PJAX,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, SOCIAL_LINKS],
+    },
+    {
+      from: SOCIAL_LINKS,
+      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, BROWSER_SNIFFER, PJAX],
+    },
   ],
   table: [
     {

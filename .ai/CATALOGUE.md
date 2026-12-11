@@ -223,6 +223,35 @@ here first, then search the source, then write.
 - `PjaxReplace`: What is carried over from the page loaded, outside the container.
 - `PJAX`: Handles PJAX for a site: it uses pushstate and history to load only a portion of the page, lowering the requests a page makes and so speeding up the user's experience.
 
+## packages/z-social-links/src
+
+**packages/z-social-links/src/excerpt.ts** (packages/z-social-links)
+- `excerpt()`: Text cut to at most `length` characters, at the last space before then where it has one, with a stop at its end taken off; text that fits is kept whole.
+
+**packages/z-social-links/src/icons.ts**
+- `ICONS`: Each service's icon, as SVG markup.
+
+**packages/z-social-links/src/params.ts** (packages/z-social-links)
+- `SocialLinksOptions`: What a user of the social links sets: what is shared, and where to write or ring.
+- `SocialLinksParams`: What the links are made from, once the options' gaps are filled from the page.
+- `queryOf()`: An object's entries as a query: `?` and each key and its encoded value, joined by `&`; empty for none.
+- `shareUrl()`: Where a service's link goes: email and telephone take their address, every other its query.
+- `opensInPopup()`: Whether a service's link opens in a popup: every one but print, email and telephone.
+
+**packages/z-social-links/src/popup.ts** (packages/z-social-links)
+- `POPUP_SIZE`: The popup's size.
+- `ScreenRoom`: The part of the screen the popup is placed by.
+- `popupFeatures()`: The popup's features, as `window.open` takes them: its size and place, and no bars.
+
+**packages/z-social-links/src/services.ts** (packages/z-social-links)
+- `SocialLinksServiceName`: The services a page can be shared to, by the name each one's link is given as its class.
+- `SocialLinksService`: One service: where its link goes, and whether and where it is drawn.
+- `startingServices()`: The services, each as it starts: enabled and ordered as in 2.0.
+- `servicesToDraw()`: The enabled services, in the order they are drawn: lowest `order` first, ties as listed.
+
+**packages/z-social-links/src/social-links.ts**
+- `SocialLinks`: Draws links that share a page to social sites, by email or telephone, or print it.
+
 ## src/utils
 
 **src/utils/base-url.ts** (src/components, src/molecules, src/pages)

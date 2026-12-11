@@ -1,0 +1,63 @@
+/* The example's own page: its colours and type, the links as a row of round buttons. */
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #1d1f27;
+  color: #e6e6ef;
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+p a {
+  color: inherit;
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+/* The icons come at the size they were drawn; each is held to the button. */
+.share a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e6e6ef;
+}
+
+.share a:hover,
+.share a:focus-visible {
+  background: #ffffff;
+}
+
+.share svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hrefs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.hrefs b {
+  display: inline-block;
+  min-width: 10ch;
+  font-weight: 600;
+}
