@@ -36,19 +36,6 @@
         "vite": "^8.4.1",
       },
     },
-    "packages/password-gen": {
-      "name": "z-password-gen",
-      "version": "1.0.3",
-      "devDependencies": {
-        "@types/react": "^19.3.3",
-        "@types/react-dom": "^19.3.0",
-        "lit": "^3.3.3",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1",
-        "vite": "^8.4.1",
-        "z-internal-knobs": "workspace:*",
-      },
-    },
     "packages/z-page-turner": {
       "name": "z-page-turner",
       "version": "0.1.0",
@@ -60,6 +47,19 @@
         "react-dom": "^19.3.1",
         "vite": "^8.4.1",
         "z-internal-api-reader": "workspace:*",
+        "z-internal-knobs": "workspace:*",
+      },
+    },
+    "packages/z-password-gen": {
+      "name": "z-password-gen",
+      "version": "1.0.3",
+      "devDependencies": {
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "lit": "^3.3.3",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
       },
     },
@@ -826,7 +826,7 @@
 
     "z-page-turner": ["z-page-turner@workspace:packages/z-page-turner"],
 
-    "z-password-gen": ["z-password-gen@workspace:packages/password-gen"],
+    "z-password-gen": ["z-password-gen@workspace:packages/z-password-gen"],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 

@@ -3,7 +3,7 @@ import type { ReuseConfig } from "./reuse.js";
 const PAGE_TURNER = "packages/z-page-turner";
 const KNOBS = "packages/knobs";
 const API_READER = "packages/api-reader";
-const PASSWORD_GEN = "packages/password-gen";
+const PASSWORD_GEN = "packages/z-password-gen";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {

@@ -111,27 +111,6 @@ here first, then search the source, then write.
 - `summaryOf()`: What a group shows beside its name: nothing while it is open; shut, its own wording if it gives one, or else its values in order, with a number's unit, a choice's option label and a toggle as on or off, and how many lines its log holds.
 - `heardWith()`: A log's lines with a new one heard: newest first, and no more than it keeps.
 
-## packages/password-gen/src
-
-**packages/password-gen/src/options.ts**
-- `PasswordGenOptions`: What a user of the password generator sets.
-- `MINIMUM_LENGTH`: The fewest characters a password may have.
-- `DEFAULT_OPTIONS`: The options a password generator starts with.
-
-**packages/password-gen/src/password-gen.ts** (packages/password-gen)
-- `PasswordGen`: Makes cryptographically strong passwords: each character drawn at random from a keyspace, the characters a password may hold.
-
-**packages/password-gen/src/random.ts** (packages/password-gen)
-- `RANDOM_LIMIT`: One more than the largest number a random byte holds: a keyspace is never this long or longer.
-- `RandomBytes`: What gives the random bytes: the browser's crypto, or a test's own.
-- `randomInteger()`: A cryptographically strong random whole number from `min` to `max`, both included.
-
-**packages/password-gen/src/sets.ts** (packages/password-gen)
-- `PasswordGenSetLetter`: The letter that names a character set: lowercase, uppercase, numbers, special characters, whitespace.
-- `CHARACTER_SETS`: The characters each set holds, by the letter that names it.
-- `isSetLetter()`: Whether a letter names one of the character sets.
-- `keyspaceOf()`: The keyspace a string of set letters makes: each named set's characters once, in the order named.
-
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**
@@ -231,6 +210,27 @@ here first, then search the source, then write.
 - `WHEEL_REST`: A wheel turns once per notch: what comes within this many milliseconds is the same notch.
 - `WHEEL_LEAST`: The least a wheel must move to count, so a resting trackpad turns nothing.
 - `scrollsFurther()`: Whether something under a wheel event, inside an element, still scrolls the way the wheel is going: a page that scrolls inside itself, short of its end.
+
+## packages/z-password-gen/src
+
+**packages/z-password-gen/src/options.ts**
+- `PasswordGenOptions`: What a user of the password generator sets.
+- `MINIMUM_LENGTH`: The fewest characters a password may have.
+- `DEFAULT_OPTIONS`: The options a password generator starts with.
+
+**packages/z-password-gen/src/password-gen.ts** (packages/z-password-gen)
+- `PasswordGen`: Makes cryptographically strong passwords: each character drawn at random from a keyspace, the characters a password may hold.
+
+**packages/z-password-gen/src/random.ts** (packages/z-password-gen)
+- `RANDOM_LIMIT`: One more than the largest number a random byte holds: a keyspace is never this long or longer.
+- `RandomBytes`: What gives the random bytes: the browser's crypto, or a test's own.
+- `randomInteger()`: A cryptographically strong random whole number from `min` to `max`, both included.
+
+**packages/z-password-gen/src/sets.ts** (packages/z-password-gen)
+- `PasswordGenSetLetter`: The letter that names a character set: lowercase, uppercase, numbers, special characters, whitespace.
+- `CHARACTER_SETS`: The characters each set holds, by the letter that names it.
+- `isSetLetter()`: Whether a letter names one of the character sets.
+- `keyspaceOf()`: The keyspace a string of set letters makes: each named set's characters once, in the order named.
 
 ## src/utils
 
