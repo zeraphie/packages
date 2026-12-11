@@ -6,7 +6,7 @@
  */
 
 /** Reads a browser and its major version from a user agent string. */
-export class BrowserSniffer {
+export default class BrowserSniffer {
   /** Finds a browser's name and major version in a user agent string. */
   static get browserRegex(): RegExp {
     return /(opera|chrome|safari|firefox|msie|trident(?=\/))\/?\s*(\d+)/i;
@@ -32,15 +32,20 @@ export class BrowserSniffer {
     return /version\/(\d+)/i;
   }
 
+  /** This browser's user agent string. */
+  static get ua(): string {
+    return navigator.userAgent;
+  }
+
   /**
    * The user agent string read.
    *
-   * @default navigator.userAgent
+   * @default BrowserSniffer.ua
    */
   readonly userAgent: string;
 
   /** @param userAgent The user agent string to read; this browser's when none is given. */
-  constructor(userAgent: string = navigator.userAgent) {
+  constructor(userAgent: string = BrowserSniffer.ua) {
     this.userAgent = userAgent;
   }
 

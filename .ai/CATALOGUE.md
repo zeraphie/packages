@@ -132,11 +132,6 @@ here first, then search the source, then write.
 - `isSetLetter()`: Whether a letter names one of the character sets.
 - `keyspaceOf()`: The keyspace a string of set letters makes: each named set's characters once, in the order named.
 
-## packages/z-browser-sniffer/src
-
-**packages/z-browser-sniffer/src/browser-sniffer.ts**
-- `BrowserSniffer`: Reads a browser and its major version from a user agent string.
-
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**

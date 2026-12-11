@@ -9,7 +9,7 @@ import { runExample } from "z-internal-knobs";
 import { startDemo } from "../shared/demo.js";
 import { readingOf } from "../shared/reading.js";
 // #region snippet
-import { BrowserSniffer } from "../../src/index.js";
+import BrowserSniffer from "../../src/index.js";
 
 // #endregion
 

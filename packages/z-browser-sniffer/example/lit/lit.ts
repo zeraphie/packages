@@ -12,7 +12,7 @@ import { startDemo } from "../shared/demo.js";
 import { readingOf } from "../shared/reading.js";
 import readingCss from "../shared/reading.css?inline";
 // #region snippet
-import { BrowserSniffer } from "../../src/index.js";
+import BrowserSniffer from "../../src/index.js";
 
 // #endregion
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { BrowserSniffer } from "../src/index.js";
+import BrowserSniffer from "../src/index.js";
 
 /** User agent strings as each browser sends them, and what the sniffer reads from them. */
 const AGENTS = [
@@ -64,5 +64,13 @@ describe("matching", () => {
   test("takes a pattern", () => {
     expect(sniffer.matchVersion("^1[0-9]{2}$")).toBe(true);
     expect(sniffer.matchName("chrome|safari")).toBe(false);
+  });
+});
+
+describe("this browser", () => {
+  test("is read when no user agent is given", () => {
+    const sniffer = new BrowserSniffer();
+    expect(sniffer.userAgent).toBe(BrowserSniffer.ua);
+    expect(BrowserSniffer.ua).toBe(navigator.userAgent);
   });
 });

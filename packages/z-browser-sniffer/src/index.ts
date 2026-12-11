@@ -1,1 +1,1 @@
-export { BrowserSniffer } from "./browser-sniffer.js";
+export { default, default as BrowserSniffer } from "./browser-sniffer.js";
