@@ -11,6 +11,8 @@ export default {
   sources: ["packages", "src"],
   // The explorer's pages are Astro files, so they are read beside the TypeScript.
   pattern: "**/*.{ts,tsx,astro}",
+  // The one build every package runs sits in tools, so it is read beside them.
+  files: ["tools/build-package.ts"],
   // Each package's source is offered, so a session sees what is already written before it writes.
   catalogue: { offered: [`${PAGE_TURNER}/src`, `${KNOBS}/src`, `${API_READER}/src`] },
   // Every package stands alone: what one takes from another it imports by the package's name.
@@ -20,6 +22,12 @@ export default {
     { from: API_READER, mayNotTake: [PAGE_TURNER, KNOBS] },
   ],
   table: [
+    {
+      what: "a package's bundle built by hand",
+      pattern: /Bun\.build\(/u,
+      home: "tools/build-package.ts",
+      instead: "its build script running tools/build-package.ts",
+    },
     {
       what: "the site's base path read by hand",
       pattern: /import\.meta\.env\.BASE_URL/u,
