@@ -79,6 +79,7 @@ unprompted.**
   table for every package
 - `.ai/CATALOGUE.md`: what's shared, written by `bun run catalogue`
 - `tsconfig.base.json`: the compiler options every package extends
+- `tools/build-package.ts`: the bundle every package's `build` script runs, before `tsc` writes its types
 - `src/content.config.ts`: the site's content, each package's docs pages
 - `packages/<name>/docs/`: a package's docs pages, Markdown
 - `.plan/`: local-only research, ADRs and plans (gitignored)
