@@ -11,7 +11,7 @@ import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 // #region snippet
-import { PasswordGen } from "../../src/index.js";
+import PasswordGen from "../../src/index.js";
 
 // #endregion
 
@@ -20,7 +20,7 @@ export function Password(): ReactElement {
   const knobs = useRef<HTMLDivElement>(null);
   const [isBare] = useState(markBare);
   // #region snippet
-  const [generator] = useState(() => new PasswordGen({ length: 16, sets: "luns" }));
+  const [generator] = useState(() => new PasswordGen().setLength(16).generateKeyspace("luns"));
   const output = useRef<HTMLOutputElement>(null);
 
   useLayoutEffect(() => {
