@@ -16,7 +16,7 @@
     }
   },
   "scripts": {
-    "build": "bun run build.ts && tsc -p tsconfig.build.json",
+    "build": "bun run ../../tools/build-package.ts && tsc -p tsconfig.build.json",
     "example": "vite example",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p example/tsconfig.json",
     "test": "bun test"

@@ -5,7 +5,7 @@ description = "Build z-page-turner to dist: the bundle, then its types"
 run = "bun run build"
 sources = [
   "src/**/*.ts",
-  "build.ts",
+  "../../tools/build-package.ts",
   "tsconfig.json",
   "tsconfig.build.json",
   "../../tsconfig.base.json",
