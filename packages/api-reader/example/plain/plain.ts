@@ -3,10 +3,10 @@
  *
  * The reader runs at build time, so this page shows models it read then,
  * from `lamp.json`: the lamp, once for every set of tags the toggles keep.
- * The source sits on top; the Code tab shows what the reader's helpers give
- * for it, and the Preview tab the same as tables. Both blocks of code were
- * coloured when the snapshot was written. Stopping the example
- * takes the panel away and empties the page.
+ * The source sits on top, coloured when the snapshot was written; the Code
+ * tab shows what the reader's helpers give for it as a tree that folds, and
+ * the Preview tab the same as tables. Stopping the example takes the panel
+ * away and empties the page.
  */
 
 import { HpCode } from "@hexpunk/core";
@@ -18,6 +18,8 @@ import type { ColouredBlocks } from "../write-snapshot.js";
 import snapshot from "./lamp.json";
 import { colouredFrom } from "./lines.js";
 import { keyOf, TAG_KINDS, withTags, type TagKind } from "./source.js";
+import { drawTree } from "./tree-view.js";
+import { pathOf } from "./tree.js";
 import { lampOutput, lampTables, type ViewTable } from "./view.js";
 
 /** An element the example's page must hold. */
@@ -70,6 +72,13 @@ runExample(() => {
   const models = snapshot.models as Record<string, ApiModel>;
   const coloured = snapshot.coloured as Record<string, ColouredBlocks>;
   const kept = new Set<TagKind>(TAG_KINDS);
+  // What is open in the tree: each helper's output and the first row of the first, to start with.
+  const allKept = models[keyOf(TAG_KINDS)];
+  const calls = allKept === undefined ? [] : Object.keys(lampOutput(allKept));
+  const open = new Set<string>(calls.map((call) => pathOf([call])));
+  if (calls[0] !== undefined) {
+    open.add(pathOf([calls[0], "0"]));
+  }
 
   /** Draws the source, the output and the tables for the tags kept now. */
   function draw(): void {
@@ -80,13 +89,10 @@ runExample(() => {
       throw new Error(`lamp.json holds no model for "${keyOf(keptNow)}"; run bun run snapshot.`);
     }
     const sourceText = withTags(snapshot.source, keptNow);
-    const outputText = JSON.stringify(lampOutput(model), null, 2);
     source.replaceChildren(
       colouredBlock(sourceText, "typescript", colouredFrom(snapshot.lines, blocks.source))
     );
-    output.replaceChildren(
-      colouredBlock(outputText, "json", colouredFrom(snapshot.lines, blocks.output))
-    );
+    output.replaceChildren(drawTree(lampOutput(model), open));
     preview.replaceChildren(...lampTables(model).map(drawTable));
   }
 

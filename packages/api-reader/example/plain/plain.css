@@ -1,4 +1,4 @@
-/* The example's own page: its type and colours, the source, the tabs and their tables, and the panel beside it. */
+/* The example's own page: its type and colours, the source, the tabs with their tree and tables, and the panel beside it. */
 body {
   margin: 0;
   padding: 24px;
@@ -42,10 +42,151 @@ a {
   margin-top: 20px;
 }
 
-#output hp-code,
+/* The tabs' panels start right under the tabs, with none of the room hp-tabs leaves there. */
+.read hp-tabs::part(list) {
+  margin-bottom: 0;
+}
+
 #source hp-code {
   max-height: 420px;
   overflow: auto;
+}
+
+/* The tree: drawn like hp-code, from hexpunk's tokens, with a bar of buttons under it. */
+.tree-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tree-bar button {
+  padding: 6px 12px;
+  border: 1px solid var(--hp-outline-variant);
+  background: var(--hp-surface-container-low);
+  color: var(--hp-on-primary-container);
+  font: var(--hp-typo-label-md-font-weight, 600) 13px/1.2 var(--hp-typo-label-md-font-family);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.tree-bar button:hover {
+  border-color: var(--hp-outline);
+  color: var(--hp-on-surface);
+}
+
+.tree-rows {
+  box-sizing: border-box;
+  height: 420px;
+  overflow: auto;
+  padding: 8px 0;
+  border: 1px solid var(--hp-outline-faint);
+  background: var(--hp-surface-container-lowest);
+  color: var(--hp-on-surface);
+  font-family: var(--hp-typo-mono-sm-font-family);
+  font-size: var(--hp-typo-mono-sm-font-size);
+  font-weight: var(--hp-typo-mono-sm-font-weight);
+  line-height: var(--hp-typo-mono-sm-line-height);
+  white-space: pre;
+}
+
+.tree-row {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0 16px 0 8px;
+}
+
+.tree-row:hover {
+  background: var(--hp-surface-container);
+}
+
+/* A guide down each level a row sits inside. */
+.tree-indent {
+  flex: none;
+  width: calc(var(--depth) * 16px);
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 7px,
+    var(--hp-outline-variant) 7px 8px,
+    transparent 8px 16px
+  );
+}
+
+.tree-fold {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hp-on-surface-variant);
+  font: inherit;
+}
+
+button.tree-fold {
+  cursor: pointer;
+}
+
+/* The chevron: two sides of a square, turned to point right when shut and down when open. */
+button.tree-fold::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 0 auto;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateX(-1px) rotate(45deg);
+  transition: transform 150ms;
+}
+
+button.tree-fold[aria-expanded="true"]::before {
+  transform: translateY(-1px) rotate(135deg);
+}
+
+button.tree-fold:hover {
+  color: var(--hp-primary-bright);
+}
+
+.tree-bar button:focus-visible,
+button.tree-fold:focus-visible {
+  outline: 1px solid var(--hp-focus-ring);
+  outline-offset: -1px;
+}
+
+.tree-key {
+  color: var(--hp-tertiary);
+}
+
+.tree-string {
+  color: var(--hp-secondary);
+}
+
+.tree-number,
+.tree-boolean,
+.tree-null {
+  color: var(--hp-warn);
+}
+
+.tree-bracket,
+.tree-mark,
+.tree-preview {
+  color: var(--hp-on-surface-variant);
+}
+
+.tree-count {
+  color: var(--hp-on-surface-variant);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.tree-fold::before {
+    transition: none;
+  }
 }
 
 #preview table {
