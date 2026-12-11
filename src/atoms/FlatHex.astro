@@ -1,0 +1,120 @@
+---
+/**
+ * ─ A flat-top hex ─
+ *
+ * A hex with a point to its left and right, holding a few words, one to
+ * a line: a link when it has somewhere to go, or else a button. Its edge
+ * is the outline's colour, or the picked colour when it is marked
+ * data-picked; marked data-faded it steps back. Its size comes from
+ * --flat-hex-radius, from its centre to a point.
+ */
+
+/** The hex's words, where it goes if it is a link, and any attributes for its element. */
+interface Props {
+  label: string;
+  href?: string | undefined;
+  [attribute: string]: unknown;
+}
+
+const { label, href, ...attributes } = Astro.props;
+const Tag = href === undefined ? "button" : "a";
+const words = label.split(" ");
+---
+
+<Tag class="flat-hex" href={href} type={href === undefined ? "button" : undefined} {...attributes}>
+  <span class="edge" aria-hidden="true"></span>
+  <span class="fill" aria-hidden="true"></span>
+  <span class="words">
+    {
+      words.map((word, at) => (
+        <>
+          {at > 0 && " "}
+          <span>{word}</span>
+        </>
+      ))
+    }
+  </span>
+</Tag>
+
+<style>
+  /* A flat-top hex is two radii wide and √3 radii tall. */
+  .flat-hex {
+    --flat-hex-edge: var(--hp-primary);
+    --flat-hex-fill: var(--hp-surface);
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: calc(2 * var(--flat-hex-radius, 64px));
+    height: calc(1.7321 * var(--flat-hex-radius, 64px));
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    letter-spacing: normal;
+    text-decoration: none;
+    text-transform: none;
+    cursor: pointer;
+  }
+
+  .flat-hex[hidden] {
+    display: none;
+  }
+
+  .flat-hex[data-picked] {
+    --flat-hex-edge: var(--hp-secondary);
+    --flat-hex-fill: color-mix(in srgb, var(--hp-secondary) 15%, var(--hp-surface));
+  }
+
+  .flat-hex[data-faded] {
+    opacity: 0.35;
+  }
+
+  .flat-hex:hover {
+    filter: brightness(1.2);
+  }
+
+  .flat-hex:focus-visible {
+    outline: 2px solid var(--hp-on-surface);
+    outline-offset: 2px;
+  }
+
+  .edge,
+  .fill,
+  .words {
+    grid-area: 1 / 1;
+  }
+
+  /* The shape is cut on the layers inside, so the focus outline round the hex's box is not cut. */
+  .edge,
+  .fill {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  }
+
+  .edge {
+    width: 100%;
+    height: 100%;
+    background: var(--flat-hex-edge);
+  }
+
+  .fill {
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    background: var(--flat-hex-fill);
+  }
+
+  /* A cut layer paints over what is not positioned, so the words are, to stay on top. */
+  .words {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+</style>

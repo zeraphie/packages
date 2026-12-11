@@ -1,461 +1,361 @@
 ---
 /**
- * ─ The explorer's home: the bench ─
+ * ─ The explorer's home ─
  *
- * The repo's packages ringed round a Packages anchor in the middle of
- * hexpunk's grid, a hex world the camera starts fitted to. Picking one
- * dims the others and mounts its Examples and Docs clusters further out,
- * each tethered to it, a cell for each example or docs page round the
- * cluster's centre, each a link to its page, and the camera eases out to
- * take them in, as izelya.me opens a category. A cluster with nothing in
- * it is left out. Picking it again, or the anchor, puts it back. Nothing
- * is picked when the page loads, and nothing is kept. Without scripts the
- * examples and docs pages are a plain list.
+ * The repo read left to right in four levels of flat-top hexes: Packages
+ * and Internal, the packages of the picked one, Examples and Docs, and
+ * the pages of the picked one. The first and third are pairs; the second
+ * and fourth are wheels that show the picked item and its neighbours. A
+ * curve runs from each picked hex to the hexes of the next level. A path
+ * is always picked, from the first package to its first page. Clicking a
+ * hex picks it; the arrow keys move between levels and along one, Enter
+ * opens the picked page, and Escape steps back a level. A page's hex is
+ * a link. The page is drawn as it starts at build time, so it shows
+ * before its script runs; without scripts it is a plain list.
  */
 
-import InternalMark from "../atoms/InternalMark.astro";
+import FlatHex from "../atoms/FlatHex.astro";
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
-import {
-  ANCHOR,
-  docsCluster,
-  examplesCluster,
-  packageCells,
-  type AxialCell,
-  type BenchCluster,
-} from "../utils/bench-lattice.js";
 import { docPagesOfSite } from "../utils/docs/collection.js";
 import { docLinks } from "../utils/docs/links.js";
 import { exampleLinks } from "../utils/example-links.js";
+import {
+  hexKey,
+  HOME_RADIUS,
+  homeDrawing,
+  homeMiddle,
+  placeOf,
+} from "../utils/home/drawing.js";
+import type { Level } from "../utils/home/levels.js";
+import { type HomeGroup, startingPicks } from "../utils/home/picks.js";
+import type { Section } from "../utils/home/sections.js";
+import { tetherBetween, tetherPath } from "../utils/home/tether.js";
 import { PACKAGES } from "../utils/repo.js";
+import { DOCS, EXAMPLES, INTERNAL } from "../utils/sidebar-tree.js";
 
-/** A link a cluster's cell leads to: its words and its path from the site's base. */
-interface ClusterLink {
-  readonly label: string;
-  readonly path: string;
-}
-
-/** One of a package's clusters as the page draws it: its kind, its centre, and its places in hexpunk's order. */
-interface DrawnCluster {
-  readonly kind: "examples" | "docs";
-  readonly title: string;
-  readonly count: number;
-  readonly centre: AxialCell;
-  readonly members: (ClusterLink | undefined)[];
-}
-
-/** A cluster to draw, or none when it has no links: hexpunk's cluster places its children by their order, so each place up to the last a link takes holds the next link, or an empty one where a link would face the package. */
-function drawn(
-  kind: DrawnCluster["kind"],
-  title: string,
-  links: readonly ClusterLink[],
-  cluster: BenchCluster | undefined
-): DrawnCluster[] {
-  if (cluster === undefined || links.length === 0) {
-    return [];
-  }
-  const { centre, places } = cluster;
-  const members = Array.from({ length: Math.max(0, ...places) }, (_, at) =>
-    places.includes(at + 1) ? links[places.indexOf(at + 1)] : undefined
-  );
-  return [{ kind, title, count: links.length, centre, members }];
-}
-
-const cells = packageCells(PACKAGES.length);
 const docs = await docPagesOfSite();
-const bench = PACKAGES.map((found, at) => {
-  const cell = cells[at] ?? ANCHOR;
-  const links = exampleLinks(found);
-  const pages = docLinks(docs.get(found.folder) ?? []);
-  const examples =
-    links.length > 0 ? examplesCluster(cell, cells, links.length) : undefined;
-  const docsAt =
-    pages.length > 0 ? docsCluster(cell, cells, examples, pages.length) : undefined;
-  const clusters = [
-    ...drawn("examples", "Examples", links, examples),
-    ...drawn("docs", "Docs", pages, docsAt),
-  ];
-  return { found, cell, links, pages, clusters };
-});
+const shown = [
+  { label: "Packages", packages: PACKAGES.filter((found) => !found.isPrivate) },
+  { label: INTERNAL, packages: PACKAGES.filter((found) => found.isPrivate) },
+]
+  .filter((group) => group.packages.length > 0)
+  .map((group) => ({
+    label: group.label,
+    packages: group.packages.map((found) => ({
+      found,
+      sections: [
+        { kind: "examples" as Section, label: EXAMPLES, links: exampleLinks(found) },
+        { kind: "docs" as Section, label: DOCS, links: docLinks(docs.get(found.folder) ?? []) },
+      ].filter((section) => section.links.length > 0),
+    })),
+  }));
 
-/** How a package's cell reads aloud: its name, and how many examples and docs pages it has. */
-function spokenOf(name: string, examples: number, pages: number): string {
-  const examplesWords = `${examples} ${examples === 1 ? "example" : "examples"}`;
-  const pagesWords = `${pages} ${pages === 1 ? "docs page" : "docs pages"}`;
-  return `${name}, ${examplesWords}, ${pagesWords}`;
+// The same tree as the page's script reads it: only how many of each there are.
+const groups: HomeGroup[] = shown.map((group) => ({
+  packages: group.packages.map(({ sections }) => ({
+    sections: sections.map(({ kind, links }) => ({ kind, pages: links.length })),
+  })),
+}));
+const drawing = homeDrawing(groups, startingPicks(groups));
+const drawnByKey = new Map(drawing.hexes.map((hex) => [hex.key, hex]));
+
+/** A hex's attributes as the page starts: its level and place for the script, and where it sits if it is on show. */
+function hexAttributes(level: Level, at: number | Section, key: string): Record<string, unknown> {
+  const hex = drawnByKey.get(key);
+  const place = hex === undefined ? undefined : placeOf(hex.cell, HOME_RADIUS);
+  return {
+    "data-key": key,
+    "data-level": level,
+    "data-at": at,
+    hidden: hex === undefined,
+    style: place === undefined ? undefined : `--x: ${place.x}; --y: ${place.y}`,
+    "data-picked": hex?.isPicked === true ? "" : undefined,
+    "data-faded": hex?.isFaded === true ? "" : undefined,
+    "aria-pressed": level === "page" ? undefined : String(hex?.isPicked === true),
+  };
 }
+
+const middle = homeMiddle(HOME_RADIUS);
+const tethers = drawing.tethers
+  .map((tether) => ({ ...tether, curve: tetherBetween(tether.from, tether.to, HOME_RADIUS) }))
+  // The picked path is drawn last, over the rest.
+  .sort((a, b) => Number(a.isPicked) - Number(b.isPicked));
 ---
 
 <Layout title="Packages" isSidebarOver>
-  <main class="bench" data-bench>
-    <h1 id="bench-title">Packages</h1>
-    <hp-grid class="world" role="group" aria-labelledby="bench-title">
-      <hp-cell
-        class="anchor"
-        id="bench-anchor"
-        variant="anchor"
-        filled
-        size="sm"
-        role="button"
-        tabindex="0"
-        aria-label="Packages"
-        q={ANCHOR.q}
-        r={ANCHOR.r}
-      >
-        <span class="stack">
-          <span class="fit">Packages</span>
-          <span class="count">{PACKAGES.length}</span>
-        </span>
-      </hp-cell>
+  <main class="home" data-home data-groups={JSON.stringify(groups)}>
+    <h1>Packages</h1>
+    <ul>
       {
-        bench.map(({ found, cell, links, pages }) => (
-          <hp-cell
-            class="package"
-            id={`package-${found.folder}`}
-            variant="anchor"
-            size="sm"
-            role="button"
-            tabindex="0"
-            aria-pressed="false"
-            aria-label={spokenOf(found.name, links.length, pages.length)}
-            data-clusters={`clusters-${found.folder}`}
-            q={cell.q}
-            r={cell.r}
-          >
-            <span class="stack">
-              <span class="fit">{found.name}</span>
-              <span class="detail fit">
-                {found.isPrivate && <InternalMark />}
-                {found.version !== undefined && <span class="version">{found.version}</span>}
-              </span>
-            </span>
-          </hp-cell>
+        shown.map((group, groupAt) => (
+          <li>
+            <FlatHex label={group.label} {...hexAttributes("group", groupAt, hexKey(groupAt))} />
+            <ul>
+              {group.packages.map(({ found, sections }, packageAt) => (
+                <li>
+                  <FlatHex
+                    label={found.title}
+                    {...hexAttributes("package", packageAt, hexKey(groupAt, packageAt))}
+                  />
+                  <ul>
+                    {sections.map(({ kind, label, links }) => (
+                      <li>
+                        <FlatHex
+                          label={label}
+                          {...hexAttributes("section", kind, hexKey(groupAt, packageAt, kind))}
+                        />
+                        <ul>
+                          {links.map((link, pageAt) => (
+                            <li>
+                              <FlatHex
+                                label={link.label}
+                                href={`${BASE_URL}${link.path}`}
+                                {...hexAttributes(
+                                  "page",
+                                  pageAt,
+                                  hexKey(groupAt, packageAt, kind, pageAt)
+                                )}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </li>
         ))
       }
-    </hp-grid>
-    {
-      bench.map(({ found, clusters }) => (
-        <template id={`clusters-${found.folder}`}>
-          {clusters.map(({ kind, title, count, centre, members }) => (
-            <hp-cluster
-              class="cluster"
-              id={`${kind}-${found.folder}`}
-              layout="honeycomb"
-              size="sm"
-              drag-handle=":first-child"
-              q={centre.q}
-              r={centre.r}
-            >
-              <hp-cell variant="anchor" size="sm">
-                <span class="stack">
-                  <span class="fit">{title}</span>
-                  <span class="count">{count}</span>
-                </span>
-              </hp-cell>
-              {members.map((link) =>
-                link === undefined ? (
-                  <span class="gap" aria-hidden="true" />
-                ) : (
-                  <a class="member" href={`${BASE_URL}${link.path}`}>
-                    <hp-cell variant="secondary" size="sm">
-                      <span class="fit">{link.label}</span>
-                    </hp-cell>
-                  </a>
-                )
-              )}
-            </hp-cluster>
-          ))}
-          {clusters.map(({ kind }) => (
-            <hp-tether from={`#package-${found.folder}`} to={`#${kind}-${found.folder}`} directed />
-          ))}
-        </template>
-      ))
-    }
+    </ul>
+    <svg class="tethers" aria-hidden="true">
+      {
+        tethers.map(({ curve, isPicked }) => (
+          <path d={tetherPath(curve, middle)} data-picked={isPicked ? "" : undefined} />
+        ))
+      }
+      {
+        tethers.flatMap(({ curve, isPicked }) =>
+          [curve.start, curve.end].map((point) => (
+            <circle
+              cx={point.x - middle.x}
+              cy={point.y - middle.y}
+              r="4.5"
+              data-picked={isPicked ? "" : undefined}
+            />
+          ))
+        )
+      }
+    </svg>
     <noscript>
-      <ul class="plain">
-        {
-          bench.map(({ found, links, pages }) =>
-            [...links, ...pages].map((link) => (
-              <li>
-                <a href={`${BASE_URL}${link.path}`}>
-                  {found.name}: {link.label}
-                </a>
-              </li>
-            ))
-          )
+      <style is:inline>
+        /* Without scripts nothing can be picked, so the levels are a plain list of every page. */
+        .home {
+          height: auto !important;
+          overflow: visible !important;
+          padding: 88px 28px 28px;
         }
-      </ul>
+        .home ul {
+          display: block !important;
+          padding-left: 20px;
+        }
+        .home li {
+          display: list-item !important;
+        }
+        .home .flat-hex,
+        .home .flat-hex[hidden] {
+          display: inline !important;
+          position: static !important;
+          width: auto;
+          height: auto;
+          margin: 0 !important;
+          translate: none !important;
+          opacity: 1 !important;
+          cursor: auto;
+        }
+        .home .flat-hex .edge,
+        .home .flat-hex .fill,
+        .home .tethers {
+          display: none !important;
+        }
+        .home .flat-hex .words {
+          display: inline;
+          font-weight: 400;
+        }
+      </style>
     </noscript>
   </main>
 </Layout>
 
 <script>
-  import "@hexpunk/core/grid";
-  // hp-cluster is in hexpunk's wip entry, as izelya.me takes it.
-  import "@hexpunk/core/wip";
-  import { CLUSTER_PLACES, toPage } from "../utils/bench-lattice.js";
-  import { frameFor, type CameraFrame, type WorldBox } from "../utils/bench-camera.js";
+  import { hexKey, HOME_RADIUS, homeDrawing, homeMiddle, placeOf } from "../utils/home/drawing.js";
+  import { LEVELS, type Level } from "../utils/home/levels.js";
+  import {
+    type HomeGroup,
+    movedPick,
+    pickedLevels,
+    type Picks,
+    startingPicks,
+    withPick,
+  } from "../utils/home/picks.js";
+  import { tetherBetween, tetherPath } from "../utils/home/tether.js";
   import { onPageVisit } from "z-astro-helpers";
 
-  /** The part of hp-grid the bench drives: its camera, and its own way home. */
-  interface World extends HTMLElement {
-    jumpTo(target: { x: number; y: number }, zoom?: number): void;
-    flyTo(target: { x: number; y: number }, zoom?: number): void;
-  }
+  const SVG = "http://www.w3.org/2000/svg";
+  // The dot at each end of a tether, as the page draws it at build time.
+  const SOCKET_RADIUS = "4.5";
 
-  // A label is kept to this share of its cell's width, and no smaller than this many pixels, as
-  // izelya.me fits its own.
-  const LABEL_SHARE = 0.78;
-  const LABEL_LEAST = 5;
-  // How long the first framing may wait for the grid's engine before the bench shows anyway.
-  const FRAME_DEADLINE = 4000;
-  // izelya.me's cluster: its cells come in this far apart, it takes this long to go, and its
-  // tether quietens after this long.
-  const REVEAL_STAGGER = 55;
-  const CLOSE_TIME = 420;
-  const TETHER_QUIET = 1600;
-
-  /** A cell's box in the grid's world: hp-grid places each cell by --hp-x and --hp-y. */
-  function boxOf(cell: HTMLElement): WorldBox {
-    return {
-      x: Number.parseFloat(cell.style.getPropertyValue("--hp-x")) || 0,
-      y: Number.parseFloat(cell.style.getPropertyValue("--hp-y")) || 0,
-      width: cell.offsetWidth,
-      height: cell.offsetHeight,
-    };
-  }
-
-  /** The boxes a cluster's cells take in the world, each child at its place in the cluster, the empty ones left out; a cell's own box otherwise. */
-  function boxesOf(node: HTMLElement): WorldBox[] {
-    const centre = boxOf(node);
-    const cell = node.firstElementChild;
-    if (node.localName !== "hp-cluster" || !(cell instanceof HTMLElement)) {
-      return [centre];
-    }
-    // hp-cluster's own list of the cells it fills counts the empty places too.
-    const filled = [...node.children].flatMap((child, at) =>
-      child.classList.contains("gap") ? [] : [CLUSTER_PLACES[at] ?? CLUSTER_PLACES[0]!]
-    );
-    return filled.map((place) => {
-      const [x, y] = toPage(place);
-      return {
-        x: centre.x + x * cell.offsetWidth,
-        y: centre.y + y * cell.offsetWidth,
-        width: cell.offsetWidth,
-        height: cell.offsetHeight,
-      };
-    });
-  }
-
-  /** Shrinks each label until it sits inside its cell's safe band, measured on screen so zoom cancels out. */
-  function fitLabels(root: ParentNode): void {
-    for (const label of root.querySelectorAll<HTMLElement>(".fit")) {
-      label.style.fontSize = "";
-      const room = label.closest("hp-cell")?.getBoundingClientRect().width ?? 0;
-      // A cell not on screen yet has nothing to measure against; the next fit takes it.
-      if (room === 0) {
-        continue;
-      }
-      let size = Number.parseFloat(getComputedStyle(label).fontSize);
-      while (size > LABEL_LEAST && label.getBoundingClientRect().width > room * LABEL_SHARE) {
-        size -= 0.5;
-        label.style.fontSize = `${size}px`;
-      }
-    }
-  }
-
-  // The page swaps in and out under the router, so the bench is wired on every visit.
-  onPageVisit((signal) => {
-    const bench = document.querySelector<HTMLElement>("[data-bench]");
-    const world = bench?.querySelector<World>("hp-grid");
-    if (!bench || !world) {
+  /** The key of the hex picked at a level, if the level has one. */
+  function pickedKey(picks: Picks, level: Level): string | undefined {
+    if (picks[level] === undefined) {
       return undefined;
     }
-    // What the picked package brought out: its clusters and their tethers.
-    let shown: HTMLElement[] = [];
-    let picked: HTMLElement | undefined;
-    const anchor = world.querySelector<HTMLElement>(".anchor");
-    const packages = [...world.querySelectorAll<HTMLElement>(".package")];
-    const home = anchor === null ? packages : [anchor, ...packages];
+    const depth = LEVELS.indexOf(level);
+    return hexKey(
+      picks.group,
+      depth >= 1 ? picks.package : undefined,
+      depth >= 2 ? picks.section : undefined,
+      depth >= 3 ? picks.page : undefined
+    );
+  }
 
-    /** Where the camera belongs now: on the anchor and its packages, and the picked one's group with them. */
-    const frameNow = (): CameraFrame => {
-      const view = { width: world.clientWidth, height: world.clientHeight };
-      if (picked === undefined) {
-        return frameFor(home.map(boxOf), view, 1, anchor ? boxOf(anchor) : undefined);
-      }
-      const group = [...home, ...shown].filter((node) => node.hasAttribute("q"));
-      return frameFor(group.flatMap(boxesOf), view);
-    };
-    const go = (how: "jumpTo" | "flyTo"): void => {
-      const { x, y, zoom } = frameNow();
-      // A line this wide in the world is one pixel on screen at the zoom the camera goes to.
-      world.style.setProperty("--bench-hairline", `${1 / zoom}px`);
-      world[how]({ x, y }, zoom);
-    };
+  // The page swaps in and out under the router, so the home page is wired on every visit.
+  onPageVisit((signal) => {
+    const home = document.querySelector<HTMLElement>("[data-home]");
+    const wires = home?.querySelector<SVGSVGElement>(".tethers");
+    if (!home || !wires) {
+      return undefined;
+    }
+    const groups = JSON.parse(home.dataset["groups"] ?? "[]") as HomeGroup[];
+    const hexes = [...home.querySelectorAll<HTMLElement>("[data-key]")];
+    const middle = homeMiddle(HOME_RADIUS);
+    let picks = startingPicks(groups);
+    // The level the arrow keys move along.
+    let active: Level = "package";
 
-    const isStill = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Clusters that have closed, kept out of sight until the next pick takes them out.
-    let closed: HTMLElement[] = [];
-
-    /**
-     * Takes the picked package's clusters and tethers away: the tethers at once, the clusters as
-     * they close. The grid draws every tether afresh whenever its children change, so a closing
-     * cluster is not taken out on its own later, which would redraw the next package's tethers
-     * mid-flight: it leaves the grid's count now, and the DOM with the next change.
-     */
-    const putAway = (): void => {
-      for (const node of closed) {
-        node.remove();
-      }
-      closed = [];
-      for (const node of shown) {
-        if (node.localName !== "hp-cluster" || isStill()) {
-          node.remove();
-          continue;
+    /** Shows what is picked: each hex on show put in its place and marked, the rest hidden, and the tethers drawn afresh. */
+    const draw = (): void => {
+      const drawing = homeDrawing(groups, picks);
+      const drawn = new Map(drawing.hexes.map((hex) => [hex.key, hex]));
+      for (const element of hexes) {
+        const hex = drawn.get(element.dataset["key"] ?? "");
+        element.hidden = hex === undefined;
+        element.toggleAttribute("data-picked", hex?.isPicked === true);
+        element.toggleAttribute("data-faded", hex?.isFaded === true);
+        if (element.hasAttribute("aria-pressed")) {
+          element.setAttribute("aria-pressed", String(hex?.isPicked === true));
         }
-        // hp-grid leaves a child with this mark out of its occupants, so a closing cluster is in
-        // no tether's way.
-        node.setAttribute("data-hp-decoration", "");
-        node.classList.add("closing");
-        closed.push(node);
-        window.setTimeout(() => {
-          node.hidden = true;
-        }, CLOSE_TIME);
-      }
-      shown = [];
-    };
-
-    /** Picks a package, or none: its clusters come out beyond it, tethered, the rest dim, and the camera follows. */
-    const pick = (cell: HTMLElement | undefined): void => {
-      putAway();
-      picked = cell;
-      for (const each of packages) {
-        each.setAttribute("aria-pressed", String(each === cell));
-        each.toggleAttribute("filled", each === cell);
-      }
-      bench.toggleAttribute("data-picked", cell !== undefined);
-      const template = document.getElementById(cell?.dataset["clusters"] ?? "");
-      if (cell && template instanceof HTMLTemplateElement) {
-        const content = template.content.cloneNode(true) as DocumentFragment;
-        const clusters = [...content.querySelectorAll<HTMLElement>("hp-cluster")];
-        const tethers = [...content.querySelectorAll<HTMLElement>("hp-tether")];
-        // Each cluster's cells grow in a little after the one before, as izelya.me's clusters open.
-        for (const cluster of clusters) {
-          [...cluster.children]
-            .filter((child) => !child.classList.contains("gap"))
-            .forEach((child, index) => {
-              child.classList.add("reveal");
-              (child as HTMLElement).style.setProperty("--reveal-delay", `${index * REVEAL_STAGGER}ms`);
-            });
+        if (hex !== undefined) {
+          const place = placeOf(hex.cell, HOME_RADIUS);
+          element.style.setProperty("--x", String(place.x));
+          element.style.setProperty("--y", String(place.y));
         }
-        // Right after the package, so a keyboard reaches its examples, then its docs, next.
-        cell.after(...clusters);
-        world.append(...tethers);
-        shown = [...clusters, ...tethers];
-        window.setTimeout(() => {
-          for (const tether of tethers) {
-            tether.setAttribute("state", "idle");
-          }
-        }, TETHER_QUIET);
       }
-      // The grid places what came out on the frame after it arrives.
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          for (const node of shown) {
-            for (const child of node.querySelectorAll(":scope > .reveal")) {
-              child.classList.add("revealed");
-            }
-          }
-          go("flyTo");
-          fitLabels(world);
+      // The picked path is drawn last, over the rest.
+      const tethers = drawing.tethers
+        .map((tether) => ({
+          isPicked: tether.isPicked,
+          curve: tetherBetween(tether.from, tether.to, HOME_RADIUS),
+        }))
+        .sort((a, b) => Number(a.isPicked) - Number(b.isPicked));
+      const paths = tethers.map(({ curve, isPicked }) => {
+        const path = document.createElementNS(SVG, "path");
+        path.setAttribute("d", tetherPath(curve, middle));
+        path.toggleAttribute("data-picked", isPicked);
+        return path;
+      });
+      const sockets = tethers.flatMap(({ curve, isPicked }) =>
+        [curve.start, curve.end].map((point) => {
+          const socket = document.createElementNS(SVG, "circle");
+          socket.setAttribute("cx", String(point.x - middle.x));
+          socket.setAttribute("cy", String(point.y - middle.y));
+          socket.setAttribute("r", SOCKET_RADIUS);
+          socket.toggleAttribute("data-picked", isPicked);
+          return socket;
         })
       );
+      wires.replaceChildren(...paths, ...sockets);
     };
 
-    /** Picks a package, or puts it back when it is the one already picked; the anchor puts any back. */
-    const toggle = (cell: HTMLElement): void => {
-      pick(cell === picked || cell === anchor ? undefined : cell);
+    const elementAt = (level: Level): HTMLElement | undefined => {
+      const key = pickedKey(picks, level);
+      return hexes.find((element) => element.dataset["key"] === key);
     };
 
-    // A click the grid tells from a drag across its world.
-    world.addEventListener(
-      "hp-grid-activate",
-      (event) => {
-        const { element } = (event as CustomEvent<{ element: HTMLElement | null }>).detail;
-        if (element !== null && (element === anchor || element.classList.contains("package"))) {
-          toggle(element);
-        }
-      },
-      { signal }
-    );
-    world.addEventListener(
-      "keydown",
-      (event) => {
-        const cell = (event.target as Element).closest<HTMLElement>(".package, .anchor");
-        if (cell !== null && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          toggle(cell);
-        }
-      },
-      { signal }
-    );
-    // The grid's own recentre fits everything at no closer than life size; the bench's home is
-    // closer, so it follows the grid's flight with its own.
-    world.addEventListener(
+    /** Moves the keys to a level, where it has something picked, and the focus to its picked hex. */
+    const goTo = (level: Level | undefined): void => {
+      if (level === undefined || !pickedLevels(picks).includes(level)) {
+        return;
+      }
+      active = level;
+      elementAt(level)?.focus({ preventScroll: true });
+    };
+
+    home.addEventListener(
       "click",
       (event) => {
-        const isRecentre = event
-          .composedPath()
-          .some((node) => node instanceof Element && node.getAttribute("part") === "recenter");
-        if (isRecentre) {
-          queueMicrotask(() => go("flyTo"));
+        const element = (event.target as Element).closest<HTMLElement>("button[data-key]");
+        const level = element?.dataset["level"] as Level | undefined;
+        const at = element?.dataset["at"];
+        if (element === null || level === undefined || at === undefined) {
+          return;
+        }
+        picks = withPick(groups, picks, level, level === "section" ? (at as "examples" | "docs") : Number(at));
+        active = level;
+        draw();
+      },
+      { signal }
+    );
+    home.addEventListener(
+      "focusin",
+      (event) => {
+        const level = (event.target as Element).closest<HTMLElement>("[data-key]")?.dataset["level"];
+        if (level !== undefined) {
+          active = level as Level;
         }
       },
       { signal }
     );
-
-    // The camera can only be placed once the grid's engine is up: until then the bench stays
-    // hidden, so the first frame seen is the framed one.
-    const deadline = performance.now() + FRAME_DEADLINE;
-    const first = home[0];
-    const frameFirst = (): void => {
-      if (signal.aborted) {
-        return;
-      }
-      go("jumpTo");
-      const { zoom } = frameNow();
-      const isPlaced = first !== undefined && Math.abs(first.getBoundingClientRect().width - first.offsetWidth * zoom) < 1;
-      if (!isPlaced && performance.now() < deadline) {
-        window.setTimeout(frameFirst, 60);
-        return;
-      }
-      fitLabels(world);
-      bench.setAttribute("data-framed", "");
-    };
-    frameFirst();
-    // Late webfonts change a label's width, and a new window size changes the frame.
-    void document.fonts.ready.then(() => fitLabels(world));
-    const sizes = new ResizeObserver(() => {
-      if (bench.hasAttribute("data-framed")) {
-        go("jumpTo");
-      }
-    });
-    sizes.observe(world);
-    return () => sizes.disconnect();
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const target = event.target as Element;
+        const isOurs = target === document.body || home.contains(target);
+        if (!isOurs || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const levels = pickedLevels(picks);
+        const depth = levels.indexOf(active);
+        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+          picks = movedPick(groups, picks, active, event.key === "ArrowUp" ? -1 : 1);
+          draw();
+          goTo(active);
+        } else if (event.key === "ArrowLeft" || event.key === "Escape") {
+          goTo(levels[depth - 1]);
+        } else if (event.key === "ArrowRight") {
+          goTo(levels[depth + 1]);
+        } else if (event.key === "Enter" && !(target instanceof HTMLAnchorElement)) {
+          // A focused link opens itself; from anywhere else Enter opens the picked page.
+          elementAt("page")?.click();
+        } else {
+          return;
+        }
+        event.preventDefault();
+      },
+      { signal }
+    );
+    return undefined;
   });
 </script>
 
 <style>
-  .bench {
+  .home {
+    --flat-hex-radius: 64px;
     position: relative;
     height: 100dvh;
-  }
-
-  /* On the bench the grid draws the world, so the persisted backdrop steps out of sight. */
-  :global(:root:has([data-bench]) hp-background) {
-    visibility: hidden;
+    overflow: hidden;
   }
 
   /* The page's heading, for a screen reader: the site's Packages button already says it on screen. */
@@ -468,126 +368,62 @@ function spokenOf(name: string, examples: number, pages: number): string {
     white-space: nowrap;
   }
 
-  /* Hidden until the camera is placed, so the first frame seen is the framed one. hexpunk lifts
-     every element of its own while the pointer is over it; the world stays under the heading. */
-  .world {
-    position: relative;
-    z-index: 0;
-    height: 100%;
-    isolation: isolate;
-    opacity: 0;
-    transition: opacity var(--hp-duration-medium) var(--hp-ease-default);
+  /* The lists keep the levels in order for a reader; on screen each hex is placed on its own. */
+  ul,
+  li {
+    display: contents;
   }
 
-  .bench[data-framed] .world {
-    opacity: 1;
+  /* Each hex is put by its centre, counted from the page's middle. */
+  .home :global(.flat-hex) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: calc(-0.866 * var(--flat-hex-radius)) 0 0 calc(-1 * var(--flat-hex-radius));
+    translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+    transition:
+      translate 300ms ease,
+      opacity 300ms ease;
   }
 
-  /* A cell holds one label, kept on one line and shrunk to fit. */
-  .fit {
-    white-space: nowrap;
-  }
-
-  .stack {
-    display: grid;
-    justify-items: center;
-    gap: 0.4em;
-  }
-
-  /* hp-cell holds one label; a package's Internal mark and version sit small under its name. */
-  /* In the cell's own label colour for each state, which hexpunk sets: on the fill when it is filled. */
-  .detail {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    font-size: 5px;
-  }
-
-  /* The Internal mark at the detail's size, its line a hair on screen at the camera's zoom. The
-   * browser draws no border thinner than a pixel before the camera scales it, so the line is an
-   * inset shadow instead. */
-  .detail :global(.internal) {
-    border: 0;
-    box-shadow: inset 0 0 0 var(--bench-hairline, 1px) currentColor;
-    font-size: inherit;
-    color: var(--hp-cell-label-color);
-  }
-
-  .version,
-  .count {
-    font-family: var(--hp-typo-mono-sm-font-family);
-    font-size: var(--hp-typo-mono-sm-font-size);
-    letter-spacing: normal;
-    color: var(--hp-cell-label-color);
-  }
-
-  /* Trimmed to its figures, so its middle is theirs and lines up with the mark's capitals. */
-  .detail .version {
-    font-size: 1.2em;
-    line-height: 1;
-    text-box: trim-both cap alphabetic;
-  }
-
-  /* A link takes its cell's place in the cluster. */
-  .member {
-    display: flex;
-    text-decoration: none;
-  }
-
-  /* A place in the cluster left empty, so the examples sit away from the package: not seen, not
-     pressed, and not read. */
-  .cluster > :global(.gap) {
-    visibility: hidden;
+  /* The tethers lie over the hexes, from the same middle, and take no pointer. The script draws
+   * them afresh, so their styles reach elements the build never saw. */
+  .tethers {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
     pointer-events: none;
   }
 
-  /* izelya.me's cluster opening: each cell grows in from a quarter of its size, a beat apart,
-     and shrinks away as the cluster goes. */
-  .cluster > :global(.reveal) {
-    opacity: 0;
-    scale: 0.25;
-    transition:
-      scale 340ms cubic-bezier(0.2, 1.35, 0.35, 1),
-      opacity 240ms ease;
-    transition-delay: var(--reveal-delay, 0ms);
+  .tethers :global(path) {
+    fill: none;
+    stroke: var(--hp-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.7;
   }
 
-  .cluster > :global(.revealed) {
+  .tethers :global(path[data-picked]) {
+    stroke: var(--hp-secondary);
+    stroke-width: 4;
     opacity: 1;
-    scale: 1;
   }
 
-  .cluster:global(.closing) > :global(.reveal) {
-    opacity: 0;
-    scale: 0.25;
+  .tethers :global(circle) {
+    fill: var(--hp-surface);
+    stroke: var(--hp-primary);
+    stroke-width: 3;
   }
 
-  /* A closed cluster waits, out of sight, for the next pick to take it out. */
-  .cluster[hidden] {
-    display: none;
-  }
-
-  /* With a package picked, the others step back, still there to switch to. */
-  .package {
-    transition: opacity var(--hp-duration-fast) var(--hp-ease-default);
-  }
-
-  .bench[data-picked] .package[aria-pressed="false"] {
-    opacity: 0.55;
-  }
-
-  .plain {
-    position: absolute;
-    top: 64px;
-    left: 28px;
-    margin: 0;
-    padding-left: 20px;
+  .tethers :global(circle[data-picked]) {
+    stroke: var(--hp-secondary);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .world,
-    .package,
-    .cluster > :global(.reveal) {
+    .home :global(.flat-hex) {
       transition: none;
     }
   }

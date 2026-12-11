@@ -37,3 +37,13 @@ export function tetherBetween(from: HexCell, to: HexCell, radius: number): Tethe
     end,
   };
 }
+
+/**
+ * A tether as SVG path data, its points counted from an origin.
+ *
+ * @param origin - The world point the path's own 0, 0 stands at.
+ */
+export function tetherPath(tether: Tether, origin: Point): string {
+  const at = (point: Point): string => `${point.x - origin.x} ${point.y - origin.y}`;
+  return `M${at(tether.start)} C${at(tether.startHandle)} ${at(tether.endHandle)} ${at(tether.end)}`;
+}

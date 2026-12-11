@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import { leftPoint, rightPoint } from "../../../src/utils/home/lattice.js";
 import { pairCell, wheelPlaces } from "../../../src/utils/home/levels.js";
-import { tetherBetween } from "../../../src/utils/home/tether.js";
+import { tetherBetween, tetherPath } from "../../../src/utils/home/tether.js";
+import { COUNTS } from "./fixtures.js";
 
 const RADIUS = 64;
-const COUNTS = [1, 4, 12, 24];
 
 describe("a tether between two hexes", () => {
   test("runs from the first hex's right point to the second's left point", () => {
@@ -49,4 +49,12 @@ describe("a tether between two hexes", () => {
       }
     });
   }
+});
+
+describe("a tether as path data", () => {
+  test("is a move to its start and one cubic to its end, counted from the origin", () => {
+    const tether = tetherBetween({ column: 0, row: 0 }, { column: 2, row: 0 }, 64);
+    expect(tetherPath(tether, { x: 0, y: 0 })).toBe("M64 0 C124 0 68 0 128 0");
+    expect(tetherPath(tether, { x: 64, y: 10 })).toBe("M0 -10 C60 -10 4 -10 64 -10");
+  });
 });

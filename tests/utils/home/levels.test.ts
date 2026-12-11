@@ -9,8 +9,9 @@ import {
   wheelPlaces,
 } from "../../../src/utils/home/levels.js";
 
+import { COUNTS } from "./fixtures.js";
+
 const RADIUS = 64;
-const COUNTS = [1, 4, 12, 24];
 
 function key(cell: HexCell): string {
   return `${cell.column},${cell.row}`;

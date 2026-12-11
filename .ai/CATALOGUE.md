@@ -294,14 +294,6 @@ here first, then search the source, then write.
 **src/utils/base-url.ts** (src/components, src/molecules, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
-**src/utils/bench-lattice.ts** (src/pages)
-- `AxialCell`: A cell on hexpunk's pointy-top axial lattice.
-- `ANCHOR`: The cell in the middle, where the Packages anchor sits.
-- `packageCells()`: The cells the packages take round the anchor: its first ring, then the next, each going round clockwise from its right.
-- `BenchCluster`: Where one of a picked package's clusters sits: its centre, and the places in it its cells take.
-- `examplesCluster()`: Where a picked package's Examples cluster sits: out from the anchor the way the package lies, two cells past the outermost package, or as much further as keeps its filled cells clear of every package.
-- `docsCluster()`: Where a picked package's Docs cluster sits: out from the package on the side next round clockwise from its Examples cluster's, as near as keeps its filled cells clear of the anchor, every package and the Examples cluster's cells.
-
 **src/utils/docs/blocks.ts** (src/molecules)
 - `TableBlock`: An object type's table.
 - `BlockThrow`: What a member or function throws: the error's type where the tag names one, and when.
@@ -331,6 +323,27 @@ here first, then search the source, then write.
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
 
+**src/utils/home/drawing.ts** (src/pages)
+- `HOME_RADIUS`: The hexes' radius on the home page, in pixels: the design's.
+- `hexKey()`: The key of a hex's element: its place at each level down to its own, such as `0-2-docs-1` for the second docs page of the first group's third package.
+- `homeDrawing()`: The hexes and tethers on show for what is picked.
+- `homeMiddle()`: The middle of the four levels, which the home page puts at its own middle: halfway across them, on the wheels' centre row.
+- `placeOf()`: Where a cell's centre is from the home page's middle.
+
+**src/utils/home/levels.ts** (src/pages)
+- `Level`: A level of the home page, left to right: a group of packages, a package, its examples or its docs, a page.
+
+**src/utils/home/picks.ts** (src/pages)
+- `HomeGroup`: A group of packages as the home page holds it: Packages, or Internal.
+- `startingPicks()`: The picks a page starts with: the first group, its first package, that package's first section and its first page.
+
+**src/utils/home/sections.ts** (src/pages)
+- `Section`: One of a package's two sections.
+
+**src/utils/home/tether.ts** (src/pages)
+- `tetherBetween()`: The tether from one hex to another in a level to its right: from the first's right point to the second's left point, each handle reaching level toward the other end by half the gap.
+- `tetherPath()`: A tether as SVG path data, its points counted from an origin.
+
 **src/utils/knob-keys.ts** (src/pages)
 - `knobKeysOfExample()`: The knob keys one of a package's examples declares, each once.
 
@@ -345,7 +358,9 @@ here first, then search the source, then write.
 - `examplePagePath()`: The path of an example's `index.html` from the repo root, as EXAMPLE_PAGES holds it.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
 
-**src/utils/sidebar-tree.ts** (src/components)
+**src/utils/sidebar-tree.ts** (src/components, src/pages)
+- `EXAMPLES`: The label of the group that holds a package's examples.
+- `DOCS`: The label of the group that holds a package's docs pages.
 - `INTERNAL`: The label of the group that holds the internal packages.
 - `SidebarPackage`: A package as the sidebar holds it: its name, whether it starts open, and its groups.
 - `SidebarTree`: The sidebar's tree: the public packages, then the internal ones' group where there are any.
