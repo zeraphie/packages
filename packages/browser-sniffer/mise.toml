@@ -1,0 +1,17 @@
+# The package's own tasks, over its bun scripts. The root runs them across every package.
+
+[tasks.build]
+description = "Build z-browser-sniffer to dist: the bundle, then its types"
+run = "bun run build"
+sources = [
+  "src/**/*.ts",
+  "tsconfig.json",
+  "tsconfig.build.json",
+  "../../tools/build-package.ts",
+  "../../tsconfig.base.json",
+]
+outputs = ["dist/index.js", "dist/index.d.ts"]
+
+[tasks.test]
+description = "Run z-browser-sniffer's tests"
+run = "bun run test"

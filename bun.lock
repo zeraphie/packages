@@ -29,6 +29,19 @@
         "typescript": "7.1.1-rc",
       },
     },
+    "packages/browser-sniffer": {
+      "name": "z-browser-sniffer",
+      "version": "1.0.1",
+      "devDependencies": {
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "lit": "^3.3.3",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "vite": "^8.4.1",
+        "z-internal-knobs": "workspace:*",
+      },
+    },
     "packages/knobs": {
       "name": "z-internal-knobs",
       "version": "0.0.0",
@@ -806,6 +819,8 @@
     "yaml": ["yaml@2.9.1", "", { "bin": { "yaml": "bin.mjs" } }, "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw=="],
 
     "yocto-queue": ["yocto-queue@1.2.2", "", {}, "sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ=="],
+
+    "z-browser-sniffer": ["z-browser-sniffer@workspace:packages/browser-sniffer"],
 
     "z-internal-api-reader": ["z-internal-api-reader@workspace:packages/api-reader"],
 

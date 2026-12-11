@@ -41,6 +41,11 @@ here first, then search the source, then write.
 - `TableRow`: One row of a type's table.
 - `typeTable()`: The table for an exported object type: a row per field, each group's own fields after it.
 
+## packages/browser-sniffer/src
+
+**packages/browser-sniffer/src/browser-sniffer.ts**
+- `BrowserSniffer`: Reads a browser and its major version from a user agent string.
+
 ## packages/knobs/src
 
 **packages/knobs/src/dom.ts**
