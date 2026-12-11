@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="made-with" content="Plain" />
+    <meta name="expected-height" content="1018px" />
+    <title>api-reader: a plain example</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./plain.css" />
+  </head>
+  <body>
+    <h1>[prose: the heading]</h1>
+    <p>[prose: the words] <a href="../">All examples</a></p>
+    <!-- The source and what was read from it are drawn here, and plain.ts puts the panel beside them. -->
+    <div class="bench">
+      <div class="read">
+        <h2>Source</h2>
+        <div id="source"></div>
+        <hp-tabs value="code">
+          <hp-tab value="code">Code</hp-tab>
+          <hp-tab value="preview">Preview</hp-tab>
+          <hp-tab-panel value="code"><div id="output"></div></hp-tab-panel>
+          <hp-tab-panel value="preview"><div id="preview"></div></hp-tab-panel>
+        </hp-tabs>
+      </div>
+    </div>
+
+    <script type="module" src="./plain.ts"></script>
+  </body>
+</html>

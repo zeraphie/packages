@@ -80,7 +80,11 @@ export class Lamp {
   }
 }
 
-/** Makes a lamp with the usual config. */
+/**
+ * Makes a lamp with the usual config.
+ *
+ * @example lamp().on(200);
+ */
 export function lamp(): Lamp {
   return new Lamp({ colours: [], lit: () => undefined });
 }
