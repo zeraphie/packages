@@ -9,7 +9,7 @@
  * the page's theme.
  */
 
-import { colouredCode, type CodeLanguage } from "../utils/highlight.js";
+import { colouredCode, type CodeLanguage } from "z-internal-highlight";
 
 /** The code, what it is written in, whether it sits inline, and the slot it goes in inside an element that has slots. */
 interface Props {
@@ -40,15 +40,10 @@ const coloured = await colouredCode(code, language);
 
 <script>
   import { HpCode } from "@hexpunk/core";
+  import { themedLines } from "z-internal-highlight";
 
   // hp-code asks for its lines; they are the ones coloured for the theme it sits in.
-  HpCode.setHighlighter((_code, _language, element) => {
-    const theme = element && getComputedStyle(element).getPropertyValue("--hp-theme-name").trim();
-    const lines = element?.querySelector<HTMLTemplateElement>(
-      `template[data-theme="${theme === "light" ? "light" : "dark"}"]`
-    );
-    return lines?.innerHTML ?? null;
-  });
+  HpCode.setHighlighter(themedLines);
 </script>
 
 <style>

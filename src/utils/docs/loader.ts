@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { readApi } from "z-internal-api-reader";
 
-import { codeLanguageOf, type CodeLanguage } from "../highlight.js";
+import { codeLanguageOf, type CodeLanguage } from "z-internal-highlight";
 import { blockOf, type ApiBlock } from "./blocks.js";
 import { parseDocFile } from "./markers.js";
 

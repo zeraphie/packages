@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { codeLanguageOf, colouredCode } from "../../src/utils/highlight.js";
+import { codeLanguageOf, colouredCode } from "../src/colour.js";
 
 const CODE = `import { PageTurner } from "z-page-turner";
 

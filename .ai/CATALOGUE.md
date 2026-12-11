@@ -41,6 +41,18 @@ here first, then search the source, then write.
 - `TableRow`: One row of a type's table.
 - `typeTable()`: The table for an exported object type: a row per field, each group's own fields after it.
 
+## packages/highlight/src
+
+**packages/highlight/src/colour.ts** (packages/highlight)
+- `CodeLanguage`: The languages code is coloured in: an example's entries and a docs page's code are TypeScript, with or without JSX, and data is JSON; any other code is shown as plain text.
+- `codeLanguageOf()`: The language to colour a fenced code block in, from the name its fence gives: TypeScript for TypeScript or JavaScript, which its grammar reads too, TSX for TSX or JSX, and plain text for anything else.
+- `ColouredCode`: A piece of code coloured for each of hexpunk's themes, as hp-code draws its lines.
+- `colouredCode()`: Colours a piece of code in both of hexpunk's themes, as the lines hp-code draws: one line of HTML for each line of code, joined by newlines.
+
+**packages/highlight/src/page.ts**
+- `themedLines()`: The lines hp-code draws for a block, read from the block's own template for the theme it sits in; hand it to `HpCode.setHighlighter`.
+- `colouredBlock()`: An hp-code block of code coloured ahead, built in the browser: its text, with a template of lines for each theme that `themedLines` reads.
+
 ## packages/knobs/src
 
 **packages/knobs/src/dom.ts**
@@ -318,10 +330,6 @@ here first, then search the source, then write.
 
 **src/utils/example-page.ts** (src/pages)
 - `readExamplePage()`: Takes an example page apart, its links resolved against the page's own path.
-
-**src/utils/highlight.ts** (src/atoms)
-- `CodeLanguage`: The languages the explorer colours: an example's entries and a docs page's code are TypeScript, with or without JSX; any other code is shown as plain text.
-- `colouredCode()`: Colours a piece of code in both of the site's themes, as the lines hp-code draws: one line of HTML for each line of code, joined by newlines.
 
 **src/utils/knob-keys.ts** (src/pages)
 - `knobKeysOfExample()`: The knob keys one of a package's examples declares, each once.

@@ -4,15 +4,19 @@
  * The reader runs at build time, so this page shows models it read then,
  * from `lamp.json`: the lamp, once for every set of tags the toggles keep.
  * The source sits on top; the Code tab shows what the reader's helpers give
- * for it, and the Preview tab the same as tables. Stopping the example
+ * for it, and the Preview tab the same as tables. Both blocks of code were
+ * coloured when the snapshot was written. Stopping the example
  * takes the panel away and empties the page.
  */
 
-import "@hexpunk/core";
+import { HpCode } from "@hexpunk/core";
+import { colouredBlock, themedLines } from "z-internal-highlight";
 import { KnobPanel, runExample, type KnobGroup } from "z-internal-knobs";
 
 import type { ApiModel } from "../../src/model.js";
+import type { ColouredBlocks } from "../write-snapshot.js";
 import snapshot from "./lamp.json";
+import { colouredFrom } from "./lines.js";
 import { keyOf, TAG_KINDS, withTags, type TagKind } from "./source.js";
 import { lampOutput, lampTables, type ViewTable } from "./view.js";
 
@@ -33,14 +37,6 @@ function element<K extends keyof HTMLElementTagNameMap>(
   const made = document.createElement(tag);
   made.textContent = text;
   return made;
-}
-
-/** An hp-code block of the text; a new one each time, since hp-code reads its text once. */
-function codeBlock(text: string, language: string): HTMLElement {
-  const block = document.createElement("hp-code");
-  block.setAttribute("language", language);
-  block.textContent = text;
-  return block;
 }
 
 /** A table as the page draws it; a table with no rows says so. */
@@ -72,17 +68,25 @@ runExample(() => {
   const preview = need("#preview");
   const bench = need(".bench");
   const models = snapshot.models as Record<string, ApiModel>;
+  const coloured = snapshot.coloured as Record<string, ColouredBlocks>;
   const kept = new Set<TagKind>(TAG_KINDS);
 
   /** Draws the source, the output and the tables for the tags kept now. */
   function draw(): void {
     const keptNow = TAG_KINDS.filter((kind) => kept.has(kind));
     const model = models[keyOf(keptNow)];
-    if (model === undefined) {
+    const blocks = coloured[keyOf(keptNow)];
+    if (model === undefined || blocks === undefined) {
       throw new Error(`lamp.json holds no model for "${keyOf(keptNow)}"; run bun run snapshot.`);
     }
-    source.replaceChildren(codeBlock(withTags(snapshot.source, keptNow), "typescript"));
-    output.replaceChildren(codeBlock(JSON.stringify(lampOutput(model), null, 2), "json"));
+    const sourceText = withTags(snapshot.source, keptNow);
+    const outputText = JSON.stringify(lampOutput(model), null, 2);
+    source.replaceChildren(
+      colouredBlock(sourceText, "typescript", colouredFrom(snapshot.lines, blocks.source))
+    );
+    output.replaceChildren(
+      colouredBlock(outputText, "json", colouredFrom(snapshot.lines, blocks.output))
+    );
     preview.replaceChildren(...lampTables(model).map(drawTable));
   }
 
@@ -107,6 +111,8 @@ runExample(() => {
     },
   ];
 
+  // hp-code asks for its lines; they are the ones coloured for the theme it sits in.
+  HpCode.setHighlighter(themedLines);
   draw();
   const panel = new KnobPanel({ name: "api-reader", groups });
   panel.show(bench);

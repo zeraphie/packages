@@ -8,6 +8,7 @@ const BROWSER_SNIFFER = "packages/z-browser-sniffer";
 const PJAX = "packages/z-pjax";
 const SOCIAL_LINKS = "packages/z-social-links";
 const ASTRO_HELPERS = "packages/z-astro-helpers";
+const HIGHLIGHT = "packages/highlight";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -29,6 +30,7 @@ export default {
       `${PJAX}/src`,
       `${SOCIAL_LINKS}/src`,
       `${ASTRO_HELPERS}/src`,
+      `${HIGHLIGHT}/src`,
     ],
   },
   // Every package stands alone: what one takes from another it imports by the package's name.
@@ -43,6 +45,7 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
@@ -55,6 +58,7 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
@@ -67,6 +71,7 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
@@ -79,11 +84,21 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
       from: BROWSER_SNIFFER,
-      mayNotTake: [PAGE_TURNER, KNOBS, API_READER, PASSWORD_GEN, PJAX, SOCIAL_LINKS, ASTRO_HELPERS],
+      mayNotTake: [
+        PAGE_TURNER,
+        KNOBS,
+        API_READER,
+        PASSWORD_GEN,
+        PJAX,
+        SOCIAL_LINKS,
+        ASTRO_HELPERS,
+        HIGHLIGHT,
+      ],
     },
     {
       from: PJAX,
@@ -95,6 +110,7 @@ export default {
         BROWSER_SNIFFER,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
@@ -107,6 +123,7 @@ export default {
         BROWSER_SNIFFER,
         PJAX,
         ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
     {
@@ -119,6 +136,20 @@ export default {
         BROWSER_SNIFFER,
         PJAX,
         SOCIAL_LINKS,
+        HIGHLIGHT,
+      ],
+    },
+    {
+      from: HIGHLIGHT,
+      mayNotTake: [
+        PAGE_TURNER,
+        KNOBS,
+        API_READER,
+        PASSWORD_GEN,
+        BROWSER_SNIFFER,
+        PJAX,
+        SOCIAL_LINKS,
+        ASTRO_HELPERS,
       ],
     },
   ],

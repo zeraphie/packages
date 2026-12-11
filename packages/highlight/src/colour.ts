@@ -1,20 +1,20 @@
 /**
- * ─ Code coloured at build ─
+ * ─ Code coloured ahead ─
  *
- * The explorer colours an example's code with Shiki while the site is built,
- * in hexpunk's two themes, the ones its own showcase uses. hp-code takes the
- * finished lines in the browser, so no highlighter, grammar or theme is sent
- * to the page.
+ * Code is coloured with Shiki before a page is served, while the site is
+ * built or a snapshot is written, in hexpunk's two themes, the ones its own
+ * showcase uses. hp-code takes the finished lines in the browser, so no
+ * highlighter, grammar or theme is sent to the page.
  */
 
 import { createHighlighterCore, type HighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 /**
- * The languages the explorer colours: an example's entries and a docs page's code are TypeScript,
- * with or without JSX; any other code is shown as plain text.
+ * The languages code is coloured in: an example's entries and a docs page's code are TypeScript,
+ * with or without JSX, and data is JSON; any other code is shown as plain text.
  */
-export type CodeLanguage = "typescript" | "tsx" | "text";
+export type CodeLanguage = "typescript" | "tsx" | "json" | "text";
 
 /**
  * The language to colour a fenced code block in, from the name its fence gives: TypeScript for
@@ -32,7 +32,7 @@ export function codeLanguageOf(fenceName: string): CodeLanguage {
   return "text";
 }
 
-/** A piece of code coloured for each of the site's themes, as hp-code draws its lines. */
+/** A piece of code coloured for each of hexpunk's themes, as hp-code draws its lines. */
 export interface ColouredCode {
   dark: string;
   light: string;
@@ -47,7 +47,7 @@ const WRAPPER = /^<pre[^>]*><code[^>]*>|<\/code><\/pre>$/gu;
 let highlighter: Promise<HighlighterCore> | undefined;
 
 /**
- * Colours a piece of code in both of the site's themes, as the lines hp-code draws: one line of
+ * Colours a piece of code in both of hexpunk's themes, as the lines hp-code draws: one line of
  * HTML for each line of code, joined by newlines.
  *
  * @param code The code, as text.
@@ -56,7 +56,11 @@ let highlighter: Promise<HighlighterCore> | undefined;
 export async function colouredCode(code: string, language: CodeLanguage): Promise<ColouredCode> {
   highlighter ??= createHighlighterCore({
     themes: [import("shiki/themes/tokyo-night.mjs"), import("shiki/themes/github-light.mjs")],
-    langs: [import("shiki/langs/typescript.mjs"), import("shiki/langs/tsx.mjs")],
+    langs: [
+      import("shiki/langs/typescript.mjs"),
+      import("shiki/langs/tsx.mjs"),
+      import("shiki/langs/json.mjs"),
+    ],
     engine: createJavaScriptRegexEngine(),
   });
   const shiki = await highlighter;

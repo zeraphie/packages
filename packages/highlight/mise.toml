@@ -1,0 +1,6 @@
+# The highlighter's own tasks, over its bun scripts. It is private and taken by the explorer and
+# the snapshot tasks as source, so it has no build of its own.
+
+[tasks.test]
+description = "Run the highlighter's tests"
+run = "bun run test"

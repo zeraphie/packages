@@ -1,0 +1,29 @@
+/* The example's own page: its type and colours, and the blocks of code. */
+body {
+  margin: 0;
+  padding: 24px;
+  background: #16181a;
+  color: #d8dde0;
+  font:
+    16px/1.5 Georgia,
+    "Times New Roman",
+    serif;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+a {
+  color: #8fc7ff;
+}
+
+.bench {
+  margin-top: 20px;
+}
+
+.bench h2 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
