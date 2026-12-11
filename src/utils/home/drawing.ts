@@ -27,8 +27,13 @@ export interface DrawnHex {
   readonly opacity: number;
 }
 
-/** A tether on show: the cells it joins, whether it is on the picked path, and how strongly it shows, from 0 to 1. */
+/**
+ * A tether on show: the key and level of the hex it runs to, the cells it joins, whether it is on
+ * the picked path, and how strongly it shows, from 0 to 1.
+ */
 export interface DrawnTether {
+  readonly key: string;
+  readonly level: Level;
   readonly from: HexCell;
   readonly to: HexCell;
   readonly isPicked: boolean;
@@ -76,6 +81,8 @@ export function homeDrawing(
       hexes.push(hex);
       if (parent !== undefined && tetherOpacity > 0) {
         tethers.push({
+          key: hex.key,
+          level: hex.level,
           from: parent.cell,
           to: hex.cell,
           isPicked: hex.isPicked,

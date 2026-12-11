@@ -41,6 +41,8 @@ describe("what the home page draws", () => {
       expect(tethers.filter((tether) => tether.isPicked)).toHaveLength(3);
       const shown = hexes.filter((hex) => hex.level !== "group" && hex.opacity === 1);
       expect(tethers).toHaveLength(shown.length);
+      expect(tethers.map((tether) => tether.key)).toEqual(shown.map((hex) => hex.key));
+      expect(tethers.map((tether) => tether.level)).toEqual(shown.map((hex) => hex.level));
       for (const tether of tethers) {
         expect(tether.to.column - tether.from.column).toBe(3);
       }

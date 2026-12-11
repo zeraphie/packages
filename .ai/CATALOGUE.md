@@ -330,8 +330,12 @@ here first, then search the source, then write.
 - `homeMiddle()`: The middle of the four levels, which the home page puts at its own middle: halfway across them, on the wheels' centre row.
 - `placeOf()`: Where a cell's centre is from the home page's middle.
 
+**src/utils/home/lattice.ts** (src/atoms)
+- `Point`: A point in the home page's world, in pixels: right is +x, down is +y.
+
 **src/utils/home/levels.ts** (src/pages)
 - `Level`: A level of the home page, left to right: a group of packages, a package, its examples or its docs, a page.
+- `LEVELS`: The levels, left to right.
 
 **src/utils/home/picks.ts** (src/pages)
 - `HomeGroup`: A group of packages as the home page holds it: Packages, or Internal.
@@ -340,7 +344,8 @@ here first, then search the source, then write.
 **src/utils/home/sections.ts** (src/pages)
 - `Section`: One of a package's two sections.
 
-**src/utils/home/tether.ts** (src/pages)
+**src/utils/home/tether.ts** (src/atoms, src/pages)
+- `Tether`: A tether as a cubic curve: where it starts and ends, and the handle that bends it at each end.
 - `tetherBetween()`: The tether from one hex to another in a level to its right: from the first's right point to the second's left point, each handle reaching level toward the other end by half the gap.
 - `tetherPath()`: A tether as SVG path data, its points counted from an origin.
 
