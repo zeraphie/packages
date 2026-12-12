@@ -70,6 +70,10 @@
         "z-internal-knobs": "workspace:*",
       },
     },
+    "packages/z-infinite-canvas": {
+      "name": "z-infinite-canvas",
+      "version": "0.1.0",
+    },
     "packages/z-page-turner": {
       "name": "z-page-turner",
       "version": "0.1.0",
@@ -873,6 +877,8 @@
     "z-astro-helpers": ["z-astro-helpers@workspace:packages/z-astro-helpers"],
 
     "z-browser-sniffer": ["z-browser-sniffer@workspace:packages/z-browser-sniffer"],
+
+    "z-infinite-canvas": ["z-infinite-canvas@workspace:packages/z-infinite-canvas"],
 
     "z-internal-api-reader": ["z-internal-api-reader@workspace:packages/api-reader"],
 

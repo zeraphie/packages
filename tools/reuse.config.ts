@@ -9,6 +9,7 @@ const PJAX = "packages/z-pjax";
 const SOCIAL_LINKS = "packages/z-social-links";
 const ASTRO_HELPERS = "packages/z-astro-helpers";
 const HIGHLIGHT = "packages/highlight";
+const INFINITE_CANVAS = "packages/z-infinite-canvas";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -46,6 +47,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -59,6 +61,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -72,6 +75,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -85,6 +89,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -98,6 +103,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -111,6 +117,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -124,6 +131,7 @@ export default {
         PJAX,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -137,6 +145,7 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
     {
@@ -150,6 +159,21 @@ export default {
         PJAX,
         SOCIAL_LINKS,
         ASTRO_HELPERS,
+        INFINITE_CANVAS,
+      ],
+    },
+    {
+      from: INFINITE_CANVAS,
+      mayNotTake: [
+        PAGE_TURNER,
+        KNOBS,
+        API_READER,
+        PASSWORD_GEN,
+        BROWSER_SNIFFER,
+        PJAX,
+        SOCIAL_LINKS,
+        ASTRO_HELPERS,
+        HIGHLIGHT,
       ],
     },
   ],
