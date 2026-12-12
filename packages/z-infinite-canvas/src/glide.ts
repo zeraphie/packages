@@ -2,13 +2,12 @@
  * ─ Gliding ─
  *
  * A flat camera's move from one view to another over a time. The world
- * point at the middle of the view travels in a straight line, at one of
- * two paces. Steady, it covers the line evenly and the zoom changes by
- * ratio, so a glide that halves the zoom is the reverse of one that
- * doubles it. As CSS would, the offset and the zoom each move evenly as
- * numbers, as a transition moves a transform. Where a glide is at a
- * moment is pure;
- * the runner paces it with frames it is handed, and stops the moment
+ * point at the middle of the view travels in a straight line, its zoom
+ * interpolated one of two ways. Geometric, it covers the line evenly
+ * and the zoom changes by ratio, so a glide that halves the zoom is the
+ * reverse of one that doubles it. Linear, the offset and the zoom each
+ * move evenly as numbers, as a CSS transition moves a transform. Where
+ * a glide is at a moment is pure; the runner paces it with frames it is handed, and stops the moment
  * anything else moves the camera, so a person's own drag always wins.
  */
 
@@ -17,25 +16,25 @@ import { centredOn } from "./fit.js";
 import type { ViewSize } from "./geometry.js";
 
 /**
- * How a glide moves through its time: slow at both ends; fast first and slowing; an approach,
- * which covers most of the way at once and settles; or a function of the caller's own, which is
- * handed how much of the time has gone, from 0 to 1, and says how far along the glide is, from 0
+ * How a glide moves through its time: slow at both ends, a cubic ease in and out; fast first
+ * and slowing, a cubic ease out; the exponential ease out, which covers most of the way at once
+ * and settles; or a function of the caller's own, which is handed how much of the time has gone, from 0 to 1, and says how far along the glide is, from 0
  * at its start to 1 at its end.
  *
  * @example
  * // A glide that overshoots a little and comes back.
  * const ease: Ease = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
  */
-export type Ease = "in-out" | "out" | "approach" | ((t: number) => number);
+export type Ease = "in-out-cubic" | "out-cubic" | "out-expo" | ((t: number) => number);
 
 /**
- * The pace a glide keeps when its zoom changes on the way. Either way the middle of the view
- * travels the same straight line. Steady, it covers that line and changes its zoom at one even
- * rate, the zoom by ratio. As CSS would, its offset and zoom are each moved evenly as numbers,
- * which a transition of a transform does: zooming in it rushes most of the way early and creeps
+ * How a glide's zoom is interpolated when it changes on the way. Either way the middle of the
+ * view travels the same straight line. Geometric, it covers that line and changes its zoom at one
+ * even rate, the zoom by ratio. Linear, its offset and zoom are each moved evenly as numbers,
+ * which a CSS transition of a transform does: zooming in it rushes most of the way early and creeps
  * the rest, and zooming out the reverse.
  */
-export type GlidePace = "steady" | "css";
+export type GlideInterpolation = "geometric" | "linear";
 
 /** How a camera glides to a view. Everything left out takes the value that does least. */
 export interface GlideOptions {
@@ -48,15 +47,15 @@ export interface GlideOptions {
   /**
    * How it moves through that time.
    *
-   * @default "in-out"
+   * @default "in-out-cubic"
    */
   readonly ease?: Ease;
   /**
-   * The pace it keeps when its zoom changes on the way.
+   * How its zoom is interpolated when it changes on the way.
    *
-   * @default "steady"
+   * @default "geometric"
    */
-  readonly pace?: GlidePace;
+  readonly interpolation?: GlideInterpolation;
 }
 
 /** A camera a glide can move: it says where it is, and takes where to be. */
@@ -68,43 +67,40 @@ export interface Glidable {
 /** What runs a callback at the next frame, with the time in milliseconds: a browser's `requestAnimationFrame`. */
 export type Frame = (callback: (time: number) => void) => unknown;
 
-// How sharply an approach closes in: it has e to the minus this left to go when its time is up,
-// a quarter of a percent, and that last step is closed.
-const APPROACH_SHARPNESS = 6;
-
 /**
  * How far along a glide is, from 0 to 1, once its ease has shaped its time.
  *
  * @param t - How much of its time has gone, from 0 to 1; anything outside is held to the nearer end.
  */
-export function eased(t: number, ease: Ease = "in-out"): number {
+export function eased(t: number, ease: Ease = "in-out-cubic"): number {
   const x = Math.min(1, Math.max(0, t));
   if (typeof ease === "function") {
     return ease(x);
   }
-  if (ease === "out") {
+  if (ease === "out-cubic") {
     return 1 - (1 - x) ** 3;
   }
-  if (ease === "approach") {
-    return (1 - Math.exp(-APPROACH_SHARPNESS * x)) / (1 - Math.exp(-APPROACH_SHARPNESS));
+  if (ease === "out-expo") {
+    // The standard exponential ease out: it has a thousandth left to go at its end, which is closed.
+    return x === 1 ? 1 : 1 - 2 ** (-10 * x);
   }
   return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
 }
 
 /**
- * The camera part of the way from one view to another, at a pace: steady, the world point at the
+ * The camera part of the way from one view to another, by an interpolation: geometric, the world point at the
  * view's middle a share of the way along a straight line and the zoom the same share of the way
- * by ratio; as CSS would, each of its numbers a share of the way.
+ * by ratio; linear, each of its numbers a share of the way.
  *
  * @param share - How far along: 0 at `from`, 1 at `to`. An ease of the caller's own may go past either, and the camera goes past with it.
- * @param pace - The pace kept; steady when left out.
+ * @param interpolation - How the zoom is interpolated; geometric when left out.
  */
 export function between(
   from: CameraState,
   to: CameraState,
   view: ViewSize,
   share: number,
-  pace: GlidePace = "steady"
+  interpolation: GlideInterpolation = "geometric"
 ): CameraState {
   if (share === 0) {
     return from;
@@ -112,7 +108,7 @@ export function between(
   if (share === 1) {
     return to;
   }
-  if (pace === "css") {
+  if (interpolation === "linear") {
     return {
       x: from.x + (to.x - from.x) * share,
       y: from.y + (to.y - from.y) * share,
@@ -143,11 +139,11 @@ export function glideAt(
   elapsed: number,
   options: GlideOptions = {}
 ): CameraState {
-  const { ms = 0, ease = "in-out", pace = "steady" } = options;
+  const { ms = 0, ease = "in-out-cubic", interpolation = "geometric" } = options;
   if (ms <= 0 || elapsed >= ms) {
     return to;
   }
-  return between(from, to, view, eased(elapsed / ms, ease), pace);
+  return between(from, to, view, eased(elapsed / ms, ease), interpolation);
 }
 
 /**

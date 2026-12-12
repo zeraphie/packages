@@ -169,6 +169,12 @@ here first, then search the source, then write.
 - `clampZoom()`: A zoom brought inside the limits.
 - `zoomAbout()`: The camera zoomed by a factor, the world point under an anchor on screen staying where it is.
 
+**packages/z-infinite-canvas/src/camera.ts** (packages/z-infinite-canvas)
+- `ScrollOptions`: How a camera reads a scroll, and how long its zoom takes to arrive.
+- `CameraOptions`: What a flat camera is set up with.
+- `CameraListener`: What hears of each place a camera comes to.
+- `Camera`: A camera over a flat world: where it looks, and every way of moving it.
+
 **packages/z-infinite-canvas/src/coast.ts** (packages/z-infinite-canvas)
 - `SpringCoast`: A coast that slows as a spring does.
 - `FrictionCoast`: A coast that slows by friction.
@@ -183,6 +189,11 @@ here first, then search the source, then write.
 - `damped()`: A value at rest.
 - `dampedToward()`: A smoothed value a while later, nearer its target; once it has arrived it is exactly the target and at rest, so a settled value asks for no further frame.
 - `hasArrived()`: Whether a smoothed value is at its target and no longer moving enough to see.
+
+**packages/z-infinite-canvas/src/depth-camera.ts** (packages/z-infinite-canvas)
+- `DepthCameraOptions`: What a depth camera is set up with.
+- `DepthCameraListener`: What hears of each place a depth camera comes to.
+- `DepthCamera`: A camera over a world with depth: where it looks, and every way of moving it.
 
 **packages/z-infinite-canvas/src/depth-math.ts** (packages/z-infinite-canvas)
 - `DepthState`: A depth camera: the world point at the middle of its view, and how far forward it has travelled, in world units.
@@ -210,15 +221,20 @@ here first, then search the source, then write.
 - `Insets`: How much of a view's edges is kept clear, in screen pixels: what a header, a footer or a panel covers.
 
 **packages/z-infinite-canvas/src/glide.ts** (packages/z-infinite-canvas)
-- `Ease`: How a glide moves through its time: slow at both ends; fast first and slowing; an approach, which covers most of the way at once and settles; or a function of the caller's own, which is handed how much of the time has gone, from 0 to 1, and says how far along the glide is, from 0 at its start to 1 at its end.
-- `GlidePace`: The pace a glide keeps when its zoom changes on the way.
+- `Ease`: How a glide moves through its time: slow at both ends, a cubic ease in and out; fast first and slowing, a cubic ease out; the exponential ease out, which covers most of the way at once and settles; or a function of the caller's own, which is handed how much of the time has gone, from 0 to 1, and says how far along the glide is, from 0 at its start to 1 at its end.
+- `GlideInterpolation`: How a glide's zoom is interpolated when it changes on the way.
 - `GlideOptions`: How a camera glides to a view.
 - `Glidable`: A camera a glide can move: it says where it is, and takes where to be.
 - `Frame`: What runs a callback at the next frame, with the time in milliseconds: a browser's `requestAnimationFrame`.
 - `eased()`: How far along a glide is, from 0 to 1, once its ease has shaped its time.
-- `between()`: The camera part of the way from one view to another, at a pace: steady, the world point at the view's middle a share of the way along a straight line and the zoom the same share of the way by ratio; as CSS would, each of its numbers a share of the way.
+- `between()`: The camera part of the way from one view to another, by an interpolation: geometric, the world point at the view's middle a share of the way along a straight line and the zoom the same share of the way by ratio; linear, each of its numbers a share of the way.
 - `glideAt()`: Where a glide has the camera once so much of its time has gone; `to` itself once it is over, or when it takes no time.
 - `glide()`: Glides a camera to a view, a frame at a time, and returns what stops the glide.
+
+**packages/z-infinite-canvas/src/motion.ts** (packages/z-infinite-canvas)
+- `CameraClock`: What a camera is handed to pace itself by, so it names no browser.
+- `Moved`: What a motion moves: a camera that pans by screen pixels, and advances its zoom by an amount about a point.
+- `Motion`: A camera's carrying on and its eased zoom, stepped by frames.
 
 **packages/z-infinite-canvas/src/pinch.ts** (packages/z-infinite-canvas)
 - `PinchStep`: One step of a pinch: how far to pan, then the point on screen to zoom about and by how much.

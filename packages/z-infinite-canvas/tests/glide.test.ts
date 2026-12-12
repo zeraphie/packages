@@ -7,7 +7,7 @@ const VIEW = { width: 800, height: 600 };
 const MIDDLE = { x: 400, y: 300 };
 const FROM: CameraState = { x: 0, y: 0, zoom: 1 };
 const TO: CameraState = { x: -1200, y: 300, zoom: 4 };
-const EASES = ["in-out", "out", "approach"] as const satisfies Ease[];
+const EASES = ["in-out-cubic", "out-cubic", "out-expo"] as const satisfies Ease[];
 
 /** A camera that only holds where it is, and counts how often it is told. */
 class HeldCamera implements Glidable {
@@ -72,17 +72,17 @@ describe("how far along an ease is", () => {
   }
 
   test("is halfway at half its time when it is slow at both ends, and behind before then", () => {
-    expect(eased(0.5, "in-out")).toBe(0.5);
-    expect(eased(0.25, "in-out")).toBeCloseTo(0.0625);
+    expect(eased(0.5, "in-out-cubic")).toBe(0.5);
+    expect(eased(0.25, "in-out-cubic")).toBeCloseTo(0.0625);
   });
 
   test("is past halfway at half its time when it starts fast", () => {
-    expect(eased(0.5, "out")).toBeCloseTo(0.875);
-    expect(eased(0.5, "approach")).toBeGreaterThan(0.9);
+    expect(eased(0.5, "out-cubic")).toBeCloseTo(0.875);
+    expect(eased(0.5, "out-expo")).toBeGreaterThan(0.9);
   });
 
   test("is slow at both ends when no ease is named", () => {
-    expect(eased(0.25)).toBe(eased(0.25, "in-out"));
+    expect(eased(0.25)).toBe(eased(0.25, "in-out-cubic"));
   });
 
   test("takes an ease of the caller's own", () => {
@@ -115,8 +115,8 @@ describe("the camera part of the way between two views", () => {
     expect(between(FROM, TO, VIEW, 1)).toBe(TO);
   });
 
-  test("has, halfway steady, the zoom's geometric mean and the midpoint at the view's middle", () => {
-    const half = between(FROM, TO, VIEW, 0.5, "steady");
+  test("has, halfway geometric, the zoom's geometric mean and the midpoint at the view's middle", () => {
+    const half = between(FROM, TO, VIEW, 0.5, "geometric");
     expect(half.zoom).toBeCloseTo(2);
     const start = screenToWorld(FROM, MIDDLE);
     const end = screenToWorld(TO, MIDDLE);
@@ -126,8 +126,8 @@ describe("the camera part of the way between two views", () => {
   });
 
   test("goes back the way it came: a share one way is the rest of the way the other", () => {
-    const out = between(FROM, TO, VIEW, 0.3, "steady");
-    const back = between(TO, FROM, VIEW, 0.7, "steady");
+    const out = between(FROM, TO, VIEW, 0.3, "geometric");
+    const back = between(TO, FROM, VIEW, 0.7, "geometric");
     expect(back.zoom).toBeCloseTo(out.zoom);
     expect(back.x).toBeCloseTo(out.x);
     expect(back.y).toBeCloseTo(out.y);
@@ -135,23 +135,23 @@ describe("the camera part of the way between two views", () => {
 
   test("keeps the zoom when only the place changes", () => {
     const aside: CameraState = { x: 500, y: -200, zoom: 1 };
-    expect(between(FROM, aside, VIEW, 0.25, "steady")).toEqual({ x: 125, y: -50, zoom: 1 });
-    expect(between(FROM, aside, VIEW, 0.25, "css")).toEqual({ x: 125, y: -50, zoom: 1 });
+    expect(between(FROM, aside, VIEW, 0.25, "geometric")).toEqual({ x: 125, y: -50, zoom: 1 });
+    expect(between(FROM, aside, VIEW, 0.25, "linear")).toEqual({ x: 125, y: -50, zoom: 1 });
   });
 
-  test("moves each of its numbers evenly as CSS would, as a transform's transition does", () => {
-    expect(between(FROM, TO, VIEW, 0.5, "css")).toEqual({ x: -600, y: 150, zoom: 2.5 });
-    expect(between(FROM, TO, VIEW, 0.25, "css")).toEqual({ x: -300, y: 75, zoom: 1.75 });
+  test("moves each of its numbers evenly when linear, as a transform's transition does", () => {
+    expect(between(FROM, TO, VIEW, 0.5, "linear")).toEqual({ x: -600, y: 150, zoom: 2.5 });
+    expect(between(FROM, TO, VIEW, 0.25, "linear")).toEqual({ x: -300, y: 75, zoom: 1.75 });
   });
 
-  test("is steady when no pace is named", () => {
-    expect(between(FROM, TO, VIEW, 0.5)).toEqual(between(FROM, TO, VIEW, 0.5, "steady"));
+  test("is geometric when no interpolation is named", () => {
+    expect(between(FROM, TO, VIEW, 0.5)).toEqual(between(FROM, TO, VIEW, 0.5, "geometric"));
   });
 
-  test("is the first at nothing and the second at everything at either pace", () => {
-    for (const pace of ["css", "steady"] as const) {
-      expect(between(FROM, TO, VIEW, 0, pace)).toBe(FROM);
-      expect(between(FROM, TO, VIEW, 1, pace)).toBe(TO);
+  test("is the first at nothing and the second at everything by either interpolation", () => {
+    for (const interpolation of ["linear", "geometric"] as const) {
+      expect(between(FROM, TO, VIEW, 0, interpolation)).toBe(FROM);
+      expect(between(FROM, TO, VIEW, 1, interpolation)).toBe(TO);
     }
   });
 });
@@ -168,9 +168,11 @@ describe("where a glide is at a moment", () => {
     expect(glideAt(FROM, TO, VIEW, 5000, { ms: 600 })).toBe(TO);
   });
 
-  test("keeps the pace it is given", () => {
+  test("keeps the interpolation it is given", () => {
     expect(glideAt(FROM, TO, VIEW, 300, { ms: 600 }).zoom).toBeCloseTo(2);
-    expect(glideAt(FROM, TO, VIEW, 300, { ms: 600, pace: "css" }).zoom).toBeCloseTo(2.5);
+    expect(glideAt(FROM, TO, VIEW, 300, { ms: 600, interpolation: "linear" }).zoom).toBeCloseTo(
+      2.5
+    );
   });
 
   test("goes past its end and back with an ease that overshoots, and still ends there", () => {
@@ -182,7 +184,7 @@ describe("where a glide is at a moment", () => {
 
   test("is further on at the same moment with an ease that starts fast", () => {
     const even = glideAt(FROM, TO, VIEW, 150, { ms: 600 });
-    const fast = glideAt(FROM, TO, VIEW, 150, { ms: 600, ease: "out" });
+    const fast = glideAt(FROM, TO, VIEW, 150, { ms: 600, ease: "out-cubic" });
     expect(fast.zoom).toBeGreaterThan(even.zoom);
   });
 });
@@ -191,7 +193,13 @@ describe("gliding a camera", () => {
   test("arrives over the frames, then asks for no more", () => {
     const camera = cameraAt(FROM);
     const time = clock();
-    glide(camera, TO, VIEW, { ms: 600, ease: "in-out", pace: "steady" }, time.frame);
+    glide(
+      camera,
+      TO,
+      VIEW,
+      { ms: 600, ease: "in-out-cubic", interpolation: "geometric" },
+      time.frame
+    );
     time.tick(1000);
     expect(camera.current).toBe(FROM);
     expect(time.isWaiting).toBe(true);
@@ -207,7 +215,7 @@ describe("gliding a camera", () => {
   test("counts its time from its first frame, not from when it was asked for", () => {
     const camera = cameraAt(FROM);
     const { frame, tick } = clock();
-    glide(camera, TO, VIEW, { ms: 600, pace: "steady" }, frame);
+    glide(camera, TO, VIEW, { ms: 600, interpolation: "geometric" }, frame);
     tick(90_000);
     tick(90_300);
     expect(camera.current.zoom).toBeCloseTo(2);

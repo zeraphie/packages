@@ -12,7 +12,7 @@ import type { ActionKnob, ChoiceKnob, HeldValues, KnobGroup, NumberKnob } from "
 import {
   wheelZoomFactor,
   type FitLocation,
-  type GlidePace,
+  type GlideInterpolation,
   type PanButtons,
   type WheelMode,
 } from "../../src/index.js";
@@ -22,9 +22,13 @@ import { mouseIcon } from "./mouse-icon.js";
 /** What the knobs hold, as the demo reads it. */
 export interface Settings {
   kind: "flat" | "depth";
-  wheel: { mode: WheelMode; doublingPx: number; eventMostPx: number };
+  wheel: { mode: WheelMode; doublingPx: number; eventMostPx: number; smoothMs: number };
   press: { panButtons: PanButtons; dragAfterPx: number };
-  glide: { ms: number; ease: "in-out" | "out" | "approach"; pace: GlidePace };
+  glide: {
+    ms: number;
+    ease: "in-out-cubic" | "out-cubic" | "out-expo";
+    interpolation: GlideInterpolation;
+  };
   coast: { slowing: "off" | "spring" | "friction"; smoothMs: number; friction: number };
   fit: {
     padding: number;
@@ -36,6 +40,7 @@ export interface Settings {
   };
   limits: { min: number; max: number };
   travelRange: number;
+  zoomStep: number;
 }
 
 /** What the knobs' buttons do, and what their readout says. */
@@ -45,6 +50,8 @@ export interface DemoActions {
   fitOne(): void;
   intoView(): void;
   centre(): void;
+  zoomIn(): void;
+  zoomOut(): void;
   home(): void;
   /** Puts every knob back to its first value. */
   reset(): void;
@@ -55,9 +62,9 @@ export interface DemoActions {
 export function startingSettings(): Settings {
   return {
     kind: "flat",
-    wheel: { mode: "zoom", doublingPx: 100, eventMostPx: 20 },
+    wheel: { mode: "zoom", doublingPx: 100, eventMostPx: 20, smoothMs: 150 },
     press: { panButtons: "left", dragAfterPx: 4 },
-    glide: { ms: 600, ease: "in-out", pace: "steady" },
+    glide: { ms: 600, ease: "in-out-cubic", interpolation: "geometric" },
     coast: { slowing: "spring", smoothMs: 550, friction: 0.98 },
     fit: {
       padding: 32,
@@ -69,6 +76,7 @@ export function startingSettings(): Settings {
     },
     limits: { min: 0.1, max: 8 },
     travelRange: 3,
+    zoomStep: 1.25,
   };
 }
 
@@ -104,6 +112,15 @@ export function demoButtons(actions: DemoActions): ActionKnob[] {
         { label: "Fit C", run: actions.fitOne },
         { label: "Show F", run: actions.intoView },
         { label: "Centre A", run: actions.centre },
+      ],
+    },
+    {
+      kind: "action",
+      label: "Zoom",
+      applies: isFlat,
+      actions: [
+        { label: "Zoom out", run: actions.zoomOut },
+        { label: "Zoom in", run: actions.zoomIn },
       ],
     },
     {
@@ -214,6 +231,34 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
           aside: () => `x${wheelZoomFactor(-MOUSE_TICK_PX, settings.wheel).toFixed(2)}`,
           change: (value) => {
             settings.wheel.eventMostPx = Number(value);
+          },
+        },
+        {
+          kind: "number",
+          key: "wheel.smoothMs",
+          label: "Duration",
+          value: settings.wheel.smoothMs,
+          min: 0,
+          max: 600,
+          step: 10,
+          unit: "ms",
+          applies: isScrollOn,
+          change: (value) => {
+            settings.wheel.smoothMs = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "zoomStep",
+          label: "Zoom per button press",
+          value: settings.zoomStep,
+          min: 1.05,
+          max: 2,
+          step: 0.05,
+          unit: "x",
+          applies: isFlat,
+          change: (value) => {
+            settings.zoomStep = value;
           },
         },
         {
@@ -345,9 +390,9 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
           label: "Ease",
           value: settings.glide.ease,
           options: [
-            { label: "In and out", value: "in-out" },
-            { label: "Out", value: "out" },
-            { label: "Approach", value: "approach" },
+            { label: "In Out Cubic", value: "in-out-cubic" },
+            { label: "Out Cubic", value: "out-cubic" },
+            { label: "Out Exponential", value: "out-expo" },
           ],
           applies: (values) => Number(values[glideMs.key]) > 0,
           change: (value) => {
@@ -356,16 +401,16 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
         },
         {
           kind: "choice",
-          key: "glide.pace",
-          label: "Pace of animation",
-          value: settings.glide.pace,
+          key: "glide.interpolation",
+          label: "Interpolation",
+          value: settings.glide.interpolation,
           options: [
-            { label: "Steady", value: "steady" },
-            { label: "As CSS would", value: "css" },
+            { label: "Geometric", value: "geometric" },
+            { label: "Linear", value: "linear" },
           ],
           applies: (values) => Number(values[glideMs.key]) > 0,
           change: (value) => {
-            settings.glide.pace = value as GlidePace;
+            settings.glide.interpolation = value as GlideInterpolation;
           },
         },
       ],

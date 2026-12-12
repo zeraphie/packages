@@ -6,6 +6,7 @@
  * from here.
  */
 
+export { Camera, type CameraListener, type CameraOptions, type ScrollOptions } from "./camera.js";
 export {
   clampZoom,
   pan,
@@ -36,6 +37,7 @@ export {
   travelToward,
   type DepthState,
 } from "./depth-math.js";
+export { DepthCamera, type DepthCameraListener, type DepthCameraOptions } from "./depth-camera.js";
 export {
   bringIntoView,
   centredOn,
@@ -55,7 +57,7 @@ export {
   type Frame,
   type Glidable,
   type GlideOptions,
-  type GlidePace,
+  type GlideInterpolation,
 } from "./glide.js";
 export { PointerTrail, type TrailOptions } from "./trail.js";
 export { pinchStep, type PinchStep } from "./pinch.js";
@@ -78,3 +80,4 @@ export {
   type WheelMode,
   type WheelOptions,
 } from "./wheel.js";
+export type { CameraClock } from "./motion.js";

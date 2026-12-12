@@ -1,22 +1,18 @@
 /**
  * ─ Listening, by hand for now ─
  *
- * The package reads gestures but does not yet listen for them itself,
- * so the examples listen here: presses that become drags, two fingers
- * that pinch, a scroll, and the carrying on after a drag is let go.
- * Every decision is the package's; only the listeners are written
- * here. This file goes when the package listens for itself.
+ * The package's cameras take presses, pinches and scrolls but do not
+ * yet listen for them, so the examples listen here: presses that
+ * become drags, two fingers that pinch, a scroll, and the speed a drag
+ * is let go at. Every decision is the package's; only the listeners
+ * are written here. This file goes when the package listens for itself.
  */
 
 import {
-  coasted,
-  coastFrom,
   hasDragged,
   pansWith,
   pinchStep,
   PointerTrail,
-  type Coast,
-  type CoastOptions,
   type PanButtons,
   type PinchStep,
   type Point,
@@ -26,10 +22,10 @@ import {
 export interface HandWiring {
   panButtons(): PanButtons;
   dragAfterPx(): number;
-  /** How to carry on after a drag, or undefined not to. */
-  coast(): CoastOptions | undefined;
   /** A press has landed: whatever was moving the camera stops. */
   held(): void;
+  /** A drag was let go, moving at a speed in pixels a millisecond each way. */
+  released(velocity: Point): void;
   /** Pan by a distance on screen. */
   drag(dx: number, dy: number): void;
   /** One step of a pinch, its anchor counted from the view's top left. */
@@ -44,36 +40,12 @@ function pointOn(element: Element, at: { clientX: number; clientY: number }): Po
   return { x: at.clientX - box.left, y: at.clientY - box.top };
 }
 
-/**
- * Listens on a view until the signal ends.
- *
- * @param frame - What runs a callback at the next frame, for the carrying on.
- */
-export function listenByHand(
-  view: HTMLElement,
-  wiring: HandWiring,
-  frame: (callback: (time: number) => void) => unknown,
-  signal: AbortSignal
-): void {
+/** Listens on a view until the signal ends. */
+export function listenByHand(view: HTMLElement, wiring: HandWiring, signal: AbortSignal): void {
   const pointers = new Map<number, Point>();
   const trail = new PointerTrail();
   let origin: Point | undefined;
   let isDragging = false;
-  let coast: Coast | undefined;
-  let coastAt = 0;
-
-  const carryOn = (time: number): void => {
-    if (coast === undefined || signal.aborted) {
-      return;
-    }
-    const next = coasted(coast, Math.max(0, time - coastAt));
-    coastAt = time;
-    coast = next.coast;
-    wiring.drag(next.by.x, next.by.y);
-    if (coast !== undefined) {
-      frame(carryOn);
-    }
-  };
 
   view.addEventListener(
     "pointerdown",
@@ -81,7 +53,6 @@ export function listenByHand(
       if (!pansWith(event.pointerType, event.button, wiring.panButtons())) {
         return;
       }
-      coast = undefined;
       wiring.held();
       const at = { x: event.clientX, y: event.clientY };
       pointers.set(event.pointerId, at);
@@ -136,14 +107,8 @@ export function listenByHand(
       return;
     }
     view.toggleAttribute("data-dragging", false);
-    const options = wiring.coast();
-    if (pointers.size > 0 || !isDragging || event.type !== "pointerup" || options === undefined) {
-      return;
-    }
-    coast = coastFrom(trail.velocityAt(event.timeStamp), options);
-    if (coast !== undefined) {
-      coastAt = performance.now();
-      frame(carryOn);
+    if (pointers.size === 0 && isDragging && event.type === "pointerup") {
+      wiring.released(trail.velocityAt(event.timeStamp));
     }
   };
   view.addEventListener("pointerup", letGo, { signal });
@@ -166,7 +131,6 @@ export function listenByHand(
     "wheel",
     (event) => {
       if (wiring.wheel(event, pointOn(view, event))) {
-        coast = undefined;
         event.preventDefault();
       }
     },
