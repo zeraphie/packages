@@ -148,6 +148,32 @@ here first, then search the source, then write.
 - `VisitSetup`: Wires one visit of a page.
 - `onPageVisit()`: Runs `setup` on every arrival at a page and its teardown on every departure.
 
+## packages/z-infinite-canvas/src
+
+**packages/z-infinite-canvas/src/camera-math.ts** (packages/z-infinite-canvas)
+- `CameraState`: A flat camera: where the world's origin lands on screen, and how many screen pixels a world unit takes.
+- `ZoomLimits`: The least and the most a camera may zoom, both included; the least no more than the most.
+- `UNLIMITED_ZOOM`: Zoom limits that limit nothing: what a camera has when it is given none.
+- `worldToScreen()`: Where a point of the world shows on screen.
+- `screenToWorld()`: The point of the world that shows at a point on screen.
+- `pan()`: The camera moved by a distance on screen, as a drag moves it: the world follows the pointer.
+- `clampZoom()`: A zoom brought inside the limits.
+- `zoomAbout()`: The camera zoomed by a factor, the world point under an anchor on screen staying where it is.
+
+**packages/z-infinite-canvas/src/depth-math.ts** (packages/z-infinite-canvas)
+- `DepthState`: A depth camera: the world point at the middle of its view, and how far forward it has travelled, in world units.
+- `scaleAt()`: How many screen pixels a world unit takes on a layer a distance ahead: one on the focal plane, a unit ahead.
+- `layerToScreen()`: Where a point of a layer shows on screen.
+- `screenToLayer()`: The point of a layer that shows at a point on screen.
+- `panDepth()`: The camera moved by a distance on screen, as a drag moves it: the focal plane follows the pointer, nearer layers move more and farther ones less.
+- `travelForZoom()`: How far forward a zoom by a factor asks the camera to travel: as far as grows the focal plane by that factor.
+- `clampTravel()`: A travel brought inside a range either side of where the camera started.
+- `travelToward()`: The camera travelled forward toward the point under an anchor on screen.
+
+**packages/z-infinite-canvas/src/geometry.ts**
+- `Point`: A position, in whichever space the caller names: the world's units or screen pixels.
+- `ViewSize`: The size of the view a camera looks through, in screen pixels.
+
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**

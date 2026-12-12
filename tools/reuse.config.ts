@@ -32,6 +32,7 @@ export default {
       `${SOCIAL_LINKS}/src`,
       `${ASTRO_HELPERS}/src`,
       `${HIGHLIGHT}/src`,
+      `${INFINITE_CANVAS}/src`,
     ],
   },
   // Every package stands alone: what one takes from another it imports by the package's name.
