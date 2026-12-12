@@ -17,6 +17,16 @@ export {
   type ZoomLimits,
 } from "./camera-math.js";
 export {
+  coasted,
+  coastFrom,
+  type Coast,
+  type Coasted,
+  type CoastOptions,
+  type FrictionCoast,
+  type SpringCoast,
+} from "./coast.js";
+export { damped, dampedToward, hasArrived, type Damped } from "./damp.js";
+export {
   clampTravel,
   layerToScreen,
   panDepth,
@@ -46,3 +56,4 @@ export {
   type GlideOptions,
   type GlidePath,
 } from "./glide.js";
+export { PointerTrail, type TrailOptions } from "./trail.js";

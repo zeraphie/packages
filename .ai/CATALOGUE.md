@@ -160,6 +160,21 @@ here first, then search the source, then write.
 - `clampZoom()`: A zoom brought inside the limits.
 - `zoomAbout()`: The camera zoomed by a factor, the world point under an anchor on screen staying where it is.
 
+**packages/z-infinite-canvas/src/coast.ts** (packages/z-infinite-canvas)
+- `SpringCoast`: A coast that slows as a spring does.
+- `FrictionCoast`: A coast that slows by friction.
+- `CoastOptions`: How a canvas carries on after a drag is let go.
+- `Coast`: A coast under way.
+- `Coasted`: A coast a while later: what is left of it, none once it has stopped, and how far the canvas moved meanwhile.
+- `coastFrom()`: The coast a drag let go at a speed starts, or none when it was let go too slowly to carry on.
+- `coasted()`: A coast a while later.
+
+**packages/z-infinite-canvas/src/damp.ts** (packages/z-infinite-canvas)
+- `Damped`: A smoothed value, and how fast it is moving, in its units a millisecond.
+- `damped()`: A value at rest.
+- `dampedToward()`: A smoothed value a while later, nearer its target; once it has arrived it is exactly the target and at rest, so a settled value asks for no further frame.
+- `hasArrived()`: Whether a smoothed value is at its target and no longer moving enough to see.
+
 **packages/z-infinite-canvas/src/depth-math.ts** (packages/z-infinite-canvas)
 - `DepthState`: A depth camera: the world point at the middle of its view, and how far forward it has travelled, in world units.
 - `scaleAt()`: How many screen pixels a world unit takes on a layer a distance ahead: one on the focal plane, a unit ahead.
@@ -186,13 +201,18 @@ here first, then search the source, then write.
 
 **packages/z-infinite-canvas/src/glide.ts** (packages/z-infinite-canvas)
 - `Ease`: How a glide moves through its time: at one speed; slow at both ends; fast first and slowing; or an approach, which covers most of the way at once and settles.
+- `GlidePath`: The path a glide takes: its offset and zoom each moved evenly, or the world point at the middle of the view moved in a straight line with the zoom changing by ratio.
 - `GlideOptions`: How a camera glides to a view.
 - `Glidable`: A camera a glide can move: it says where it is, and takes where to be.
 - `Frame`: What runs a callback at the next frame, with the time in milliseconds: a browser's `requestAnimationFrame`.
 - `eased()`: How far along a glide is, from 0 to 1, once its ease has shaped its time.
-- `between()`: The camera part of the way from one view to another: the world point at the view's middle a share of the way along a straight line, and the zoom the same share of the way by ratio.
+- `between()`: The camera part of the way from one view to another, along a path: by its offset, each of its numbers a share of the way; by its middle, the world point at the view's middle a share of the way along a straight line and the zoom the same share of the way by ratio.
 - `glideAt()`: Where a glide has the camera once so much of its time has gone; `to` itself once it is over, or when it takes no time.
 - `glide()`: Glides a camera to a view, a frame at a time, and returns what stops the glide.
+
+**packages/z-infinite-canvas/src/trail.ts** (packages/z-infinite-canvas)
+- `TrailOptions`: How a trail measures a drag's speed at its release.
+- `PointerTrail`: The last places of one drag, with their times.
 
 ## packages/z-page-turner/src
 
