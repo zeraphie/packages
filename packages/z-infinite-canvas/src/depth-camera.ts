@@ -39,6 +39,12 @@ export interface DepthCameraOptions {
   readonly wheel?: ScrollOptions;
   /** How the camera carries on after a drag is let go; left out, it stops where it is let go. */
   readonly coast?: CoastOptions;
+  /**
+   * How much one step of zoom zooms, as a zoom in or out key takes it.
+   *
+   * @default 1.25
+   */
+  readonly zoomStep?: number;
 }
 
 /** What hears of each place a depth camera comes to. */
@@ -112,6 +118,16 @@ export class DepthCamera {
     this.view = view;
     const range = this.options.travelRange;
     this.set(travelToward(this.state, view, anchor, travelForZoom(factor), range));
+  }
+
+  /**
+   * Zooms by steps about the middle of the view, at once: 1 is a step in, -1 a step out.
+   *
+   * @param steps - How many of the options' zoom steps, in for more than 0, out for less.
+   */
+  zoomBy(steps: number, view: ViewSize): void {
+    const middle = { x: view.width / 2, y: view.height / 2 };
+    this.zoomAt(middle, (this.options.zoomStep ?? 1.25) ** steps, view);
   }
 
   /** Takes one step of a pinch: pans with the point between the fingers, and travels about it. */

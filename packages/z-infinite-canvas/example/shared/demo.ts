@@ -10,15 +10,17 @@
 
 import { KnobPanel } from "z-internal-knobs";
 import {
+  browserClock,
   Camera,
   DepthCamera,
-  type CameraClock,
+  listenTo,
   type CameraOptions,
   type CameraState,
   type CoastOptions,
   type DepthCameraOptions,
+  type ListenConfig,
+  type PressDetail,
 } from "../../src/index.js";
-import { listenByHand } from "./hand-wiring.js";
 import {
   demoButtons,
   knobGroups,
@@ -93,18 +95,13 @@ function depthOptions(settings: Settings): DepthCameraOptions {
  */
 export function startDemo(view: HTMLElement, place: Element, start: CameraState): () => void {
   const settings = startingSettings();
-  const stopping = new AbortController();
   const size = () => ({ width: view.clientWidth, height: view.clientHeight });
   const flat = flatScene(view);
   const deep = depthScene(view);
   // The panel hands a kept value to its knob as it is made, and a knob may draw: so the drawing
   // must not need the panel until there is one.
   const made: { panel?: KnobPanel } = {};
-  // The cameras name no browser: the page hands them its frames, and whether less motion is asked for.
-  const clock: CameraClock = {
-    frame: (callback) => requestAnimationFrame(callback),
-    isMotionReduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  };
+  const clock = browserClock();
   const camera = new Camera(clock, flatOptions(settings), start);
   const deepCamera = new DepthCamera(clock, depthOptions(settings));
   camera.onChange(draw);
@@ -126,10 +123,12 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   }
 
   const fixed = (value: number, places: number): string => value.toFixed(places);
+  let lastTap = "none yet";
   const actions: DemoActions = {
     kindChanged: () => {
       camera.hold();
       deepCamera.hold();
+      listen();
       draw();
     },
     fitAll: () => camera.fit(size(), ALL_BOXES),
@@ -143,6 +142,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
       deepCamera.hold();
       deepCamera.set({ x: 0, y: 0, travel: 0 });
     },
+    tap: () => lastTap,
     read: () => {
       if (settings.kind === "flat") {
         const { x, y, zoom } = camera.current;
@@ -159,26 +159,43 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   });
   made.panel.show(place);
 
-  // The camera the knobs have chosen takes each gesture.
-  listenByHand(
-    view,
-    {
-      panButtons: () => settings.press.panButtons,
-      dragAfterPx: () => settings.press.dragAfterPx,
-      held: () => (settings.kind === "flat" ? camera.hold() : deepCamera.hold()),
-      released: (velocity) =>
-        settings.kind === "flat" ? camera.release(velocity) : deepCamera.release(velocity),
-      drag: (dx, dy) =>
-        settings.kind === "flat" ? camera.panBy(dx, dy) : deepCamera.panBy(dx, dy),
-      pinch: (step) =>
-        settings.kind === "flat" ? camera.pinch(step) : deepCamera.pinch(step, size()),
-      wheel: (event, at) =>
-        settings.kind === "flat"
-          ? camera.scroll(event, size(), at)
-          : deepCamera.scroll(event, size(), at),
+  // The camera the knobs have chosen is the one listened for; the listening reads the knobs'
+  // settings afresh at each use.
+  const told = (name: string, tap: PressDetail): void => {
+    lastTap = `${name} at ${fixed(tap.at.x, 0)}, ${fixed(tap.at.y, 0)}`;
+    made.panel?.read();
+  };
+  const config: ListenConfig = {
+    get press() {
+      return settings.press;
     },
-    stopping.signal
-  );
+    get pinch() {
+      return settings.pinch;
+    },
+    get dragEnds() {
+      return settings.dragEnds;
+    },
+    get keys() {
+      return settings.keys.isOn ? { panPx: settings.keys.panPx } : undefined;
+    },
+    onTap: (tap) => told("Tap", tap),
+    onDoubleTap: (tap) => told("Double tap", tap),
+    onWhole: () => {
+      if (settings.kind === "flat") {
+        actions.fitAll();
+      } else {
+        actions.home();
+      }
+    },
+  };
+  // Keys go to whatever has the focus, so the view must be able to take it.
+  view.tabIndex = 0;
+  let stopListening = (): void => {};
+  function listen(): void {
+    stopListening();
+    stopListening = listenTo(view, settings.kind === "flat" ? camera : deepCamera, config);
+  }
+  listen();
   draw();
 
   // Until the camera is first moved it keeps the boxes fitted, whatever size the view turns out to be.
@@ -195,7 +212,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
     resizing.disconnect();
     camera.hold();
     deepCamera.hold();
-    stopping.abort();
+    stopListening();
     made.panel?.remove();
     flat.remove();
     deep.remove();

@@ -19,6 +19,17 @@ export interface PinchStep {
   readonly dy: number;
 }
 
+/** What two fingers do: nothing; zoom about the point between them; or pan with that point as well. */
+export type PinchMode = "none" | "zoom" | "pan-and-zoom";
+
+/** A pinch's step as a mode takes it: none of it, its zoom alone, or all of it. */
+export function pinchAs(step: PinchStep, mode: PinchMode = "none"): PinchStep | undefined {
+  if (mode === "none") {
+    return undefined;
+  }
+  return mode === "zoom" ? { ...step, dx: 0, dy: 0 } : step;
+}
+
 /**
  * What two fingers ask for as they go from one pair of places to the next. Fingers that started
  * on the same spot have no spread to measure, and only pan.

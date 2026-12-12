@@ -8,7 +8,7 @@ import {
   type CameraState,
 } from "../src/camera-math.js";
 import type { Point } from "../src/geometry.js";
-import { pinchStep } from "../src/pinch.js";
+import { pinchAs, pinchStep } from "../src/pinch.js";
 
 describe("a step of a pinch", () => {
   test("zooms by how much further apart the fingers are", () => {
@@ -92,5 +92,22 @@ describe("a step of a pinch", () => {
       expect(now.x).toBeCloseTo(finger.x);
       expect(now.y).toBeCloseTo(finger.y);
     }
+  });
+});
+
+describe("a pinch's step as a mode takes it", () => {
+  const step = { anchor: { x: 10, y: 20 }, factor: 1.5, dx: 4, dy: -6 };
+
+  test("is nothing when two fingers do nothing, which is so when no mode is named", () => {
+    expect(pinchAs(step, "none")).toBeUndefined();
+    expect(pinchAs(step)).toBeUndefined();
+  });
+
+  test("is its zoom alone when two fingers only zoom", () => {
+    expect(pinchAs(step, "zoom")).toEqual({ anchor: { x: 10, y: 20 }, factor: 1.5, dx: 0, dy: 0 });
+  });
+
+  test("is all of it when two fingers pan as well", () => {
+    expect(pinchAs(step, "pan-and-zoom")).toBe(step);
   });
 });

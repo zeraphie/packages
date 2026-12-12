@@ -231,6 +231,20 @@ here first, then search the source, then write.
 - `glideAt()`: Where a glide has the camera once so much of its time has gone; `to` itself once it is over, or when it takes no time.
 - `glide()`: Glides a camera to a view, a frame at a time, and returns what stops the glide.
 
+**packages/z-infinite-canvas/src/keys.ts** (packages/z-infinite-canvas)
+- `KeyOptions`: How keys move a canvas.
+- `KeyInput`: The parts of a key event a key is read from.
+- `KeyIntent`: What a key asks of a camera: a pan by a distance on screen, a zoom by steps, in for more than 0, the whole of the content, or nothing.
+- `keyIntent()`: What a key asks of a camera.
+
+**packages/z-infinite-canvas/src/listen.ts**
+- `PressDetail`: A press or a tap as a caller is told of it.
+- `ClaimedPress`: A press a tool has taken before the camera: the tool hears the rest of it, and the camera none.
+- `DragEnds`: What ends a drag besides letting go: nothing; or the Escape key and the window losing the focus, either of which stops the drag where it is, with no carrying on.
+- `ListenConfig`: What the listening is set up with, read afresh at each use, so a change holds from then on.
+- `browserClock()`: A clock from the browser: its animation frames, and whether it asks for less motion.
+- `listenTo()`: Listens on an element and drives a camera of either kind by what it hears: presses pan and pinch, a scroll goes to the camera's own scroll options, keys move it while the element has the focus, and taps are told to the caller.
+
 **packages/z-infinite-canvas/src/motion.ts** (packages/z-infinite-canvas)
 - `CameraClock`: What a camera is handed to pace itself by, so it names no browser.
 - `Moved`: What a motion moves: a camera that pans by screen pixels, and advances its zoom by an amount about a point.
@@ -238,13 +252,21 @@ here first, then search the source, then write.
 
 **packages/z-infinite-canvas/src/pinch.ts** (packages/z-infinite-canvas)
 - `PinchStep`: One step of a pinch: how far to pan, then the point on screen to zoom about and by how much.
+- `PinchMode`: What two fingers do: nothing; zoom about the point between them; or pan with that point as well.
+- `pinchAs()`: A pinch's step as a mode takes it: none of it, its zoom alone, or all of it.
 - `pinchStep()`: What two fingers ask for as they go from one pair of places to the next.
 
 **packages/z-infinite-canvas/src/press.ts** (packages/z-infinite-canvas)
 - `PanButtons`: The buttons that pan: the left one, the left and the middle, or any.
+- `ControlPresses`: What a press on a link, a button or a field does: it is left to the control, or it pans as any other.
+- `PointerHold`: When the canvas takes hold of a pointer: once its press is a drag, so a press that stays put is still a click on what is under it; or as it lands, so nothing under it hears of it.
+- `DragClick`: What becomes of the click a browser sends when a drag is let go: it is kept, or swallowed.
 - `PressOptions`: How presses are told apart.
 - `Tap`: A tap: where, and when in milliseconds.
 - `pansWith()`: Whether a press may pan: a finger's or a pen's always, a mouse's by its button.
+- `PressInput`: A press as it lands: what made it, and whether it landed on a control inside the canvas.
+- `CONTROLS`: The controls a press is left to, as a selector: links, buttons, fields and their labels.
+- `takesPress()`: Whether the canvas takes a press: not one on a control it leaves alone, and only by a button that pans.
 - `hasDragged()`: Whether a press has travelled far enough to be a drag.
 - `isTap()`: Whether a press let go was a tap: it stayed within a few pixels of where it went down.
 - `isDoubleTap()`: Whether a tap doubles the one before it: soon enough after it, and near enough to it.

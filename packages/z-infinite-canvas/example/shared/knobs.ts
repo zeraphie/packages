@@ -13,7 +13,12 @@ import {
   wheelZoomFactor,
   type FitLocation,
   type GlideInterpolation,
+  type ControlPresses,
+  type DragClick,
+  type DragEnds,
   type PanButtons,
+  type PinchMode,
+  type PointerHold,
   type WheelMode,
 } from "../../src/index.js";
 import { fitLocationIcon } from "./fit-location-icon.js";
@@ -23,7 +28,16 @@ import { mouseIcon } from "./mouse-icon.js";
 export interface Settings {
   kind: "flat" | "depth";
   wheel: { mode: WheelMode; doublingPx: number; eventMostPx: number; smoothMs: number };
-  press: { panButtons: PanButtons; dragAfterPx: number };
+  press: {
+    panButtons: PanButtons;
+    dragAfterPx: number;
+    controls: ControlPresses;
+    hold: PointerHold;
+    clickAfterDrag: DragClick;
+  };
+  pinch: PinchMode;
+  dragEnds: DragEnds;
+  keys: { isOn: boolean; panPx: number };
   glide: {
     ms: number;
     ease: "in-out-cubic" | "out-cubic" | "out-expo";
@@ -53,6 +67,8 @@ export interface DemoActions {
   zoomIn(): void;
   zoomOut(): void;
   home(): void;
+  /** What the last tap on the canvas was. */
+  tap(): string;
   /** Puts every knob back to its first value. */
   reset(): void;
   read(): string;
@@ -63,7 +79,16 @@ export function startingSettings(): Settings {
   return {
     kind: "flat",
     wheel: { mode: "zoom", doublingPx: 100, eventMostPx: 20, smoothMs: 150 },
-    press: { panButtons: "left", dragAfterPx: 4 },
+    press: {
+      panButtons: "left",
+      dragAfterPx: 4,
+      controls: "take",
+      hold: "on-drag",
+      clickAfterDrag: "swallow",
+    },
+    pinch: "pan-and-zoom",
+    dragEnds: "on-escape-or-blur",
+    keys: { isOn: true, panPx: 80 },
     glide: { ms: 600, ease: "in-out-cubic", interpolation: "geometric" },
     coast: { slowing: "spring", smoothMs: 550, friction: 0.98 },
     fit: {
@@ -194,7 +219,11 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
   return [
     {
       name: "Camera",
-      knobs: [kind, { kind: "readout", label: "Now", read: actions.read }],
+      knobs: [
+        kind,
+        { kind: "readout", label: "Now", read: actions.read },
+        { kind: "readout", label: "Last tap", read: actions.tap },
+      ],
       summary: (values) => String(values[kind.key]),
     },
     {
@@ -341,6 +370,95 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
           unit: "px",
           change: (value) => {
             settings.press.dragAfterPx = value;
+          },
+        },
+        {
+          kind: "choice",
+          key: "press.hold",
+          label: "Hold the pointer",
+          value: settings.press.hold,
+          options: [
+            { label: "On drag", value: "on-drag" },
+            { label: "On press", value: "on-press" },
+          ],
+          change: (value) => {
+            settings.press.hold = value as PointerHold;
+          },
+        },
+        {
+          kind: "choice",
+          key: "press.controls",
+          label: "Press on a button or link",
+          value: settings.press.controls,
+          options: [
+            { label: "Pans", value: "take" },
+            { label: "Left alone", value: "leave" },
+          ],
+          change: (value) => {
+            settings.press.controls = value as ControlPresses;
+          },
+        },
+        {
+          kind: "choice",
+          key: "press.clickAfterDrag",
+          label: "Click after drag",
+          value: settings.press.clickAfterDrag,
+          options: [
+            { label: "Swallow", value: "swallow" },
+            { label: "Keep", value: "keep" },
+          ],
+          change: (value) => {
+            settings.press.clickAfterDrag = value as DragClick;
+          },
+        },
+        {
+          kind: "choice",
+          key: "dragEnds",
+          label: "Drag ends",
+          value: settings.dragEnds,
+          options: [
+            { label: "On release, Escape or blur", value: "on-escape-or-blur" },
+            { label: "On release", value: "on-release" },
+          ],
+          change: (value) => {
+            settings.dragEnds = value as DragEnds;
+          },
+        },
+        {
+          kind: "choice",
+          key: "pinch",
+          label: "On pinch",
+          value: settings.pinch,
+          options: [
+            { label: "Pan and zoom", value: "pan-and-zoom" },
+            { label: "Zoom", value: "zoom" },
+            { label: "Nothing", value: "none" },
+          ],
+          change: (value) => {
+            settings.pinch = value as PinchMode;
+          },
+        },
+        {
+          kind: "toggle",
+          key: "keys",
+          label: "Keys",
+          value: settings.keys.isOn,
+          change: (value) => {
+            settings.keys.isOn = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "keys.panPx",
+          label: "Pan per arrow key",
+          value: settings.keys.panPx,
+          min: 10,
+          max: 320,
+          step: 10,
+          unit: "px",
+          applies: (values) => values["keys"] === true,
+          change: (value) => {
+            settings.keys.panPx = value;
           },
         },
       ],

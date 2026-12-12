@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { hasDragged, isDoubleTap, isTap, pansWith, tapToHold, type Tap } from "../src/press.js";
+import {
+  hasDragged,
+  isDoubleTap,
+  isTap,
+  pansWith,
+  takesPress,
+  tapToHold,
+  type Tap,
+} from "../src/press.js";
 
 const DOWN = { x: 100, y: 100 };
 
@@ -93,5 +101,27 @@ describe("whether a tap doubles the one before", () => {
     expect(tapToHold(second, true)).toBeUndefined();
     const third: Tap = { at: DOWN, time: 1200 };
     expect(isDoubleTap(third, tapToHold(second, isDoubleTap(second, first)))).toBe(false);
+  });
+});
+
+describe("whether the canvas takes a press", () => {
+  const onCanvas = { pointerType: "mouse", button: 0, isOnControl: false };
+  const onControl = { ...onCanvas, isOnControl: true };
+
+  test("takes one on the canvas by a button that pans", () => {
+    expect(takesPress(onCanvas)).toBe(true);
+    expect(takesPress({ ...onCanvas, button: 2 })).toBe(false);
+    expect(takesPress({ ...onCanvas, button: 2 }, { panButtons: "any" })).toBe(true);
+  });
+
+  test("leaves one on a control alone unless told to take it", () => {
+    expect(takesPress(onControl)).toBe(false);
+    expect(takesPress(onControl, { controls: "leave" })).toBe(false);
+    expect(takesPress(onControl, { controls: "take" })).toBe(true);
+  });
+
+  test("takes one on a control only by a button that pans", () => {
+    expect(takesPress({ ...onControl, button: 1 }, { controls: "take" })).toBe(false);
+    expect(takesPress({ ...onControl, pointerType: "touch" }, { controls: "take" })).toBe(true);
   });
 });

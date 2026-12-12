@@ -60,14 +60,29 @@ export {
   type GlideInterpolation,
 } from "./glide.js";
 export { PointerTrail, type TrailOptions } from "./trail.js";
-export { pinchStep, type PinchStep } from "./pinch.js";
+export { pinchAs, pinchStep, type PinchMode, type PinchStep } from "./pinch.js";
+export { keyIntent, type KeyInput, type KeyIntent, type KeyOptions } from "./keys.js";
+export {
+  browserClock,
+  listenTo,
+  type ClaimedPress,
+  type DragEnds,
+  type ListenConfig,
+  type PressDetail,
+} from "./listen.js";
 export {
   hasDragged,
   isDoubleTap,
   isTap,
   pansWith,
+  takesPress,
   tapToHold,
+  CONTROLS,
+  type ControlPresses,
+  type DragClick,
   type PanButtons,
+  type PointerHold,
+  type PressInput,
   type PressOptions,
   type Tap,
 } from "./press.js";

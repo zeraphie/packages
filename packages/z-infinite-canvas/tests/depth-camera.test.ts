@@ -135,3 +135,14 @@ describe("letting go of a drag on a depth camera", () => {
     expect(clock.isWaiting).toBe(false);
   });
 });
+
+describe("a step of zoom on a depth camera", () => {
+  test("travels about the view's middle by the options' step, 1.25 when they give none", () => {
+    const camera = new DepthCamera(new TestClock());
+    camera.zoomBy(1, VIEW);
+    expect(camera.current).toEqual({ x: 0, y: 0, travel: 1 - 1 / 1.25 });
+    const wide = new DepthCamera(new TestClock(), { zoomStep: 2 });
+    wide.zoomBy(1, VIEW);
+    expect(wide.current.travel).toBeCloseTo(0.5);
+  });
+});

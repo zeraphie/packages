@@ -12,6 +12,18 @@ import type { Point } from "./geometry.js";
 /** The buttons that pan: the left one, the left and the middle, or any. A finger or a pen always may. */
 export type PanButtons = "left" | "left-and-middle" | "any";
 
+/** What a press on a link, a button or a field does: it is left to the control, or it pans as any other. */
+export type ControlPresses = "leave" | "take";
+
+/**
+ * When the canvas takes hold of a pointer: once its press is a drag, so a press that stays put is
+ * still a click on what is under it; or as it lands, so nothing under it hears of it.
+ */
+export type PointerHold = "on-drag" | "on-press";
+
+/** What becomes of the click a browser sends when a drag is let go: it is kept, or swallowed. */
+export type DragClick = "keep" | "swallow";
+
 /** How presses are told apart. Everything left out takes the value that does least. */
 export interface PressOptions {
   /**
@@ -27,6 +39,24 @@ export interface PressOptions {
    * @default 0
    */
   readonly dragAfterPx?: number;
+  /**
+   * What a press on a link, a button or a field inside the canvas does.
+   *
+   * @default "leave"
+   */
+  readonly controls?: ControlPresses;
+  /**
+   * When the canvas takes hold of a pointer.
+   *
+   * @default "on-drag"
+   */
+  readonly hold?: PointerHold;
+  /**
+   * What becomes of the click that ends a drag.
+   *
+   * @default "keep"
+   */
+  readonly clickAfterDrag?: DragClick;
   /**
    * How far a press may travel and still be a tap when let go, in pixels.
    *
@@ -72,6 +102,26 @@ export function pansWith(
     return true;
   }
   return button === LEFT_BUTTON || (panButtons === "left-and-middle" && button === MIDDLE_BUTTON);
+}
+
+/** A press as it lands: what made it, and whether it landed on a control inside the canvas. */
+export interface PressInput {
+  /** The pointer event's: "mouse", "touch" or "pen". */
+  readonly pointerType: string;
+  /** The pointer event's button: 0 the left, 1 the middle, 2 the right. */
+  readonly button: number;
+  readonly isOnControl: boolean;
+}
+
+/** The controls a press is left to, as a selector: links, buttons, fields and their labels. */
+export const CONTROLS = "a, button, input, select, textarea, label, [contenteditable]";
+
+/** Whether the canvas takes a press: not one on a control it leaves alone, and only by a button that pans. */
+export function takesPress(press: PressInput, options: PressOptions = {}): boolean {
+  if (press.isOnControl && (options.controls ?? "leave") === "leave") {
+    return false;
+  }
+  return pansWith(press.pointerType, press.button, options.panButtons);
 }
 
 /**
