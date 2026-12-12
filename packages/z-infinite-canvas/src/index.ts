@@ -26,4 +26,12 @@ export {
   travelToward,
   type DepthState,
 } from "./depth-math.js";
-export type { Point, ViewSize } from "./geometry.js";
+export {
+  bringIntoView,
+  centredOn,
+  fitToRect,
+  visibleRect,
+  type FitOptions,
+  type IntoViewOptions,
+} from "./fit.js";
+export type { Insets, Point, ViewSize, WorldRect } from "./geometry.js";

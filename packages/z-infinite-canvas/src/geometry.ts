@@ -9,3 +9,22 @@ export interface ViewSize {
   readonly width: number;
   readonly height: number;
 }
+
+/** A box in the world, by its edges: its left and top less than its right and bottom. */
+export interface WorldRect {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+/**
+ * How much of a view's edges is kept clear, in screen pixels: what a header, a footer or a panel
+ * covers. A side left out is 0.
+ */
+export interface Insets {
+  readonly top?: number;
+  readonly right?: number;
+  readonly bottom?: number;
+  readonly left?: number;
+}

@@ -170,9 +170,19 @@ here first, then search the source, then write.
 - `clampTravel()`: A travel brought inside a range either side of where the camera started.
 - `travelToward()`: The camera travelled forward toward the point under an anchor on screen.
 
-**packages/z-infinite-canvas/src/geometry.ts**
+**packages/z-infinite-canvas/src/fit.ts** (packages/z-infinite-canvas)
+- `FitOptions`: How a box of the world is fitted to a view.
+- `IntoViewOptions`: What bringing a box into view keeps clear.
+- `fitToRect()`: The camera that shows a box of the world in a view: as close as fits it, in the middle of the room the view has left.
+- `centredOn()`: The camera that puts a point of the world at the middle of a view, at a zoom.
+- `visibleRect()`: The part of the world a camera shows in a view.
+- `bringIntoView()`: The camera moved the least that brings a box of the world into view, its zoom kept.
+
+**packages/z-infinite-canvas/src/geometry.ts** (packages/z-infinite-canvas)
 - `Point`: A position, in whichever space the caller names: the world's units or screen pixels.
 - `ViewSize`: The size of the view a camera looks through, in screen pixels.
+- `WorldRect`: A box in the world, by its edges: its left and top less than its right and bottom.
+- `Insets`: How much of a view's edges is kept clear, in screen pixels: what a header, a footer or a panel covers.
 
 ## packages/z-page-turner/src
 
