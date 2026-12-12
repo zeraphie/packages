@@ -184,6 +184,16 @@ here first, then search the source, then write.
 - `WorldRect`: A box in the world, by its edges: its left and top less than its right and bottom.
 - `Insets`: How much of a view's edges is kept clear, in screen pixels: what a header, a footer or a panel covers.
 
+**packages/z-infinite-canvas/src/glide.ts** (packages/z-infinite-canvas)
+- `Ease`: How a glide moves through its time: at one speed; slow at both ends; fast first and slowing; or an approach, which covers most of the way at once and settles.
+- `GlideOptions`: How a camera glides to a view.
+- `Glidable`: A camera a glide can move: it says where it is, and takes where to be.
+- `Frame`: What runs a callback at the next frame, with the time in milliseconds: a browser's `requestAnimationFrame`.
+- `eased()`: How far along a glide is, from 0 to 1, once its ease has shaped its time.
+- `between()`: The camera part of the way from one view to another: the world point at the view's middle a share of the way along a straight line, and the zoom the same share of the way by ratio.
+- `glideAt()`: Where a glide has the camera once so much of its time has gone; `to` itself once it is over, or when it takes no time.
+- `glide()`: Glides a camera to a view, a frame at a time, and returns what stops the glide.
+
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**

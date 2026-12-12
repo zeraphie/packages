@@ -35,3 +35,13 @@ export {
   type IntoViewOptions,
 } from "./fit.js";
 export type { Insets, Point, ViewSize, WorldRect } from "./geometry.js";
+export {
+  between,
+  eased,
+  glide,
+  glideAt,
+  type Ease,
+  type Frame,
+  type Glidable,
+  type GlideOptions,
+} from "./glide.js";
