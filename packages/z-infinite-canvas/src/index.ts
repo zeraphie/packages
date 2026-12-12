@@ -57,3 +57,23 @@ export {
   type GlidePath,
 } from "./glide.js";
 export { PointerTrail, type TrailOptions } from "./trail.js";
+export { pinchStep, type PinchStep } from "./pinch.js";
+export {
+  hasDragged,
+  isDoubleTap,
+  isTap,
+  pansWith,
+  tapToHold,
+  type PanButtons,
+  type PressOptions,
+  type Tap,
+} from "./press.js";
+export {
+  wheelDeltaToPixels,
+  wheelIntent,
+  wheelZoomFactor,
+  type WheelInput,
+  type WheelIntent,
+  type WheelMode,
+  type WheelOptions,
+} from "./wheel.js";
