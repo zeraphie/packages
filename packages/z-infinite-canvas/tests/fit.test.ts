@@ -76,12 +76,30 @@ describe("fitting a box to a view", () => {
       expect((shown.left + shown.right) / 2).toBe(400);
     });
 
-    test("shows from its top left when told to start there, past the padding", () => {
-      const camera = fitToRect(VIEW, big, { least: 1, padding: 48, whenTooBig: "start" });
+    test("shows from its top left when told to, past the padding", () => {
+      const camera = fitToRect(VIEW, big, { least: 1, padding: 48, whenTooBig: "top-left" });
       const shown = onScreen(camera, big);
       expect(shown.left).toBe(48);
       // The height still fits, so it stays centred that way.
       expect((shown.top + shown.bottom) / 2).toBe(300);
+    });
+
+    test("shows its right end when told a right corner, up to the padding", () => {
+      for (const whenTooBig of ["top-right", "bottom-right"] as const) {
+        const shown = onScreen(fitToRect(VIEW, big, { least: 1, padding: 48, whenTooBig }), big);
+        expect(shown.right).toBe(800 - 48);
+        expect((shown.top + shown.bottom) / 2).toBe(300);
+      }
+    });
+
+    test("shows the corner asked for of a box too big both ways", () => {
+      const huge: WorldRect = { left: 0, top: 0, right: 4000, bottom: 3000 };
+      const at = (whenTooBig: "top-left" | "top-right" | "bottom-left" | "bottom-right") =>
+        onScreen(fitToRect(VIEW, huge, { least: 1, whenTooBig }), huge);
+      expect(at("top-left")).toMatchObject({ left: 0, top: 0 });
+      expect(at("top-right")).toMatchObject({ right: 800, top: 0 });
+      expect(at("bottom-left")).toMatchObject({ left: 0, bottom: 600 });
+      expect(at("bottom-right")).toMatchObject({ right: 800, bottom: 600 });
     });
   });
 

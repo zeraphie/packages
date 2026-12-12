@@ -41,6 +41,7 @@ export {
   centredOn,
   fitToRect,
   visibleRect,
+  type FitLocation,
   type FitOptions,
   type IntoViewOptions,
 } from "./fit.js";
@@ -54,7 +55,7 @@ export {
   type Frame,
   type Glidable,
   type GlideOptions,
-  type GlidePath,
+  type GlidePace,
 } from "./glide.js";
 export { PointerTrail, type TrailOptions } from "./trail.js";
 export { pinchStep, type PinchStep } from "./pinch.js";

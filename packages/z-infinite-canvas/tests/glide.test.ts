@@ -7,7 +7,7 @@ const VIEW = { width: 800, height: 600 };
 const MIDDLE = { x: 400, y: 300 };
 const FROM: CameraState = { x: 0, y: 0, zoom: 1 };
 const TO: CameraState = { x: -1200, y: 300, zoom: 4 };
-const EASES: Ease[] = ["linear", "in-out", "out", "approach"];
+const EASES = ["in-out", "out", "approach"] as const satisfies Ease[];
 
 /** A camera that only holds where it is, and counts how often it is told. */
 class HeldCamera implements Glidable {
@@ -71,9 +71,9 @@ describe("how far along an ease is", () => {
     });
   }
 
-  test("is halfway at half its time for one speed, and for slow at both ends", () => {
-    expect(eased(0.5, "linear")).toBe(0.5);
+  test("is halfway at half its time when it is slow at both ends, and behind before then", () => {
     expect(eased(0.5, "in-out")).toBe(0.5);
+    expect(eased(0.25, "in-out")).toBeCloseTo(0.0625);
   });
 
   test("is past halfway at half its time when it starts fast", () => {
@@ -81,8 +81,31 @@ describe("how far along an ease is", () => {
     expect(eased(0.5, "approach")).toBeGreaterThan(0.9);
   });
 
-  test("is at one speed when no ease is named", () => {
-    expect(eased(0.3)).toBe(0.3);
+  test("is slow at both ends when no ease is named", () => {
+    expect(eased(0.25)).toBe(eased(0.25, "in-out"));
+  });
+
+  test("takes an ease of the caller's own", () => {
+    const square: Ease = (t) => t * t;
+    expect(eased(0.3, square)).toBeCloseTo(0.09);
+    expect(eased(1, square)).toBe(1);
+  });
+
+  test("hands a caller's ease no time outside the glide", () => {
+    const seen: number[] = [];
+    const noting: Ease = (t) => {
+      seen.push(t);
+      return t;
+    };
+    eased(-2, noting);
+    eased(5, noting);
+    expect(seen).toEqual([0, 1]);
+  });
+
+  test("lets a caller's ease go past the end and come back", () => {
+    const over: Ease = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+    expect(eased(0.8, over)).toBeGreaterThan(1);
+    expect(eased(1, over)).toBe(1);
   });
 });
 
@@ -92,8 +115,8 @@ describe("the camera part of the way between two views", () => {
     expect(between(FROM, TO, VIEW, 1)).toBe(TO);
   });
 
-  test("has, halfway by its middle, the zoom's geometric mean and the midpoint at the view's middle", () => {
-    const half = between(FROM, TO, VIEW, 0.5, "middle");
+  test("has, halfway steady, the zoom's geometric mean and the midpoint at the view's middle", () => {
+    const half = between(FROM, TO, VIEW, 0.5, "steady");
     expect(half.zoom).toBeCloseTo(2);
     const start = screenToWorld(FROM, MIDDLE);
     const end = screenToWorld(TO, MIDDLE);
@@ -103,8 +126,8 @@ describe("the camera part of the way between two views", () => {
   });
 
   test("goes back the way it came: a share one way is the rest of the way the other", () => {
-    const out = between(FROM, TO, VIEW, 0.3, "middle");
-    const back = between(TO, FROM, VIEW, 0.7, "middle");
+    const out = between(FROM, TO, VIEW, 0.3, "steady");
+    const back = between(TO, FROM, VIEW, 0.7, "steady");
     expect(back.zoom).toBeCloseTo(out.zoom);
     expect(back.x).toBeCloseTo(out.x);
     expect(back.y).toBeCloseTo(out.y);
@@ -112,23 +135,23 @@ describe("the camera part of the way between two views", () => {
 
   test("keeps the zoom when only the place changes", () => {
     const aside: CameraState = { x: 500, y: -200, zoom: 1 };
-    expect(between(FROM, aside, VIEW, 0.25, "middle")).toEqual({ x: 125, y: -50, zoom: 1 });
-    expect(between(FROM, aside, VIEW, 0.25, "offset")).toEqual({ x: 125, y: -50, zoom: 1 });
+    expect(between(FROM, aside, VIEW, 0.25, "steady")).toEqual({ x: 125, y: -50, zoom: 1 });
+    expect(between(FROM, aside, VIEW, 0.25, "css")).toEqual({ x: 125, y: -50, zoom: 1 });
   });
 
-  test("moves each of its numbers evenly by its offset, as a transform's transition does", () => {
-    expect(between(FROM, TO, VIEW, 0.5, "offset")).toEqual({ x: -600, y: 150, zoom: 2.5 });
-    expect(between(FROM, TO, VIEW, 0.25, "offset")).toEqual({ x: -300, y: 75, zoom: 1.75 });
+  test("moves each of its numbers evenly as CSS would, as a transform's transition does", () => {
+    expect(between(FROM, TO, VIEW, 0.5, "css")).toEqual({ x: -600, y: 150, zoom: 2.5 });
+    expect(between(FROM, TO, VIEW, 0.25, "css")).toEqual({ x: -300, y: 75, zoom: 1.75 });
   });
 
-  test("goes by its middle when no path is named", () => {
-    expect(between(FROM, TO, VIEW, 0.5)).toEqual(between(FROM, TO, VIEW, 0.5, "middle"));
+  test("is steady when no pace is named", () => {
+    expect(between(FROM, TO, VIEW, 0.5)).toEqual(between(FROM, TO, VIEW, 0.5, "steady"));
   });
 
-  test("is the first at nothing and the second at everything by either path", () => {
-    for (const path of ["offset", "middle"] as const) {
-      expect(between(FROM, TO, VIEW, 0, path)).toBe(FROM);
-      expect(between(FROM, TO, VIEW, 1, path)).toBe(TO);
+  test("is the first at nothing and the second at everything at either pace", () => {
+    for (const pace of ["css", "steady"] as const) {
+      expect(between(FROM, TO, VIEW, 0, pace)).toBe(FROM);
+      expect(between(FROM, TO, VIEW, 1, pace)).toBe(TO);
     }
   });
 });
@@ -145,9 +168,16 @@ describe("where a glide is at a moment", () => {
     expect(glideAt(FROM, TO, VIEW, 5000, { ms: 600 })).toBe(TO);
   });
 
-  test("takes the path it is given", () => {
+  test("keeps the pace it is given", () => {
     expect(glideAt(FROM, TO, VIEW, 300, { ms: 600 }).zoom).toBeCloseTo(2);
-    expect(glideAt(FROM, TO, VIEW, 300, { ms: 600, path: "offset" }).zoom).toBeCloseTo(2.5);
+    expect(glideAt(FROM, TO, VIEW, 300, { ms: 600, pace: "css" }).zoom).toBeCloseTo(2.5);
+  });
+
+  test("goes past its end and back with an ease that overshoots, and still ends there", () => {
+    const over: Ease = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+    const late = glideAt(FROM, TO, VIEW, 480, { ms: 600, ease: over });
+    expect(late.zoom).toBeGreaterThan(TO.zoom);
+    expect(glideAt(FROM, TO, VIEW, 600, { ms: 600, ease: over })).toBe(TO);
   });
 
   test("is further on at the same moment with an ease that starts fast", () => {
@@ -161,7 +191,7 @@ describe("gliding a camera", () => {
   test("arrives over the frames, then asks for no more", () => {
     const camera = cameraAt(FROM);
     const time = clock();
-    glide(camera, TO, VIEW, { ms: 600, ease: "in-out", path: "middle" }, time.frame);
+    glide(camera, TO, VIEW, { ms: 600, ease: "in-out", pace: "steady" }, time.frame);
     time.tick(1000);
     expect(camera.current).toBe(FROM);
     expect(time.isWaiting).toBe(true);
@@ -177,7 +207,7 @@ describe("gliding a camera", () => {
   test("counts its time from its first frame, not from when it was asked for", () => {
     const camera = cameraAt(FROM);
     const { frame, tick } = clock();
-    glide(camera, TO, VIEW, { ms: 600, path: "middle" }, frame);
+    glide(camera, TO, VIEW, { ms: 600, pace: "steady" }, frame);
     tick(90_000);
     tick(90_300);
     expect(camera.current.zoom).toBeCloseTo(2);

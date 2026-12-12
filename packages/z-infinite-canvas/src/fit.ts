@@ -11,6 +11,9 @@
 import { clampZoom, type CameraState, type ZoomLimits, UNLIMITED_ZOOM } from "./camera-math.js";
 import type { Insets, Point, ViewSize, WorldRect } from "./geometry.js";
 
+/** The part of a box that shows when it is too big to fit: its middle, or one of its corners. */
+export type FitLocation = "centre" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
+
 /** How a box of the world is fitted to a view. Everything left out takes the value that does least. */
 export interface FitOptions {
   /**
@@ -45,11 +48,12 @@ export interface FitOptions {
    */
   readonly clear?: Insets;
   /**
-   * Which part of a box shows when it cannot fit: its middle, or its top left.
+   * Which part of a box shows when it cannot fit: its middle, or one of its corners. Along a
+   * side where the box does fit, it sits in the middle whatever this says.
    *
    * @default "centre"
    */
-  readonly whenTooBig?: "centre" | "start";
+  readonly whenTooBig?: FitLocation;
 }
 
 /** What bringing a box into view keeps clear. */
@@ -67,6 +71,15 @@ export interface IntoViewOptions {
    */
   readonly clear?: Insets;
 }
+
+// Which end of a box each location shows, across and down: -1 its start, 1 its far end, 0 its middle.
+const ENDS: Readonly<Record<FitLocation, readonly [number, number]>> = {
+  centre: [0, 0],
+  "top-left": [-1, -1],
+  "top-right": [1, -1],
+  "bottom-left": [-1, 1],
+  "bottom-right": [1, 1],
+};
 
 // The part of a view that is not kept clear, in screen pixels.
 interface Room {
@@ -88,14 +101,23 @@ export function fitToRect(view: ViewSize, rect: WorldRect, options: FitOptions =
   const height = rect.bottom - rect.top;
   const fitted = Math.min(most, room.width / width, room.height / height);
   const zoom = clampZoom(Math.max(least, Number.isFinite(fitted) ? fitted : 1), limits);
-  // Along one axis: in the middle of the room, or from the room's start when it cannot fit.
-  const place = (start: number, length: number, from: number, space: number): number => {
+  // Along one axis: in the middle of the room, or, when it cannot fit, with the end asked for
+  // showing; `end` is -1 for the box's start, 1 for its far end, 0 for its middle.
+  const place = (
+    start: number,
+    length: number,
+    from: number,
+    space: number,
+    end: number
+  ): number => {
     const spare = space - length * zoom;
-    return from + (spare < 0 && whenTooBig === "start" ? 0 : spare / 2) - start * zoom;
+    const share = spare < 0 ? (end + 1) / 2 : 0.5;
+    return from + spare * share - start * zoom;
   };
+  const [across, down] = ENDS[whenTooBig];
   return {
-    x: place(rect.left, width, room.left, room.width),
-    y: place(rect.top, height, room.top, room.height),
+    x: place(rect.left, width, room.left, room.width, across),
+    y: place(rect.top, height, room.top, room.height, down),
     zoom,
   };
 }
