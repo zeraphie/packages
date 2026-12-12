@@ -44,4 +44,5 @@ export {
   type Frame,
   type Glidable,
   type GlideOptions,
+  type GlidePath,
 } from "./glide.js";

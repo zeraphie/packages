@@ -1,11 +1,13 @@
 /**
  * ─ Gliding ─
  *
- * A flat camera's move from one view to another over a time. The world
- * point at the middle of the view travels in a straight line and the
- * zoom changes by ratio, so a glide that halves the zoom is the reverse
- * of one that doubles it. Where a glide is at a moment is pure; the
- * runner paces it with frames it is handed, and stops the moment
+ * A flat camera's move from one view to another over a time, along one
+ * of two paths. By its numbers, the offset and the zoom each move
+ * evenly, as a CSS transition moves a transform. By its middle, the
+ * world point at the middle of the view travels in a straight line and
+ * the zoom changes by ratio, so a glide that halves the zoom is the
+ * reverse of one that doubles it. Where a glide is at a moment is pure;
+ * the runner paces it with frames it is handed, and stops the moment
  * anything else moves the camera, so a person's own drag always wins.
  */
 
@@ -18,6 +20,12 @@ import type { ViewSize } from "./geometry.js";
  * or an approach, which covers most of the way at once and settles.
  */
 export type Ease = "linear" | "in-out" | "out" | "approach";
+
+/**
+ * The path a glide takes: its offset and zoom each moved evenly, or the world point at the
+ * middle of the view moved in a straight line with the zoom changing by ratio.
+ */
+export type GlidePath = "offset" | "middle";
 
 /** How a camera glides to a view. Everything left out takes the value that does least. */
 export interface GlideOptions {
@@ -33,6 +41,12 @@ export interface GlideOptions {
    * @default "linear"
    */
   readonly ease?: Ease;
+  /**
+   * The path it takes there.
+   *
+   * @default "middle"
+   */
+  readonly path?: GlidePath;
 }
 
 /** A camera a glide can move: it says where it is, and takes where to be. */
@@ -68,22 +82,32 @@ export function eased(t: number, ease: Ease = "linear"): number {
 }
 
 /**
- * The camera part of the way from one view to another: the world point at the view's middle a
- * share of the way along a straight line, and the zoom the same share of the way by ratio.
+ * The camera part of the way from one view to another, along a path: by its offset, each of its
+ * numbers a share of the way; by its middle, the world point at the view's middle a share of the
+ * way along a straight line and the zoom the same share of the way by ratio.
  *
  * @param share - How far along, from 0 at `from` to 1 at `to`.
+ * @param path - The path taken; by its middle when left out.
  */
 export function between(
   from: CameraState,
   to: CameraState,
   view: ViewSize,
-  share: number
+  share: number,
+  path: GlidePath = "middle"
 ): CameraState {
   if (share <= 0) {
     return from;
   }
   if (share >= 1) {
     return to;
+  }
+  if (path === "offset") {
+    return {
+      x: from.x + (to.x - from.x) * share,
+      y: from.y + (to.y - from.y) * share,
+      zoom: from.zoom + (to.zoom - from.zoom) * share,
+    };
   }
   const middle = { x: view.width / 2, y: view.height / 2 };
   const start = screenToWorld(from, middle);
@@ -109,11 +133,11 @@ export function glideAt(
   elapsed: number,
   options: GlideOptions = {}
 ): CameraState {
-  const { ms = 0, ease = "linear" } = options;
+  const { ms = 0, ease = "linear", path = "middle" } = options;
   if (ms <= 0 || elapsed >= ms) {
     return to;
   }
-  return between(from, to, view, eased(elapsed / ms, ease));
+  return between(from, to, view, eased(elapsed / ms, ease), path);
 }
 
 /**
