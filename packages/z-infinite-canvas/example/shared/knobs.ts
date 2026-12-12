@@ -1,0 +1,466 @@
+/**
+ * ─ The demo's knobs ─
+ *
+ * The camera's knobs, written once for every example: the buttons that
+ * send it somewhere, and a group for each thing it does, holding the
+ * package's options for that. A knob that holds a value is keyed by the option it sets.
+ * The values live in one settings object the demo reads at each use, so
+ * a knob takes hold at once.
+ */
+
+import type { ActionKnob, ChoiceKnob, HeldValues, KnobGroup, NumberKnob } from "z-internal-knobs";
+import {
+  wheelZoomFactor,
+  type FitLocation,
+  type GlidePace,
+  type PanButtons,
+  type WheelMode,
+} from "../../src/index.js";
+import { fitLocationIcon } from "./fit-location-icon.js";
+import { mouseIcon } from "./mouse-icon.js";
+
+/** What the knobs hold, as the demo reads it. */
+export interface Settings {
+  kind: "flat" | "depth";
+  wheel: { mode: WheelMode; doublingPx: number; eventMostPx: number };
+  press: { panButtons: PanButtons; dragAfterPx: number };
+  glide: { ms: number; ease: "in-out" | "out" | "approach"; pace: GlidePace };
+  coast: { slowing: "off" | "spring" | "friction"; smoothMs: number; friction: number };
+  fit: {
+    padding: number;
+    isCapped: boolean;
+    most: number;
+    isFloored: boolean;
+    least: number;
+    whenTooBig: FitLocation;
+  };
+  limits: { min: number; max: number };
+  travelRange: number;
+}
+
+/** What the knobs' buttons do, and what their readout says. */
+export interface DemoActions {
+  kindChanged(): void;
+  fitAll(): void;
+  fitOne(): void;
+  intoView(): void;
+  centre(): void;
+  home(): void;
+  /** Puts every knob back to its first value. */
+  reset(): void;
+  read(): string;
+}
+
+/** The settings the demo starts with: enough switched on to see every part of the package. */
+export function startingSettings(): Settings {
+  return {
+    kind: "flat",
+    wheel: { mode: "zoom", doublingPx: 100, eventMostPx: 20 },
+    press: { panButtons: "left", dragAfterPx: 4 },
+    glide: { ms: 600, ease: "in-out", pace: "steady" },
+    coast: { slowing: "spring", smoothMs: 550, friction: 0.98 },
+    fit: {
+      padding: 32,
+      isCapped: false,
+      most: 1,
+      isFloored: false,
+      least: 0.5,
+      whenTooBig: "centre",
+    },
+    limits: { min: 0.1, max: 8 },
+    travelRange: 3,
+  };
+}
+
+// How far one tick of a mouse's wheel scrolls, in pixels, as browsers report it.
+const MOUSE_TICK_PX = 100;
+
+// Where a fit may show a box too big for the view, with each one's words.
+const FIT_LOCATIONS: readonly (readonly [FitLocation, string])[] = [
+  ["top-left", "Top left"],
+  ["top-right", "Top right"],
+  ["centre", "Middle"],
+  ["bottom-left", "Bottom left"],
+  ["bottom-right", "Bottom right"],
+];
+
+// When a knob has anything to do: each reads the values the panel holds, by the knobs' keys.
+const isFlat = (values: HeldValues): boolean => values["kind"] === "flat";
+const isDepth = (values: HeldValues): boolean => values["kind"] === "depth";
+const isScrollOn = (values: HeldValues): boolean => values["wheel.mode"] !== "none";
+
+/**
+ * The buttons that send the camera somewhere, for the panel to show under its title: the flat
+ * camera's four, or the depth camera's one.
+ */
+export function demoButtons(actions: DemoActions): ActionKnob[] {
+  return [
+    {
+      kind: "action",
+      label: "Go to",
+      applies: isFlat,
+      actions: [
+        { label: "Fit all", run: actions.fitAll, isMain: true },
+        { label: "Fit C", run: actions.fitOne },
+        { label: "Show F", run: actions.intoView },
+        { label: "Centre A", run: actions.centre },
+      ],
+    },
+    {
+      kind: "action",
+      label: "Go to",
+      applies: isDepth,
+      actions: [{ label: "Reset to start", run: actions.home }],
+    },
+    { kind: "action", label: "Knobs", actions: [{ label: "Reset defaults", run: actions.reset }] },
+  ];
+}
+
+/** The camera's knobs over a demo's settings, in the panel's groups: one for each thing the camera does. */
+export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[] {
+  const kind: ChoiceKnob<Settings["kind"]> = {
+    kind: "choice",
+    key: "kind",
+    label: "Kind",
+    value: settings.kind,
+    options: [
+      { label: "Flat", value: "flat" },
+      { label: "Depth", value: "depth" },
+    ],
+    change: (value) => {
+      settings.kind = value;
+      actions.kindChanged();
+    },
+  };
+  const mode: ChoiceKnob<WheelMode> = {
+    kind: "choice",
+    key: "wheel.mode",
+    label: "On scroll",
+    value: settings.wheel.mode,
+    options: [
+      { label: "Nothing", value: "none" },
+      { label: "Zoom", value: "zoom" },
+      { label: "Zoom with Ctrl", value: "zoom-with-ctrl" },
+      { label: "Ctrl zooms, plain pans", value: "zoom-with-ctrl-else-pan" },
+    ],
+    change: (value) => {
+      settings.wheel.mode = value;
+    },
+  };
+  const slowing: ChoiceKnob<Settings["coast"]["slowing"]> = {
+    kind: "choice",
+    key: "coast.slowing",
+    label: "On drag end",
+    value: settings.coast.slowing,
+    options: [
+      { label: "Stop", value: "off" },
+      { label: "Spring", value: "spring" },
+      { label: "Friction", value: "friction" },
+    ],
+    change: (value) => {
+      settings.coast.slowing = value;
+    },
+  };
+  const glideMs: NumberKnob = {
+    kind: "number",
+    key: "glide.ms",
+    label: "Duration",
+    value: settings.glide.ms,
+    min: 0,
+    max: 2000,
+    step: 50,
+    unit: "ms",
+    change: (value) => {
+      settings.glide.ms = value;
+    },
+  };
+  return [
+    {
+      name: "Camera",
+      knobs: [kind, { kind: "readout", label: "Now", read: actions.read }],
+      summary: (values) => String(values[kind.key]),
+    },
+    {
+      name: "Zoom",
+      knobs: [
+        mode,
+        {
+          kind: "number",
+          key: "wheel.doublingPx",
+          label: "Rate of zoom",
+          value: settings.wheel.doublingPx,
+          min: 20,
+          max: 800,
+          step: 10,
+          unit: "px",
+          applies: isScrollOn,
+          change: (value) => {
+            settings.wheel.doublingPx = value;
+          },
+        },
+        {
+          kind: "choice",
+          key: "wheel.eventMostPx",
+          label: "Rate of zoom per scroll",
+          value: String(settings.wheel.eventMostPx),
+          options: [
+            { label: "No limit", value: "Infinity" },
+            { label: "20px", value: "20" },
+            { label: "50px", value: "50" },
+          ],
+          applies: isScrollOn,
+          // What one tick of a mouse's wheel comes to: a scroll of 100 pixels, of which no more
+          // than this is counted, at the rate above.
+          aside: () => `x${wheelZoomFactor(-MOUSE_TICK_PX, settings.wheel).toFixed(2)}`,
+          change: (value) => {
+            settings.wheel.eventMostPx = Number(value);
+          },
+        },
+        {
+          kind: "number",
+          key: "limits.min",
+          label: "Min zoom",
+          value: settings.limits.min,
+          min: 0.05,
+          max: 1,
+          step: 0.05,
+          unit: "x",
+          applies: isFlat,
+          change: (value) => {
+            settings.limits.min = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "limits.max",
+          label: "Max zoom",
+          value: settings.limits.max,
+          min: 1,
+          max: 32,
+          step: 1,
+          unit: "x",
+          applies: isFlat,
+          change: (value) => {
+            settings.limits.max = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "travelRange",
+          label: "Max travel in or out",
+          value: settings.travelRange,
+          min: 0.5,
+          max: 12,
+          step: 0.5,
+          applies: isDepth,
+          change: (value) => {
+            settings.travelRange = value;
+          },
+        },
+      ],
+      summary: (values) => String(values[mode.key]),
+    },
+    {
+      name: "Pan",
+      knobs: [
+        {
+          kind: "choice",
+          key: "press.panButtons",
+          label: "Buttons that pan",
+          value: settings.press.panButtons,
+          options: [
+            { label: "Left", value: "left", icon: mouseIcon({ left: true }) },
+            {
+              label: "Left and middle",
+              value: "left-and-middle",
+              icon: mouseIcon({ left: true, middle: true }),
+            },
+            {
+              label: "Any",
+              value: "any",
+              icon: mouseIcon({ left: true, middle: true, right: true }),
+            },
+          ],
+          change: (value) => {
+            settings.press.panButtons = value as PanButtons;
+          },
+        },
+        {
+          kind: "number",
+          key: "press.dragAfterPx",
+          label: "Drag after pointer moves",
+          value: settings.press.dragAfterPx,
+          min: 0,
+          max: 12,
+          step: 1,
+          unit: "px",
+          change: (value) => {
+            settings.press.dragAfterPx = value;
+          },
+        },
+      ],
+    },
+    {
+      name: "Friction",
+      knobs: [
+        slowing,
+        {
+          kind: "number",
+          key: "coast.smoothMs",
+          label: "Duration",
+          value: settings.coast.smoothMs,
+          min: 100,
+          max: 1500,
+          step: 50,
+          unit: "ms",
+          applies: (values) => values[slowing.key] === "spring",
+          change: (value) => {
+            settings.coast.smoothMs = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "coast.friction",
+          label: "Speed kept each moment",
+          value: settings.coast.friction,
+          min: 0.8,
+          max: 0.995,
+          step: 0.005,
+          applies: (values) => values[slowing.key] === "friction",
+          change: (value) => {
+            settings.coast.friction = value;
+          },
+        },
+      ],
+      summary: (values) => String(values[slowing.key]),
+    },
+    {
+      name: "Go to",
+      applies: isFlat,
+      knobs: [
+        glideMs,
+        {
+          kind: "choice",
+          key: "glide.ease",
+          label: "Ease",
+          value: settings.glide.ease,
+          options: [
+            { label: "In and out", value: "in-out" },
+            { label: "Out", value: "out" },
+            { label: "Approach", value: "approach" },
+          ],
+          applies: (values) => Number(values[glideMs.key]) > 0,
+          change: (value) => {
+            settings.glide.ease = value as Settings["glide"]["ease"];
+          },
+        },
+        {
+          kind: "choice",
+          key: "glide.pace",
+          label: "Pace of animation",
+          value: settings.glide.pace,
+          options: [
+            { label: "Steady", value: "steady" },
+            { label: "As CSS would", value: "css" },
+          ],
+          applies: (values) => Number(values[glideMs.key]) > 0,
+          change: (value) => {
+            settings.glide.pace = value as GlidePace;
+          },
+        },
+      ],
+      summary: (values) => `${String(values[glideMs.key])} ${glideMs.unit ?? ""}`.trim(),
+    },
+    {
+      name: "Fit",
+      applies: isFlat,
+      knobs: [
+        {
+          kind: "number",
+          key: "fit.padding",
+          label: "Padding",
+          value: settings.fit.padding,
+          min: 0,
+          max: 120,
+          step: 4,
+          unit: "px",
+          change: (value) => {
+            settings.fit.padding = value;
+          },
+        },
+        {
+          kind: "toggle",
+          key: "fit.isCapped",
+          label: "Stop zooming in at max",
+          value: settings.fit.isCapped,
+          change: (value) => {
+            settings.fit.isCapped = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "fit.most",
+          label: "Max zoom to fit",
+          value: settings.fit.most,
+          min: 0.25,
+          max: 8,
+          step: 0.25,
+          unit: "x",
+          applies: (values) => values["fit.isCapped"] === true,
+          change: (value) => {
+            settings.fit.most = value;
+          },
+        },
+        {
+          kind: "toggle",
+          key: "fit.isFloored",
+          label: "Stop zooming out at min",
+          value: settings.fit.isFloored,
+          change: (value) => {
+            settings.fit.isFloored = value;
+          },
+        },
+        {
+          kind: "number",
+          key: "fit.least",
+          label: "Min zoom to fit",
+          value: settings.fit.least,
+          min: 0.1,
+          max: 2,
+          step: 0.1,
+          unit: "x",
+          applies: (values) => values["fit.isFloored"] === true,
+          change: (value) => {
+            settings.fit.least = value;
+          },
+        },
+        {
+          kind: "choice",
+          key: "fit.whenTooBig",
+          label: "Fit location",
+          value: settings.fit.whenTooBig,
+          options: FIT_LOCATIONS.map(([value, label]) => ({
+            label,
+            value,
+            icon: fitLocationIcon(value),
+          })),
+          // A box is only ever too big to fit when the fit may not zoom out as far as it needs.
+          applies: (values) => values["fit.isFloored"] === true,
+          change: (value) => {
+            settings.fit.whenTooBig = value as FitLocation;
+          },
+        },
+      ],
+    },
+  ];
+}
+
+/**
+ * Whether the address asks for the canvas alone ("?bare"), marking the page's body so its own
+ * heading and words step aside.
+ */
+export function markBare(): boolean {
+  const isBare = new URLSearchParams(location.search).has("bare");
+  document.body.toggleAttribute("data-bare", isBare);
+  return isBare;
+}

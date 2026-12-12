@@ -1,0 +1,102 @@
+/* The page round every example: its colours, its type, and the view the canvas shows in. */
+
+/* The examples' colours, the one place each is written. */
+:root {
+  --example-ground: #16181a;
+  --example-text: #e6ecef;
+  --example-quiet: #a9b6bd;
+  --example-view: #1c1e20;
+  --example-line: #2f6f8f;
+  --example-box: #1f2a30;
+  --example-edge: #0088cc;
+  --example-mark: #00cc88;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--example-ground);
+  color: var(--example-text);
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+p a {
+  color: inherit;
+}
+
+.demo {
+  display: grid;
+  gap: 12px;
+}
+
+/* The window onto the canvas. The browser's own panning and zooming of a touch are turned off
+ * inside it, so a finger's moves reach the example. */
+.view {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  background: var(--example-view);
+  border: 1px solid var(--example-line);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.view[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The flat world, and each layer of the deep one: placed from the view's top left by the camera. */
+.world,
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--example-edge);
+  background: var(--example-box);
+  color: inherit;
+  /* Large, to be read when the whole world is fitted into the view. */
+  font:
+    700 40px/1 system-ui,
+    sans-serif;
+}
+
+.box[data-mark] {
+  border-color: var(--example-mark);
+}
+
+button.box {
+  cursor: pointer;
+}
+
+.dot {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+/* The canvas alone, with "?bare" on the address: the page's own heading and words step aside. */
+body[data-bare] > :is(h1, p) {
+  display: none;
+}

@@ -55,15 +55,24 @@ here first, then search the source, then write.
 
 ## packages/knobs/src
 
+**packages/knobs/src/applies.ts** (packages/knobs)
+- `ShownKnob`: A knob as the panel shows it now: whether it is on show, and for a row of buttons, which of them are.
+- `ShownGroup`: A group as the panel shows it now: whether it is on show, and each of its knobs.
+- `appliesNow()`: Whether something has anything to do with the values held now; it has when it does not say.
+- `heldBy()`: The values every knob of some groups holds: what is kept for it, or its first value where nothing is.
+- `shownGroups()`: What a panel shows of its groups for the values held now: each group, knob and button that has something to do.
+
 **packages/knobs/src/dom.ts**
 - `make()`: Makes an element with a class, attributes and children: the one shape every part of the panel is built from.
 - `chevron()`: A chevron drawn as a line, at a size and stroke; the panel turns it with CSS.
 
 **packages/knobs/src/knob.ts** (packages/knobs)
 - `KnobValue`: A value a knob holds and the panel keeps.
+- `HeldValues`: The values a panel's knobs hold, by each knob's key.
+- `Conditional`: What a group, a knob and a button each may say: when it has anything to do.
 - `KnobAction`: One button of an action knob: its words, what it does, and whether it is the row's main one.
-- `ActionKnob`: A row of up to four buttons.
-- `KnobOption`: One option of a choice knob: its words, and the value it stands for.
+- `ActionKnob`: A row of up to four buttons; hidden while none of its buttons has anything to do.
+- `KnobOption`: One option of a choice knob: its words, the value it stands for, and a picture to show in place of the words.
 - `ChoiceKnob`: One of two to four options as a segmented row, or more as a select.
 - `NumberKnob`: A number on a slider, with a field beside it to type it in.
 - `ToggleKnob`: A switch, on or off.
@@ -71,7 +80,7 @@ here first, then search the source, then write.
 - `LogKnob`: The events the panel listens for on the example, newest first, with Clear.
 - `ValueKnob`: A knob that holds a value the panel keeps.
 - `Knob`: Any of the six kinds of knob.
-- `KnobGroup`: A titled group of knobs, which folds away and shows its values when shut.
+- `KnobGroup`: A titled group of knobs, which folds away and shows its values when shut; hidden while none of its knobs has anything to do.
 - `knobNameSlot()`: The slot a value knob's name is drawn in.
 - `holdsValue()`: Whether a knob holds a value the panel keeps.
 - `checkGroups()`: Checks a panel's groups before it is drawn, so a mistake shows where the knobs are written.
@@ -90,13 +99,13 @@ here first, then search the source, then write.
 - `KnobPanel`: A panel of knobs for one package, drawn from its groups.
 
 **packages/knobs/src/rows.ts**
-- `ValueRow`: A knob's row as drawn, with how to show it a value again.
+- `ValueRow`: A knob's row as drawn, with how to show it a value again, and how to read again what it says beside its name.
 - `SetValue`: What a row hands a new value to.
 - `drawAction()`: A row of buttons, the main one filled.
 - `drawChoice()`: A segmented row of options, or a select past four.
 - `drawNumber()`: A slider and a field to type the number in, each showing what the other sets.
 - `drawToggle()`: A switch, its name filling the row.
-- `drawReadouts()`: Readouts side by side in one list, and how to read them again.
+- `drawReadouts()`: Readouts side by side in one list, each one's own two elements, and how to read them again.
 - `LogRow`: A drawn log: its element, how many lines it holds, and how to stop it listening.
 - `drawLog()`: A log of the events heard on the example, newest first, with Clear.
 
@@ -186,6 +195,7 @@ here first, then search the source, then write.
 - `travelToward()`: The camera travelled forward toward the point under an anchor on screen.
 
 **packages/z-infinite-canvas/src/fit.ts** (packages/z-infinite-canvas)
+- `FitLocation`: The part of a box that shows when it is too big to fit: its middle, or one of its corners.
 - `FitOptions`: How a box of the world is fitted to a view.
 - `IntoViewOptions`: What bringing a box into view keeps clear.
 - `fitToRect()`: The camera that shows a box of the world in a view: as close as fits it, in the middle of the room the view has left.
@@ -200,19 +210,42 @@ here first, then search the source, then write.
 - `Insets`: How much of a view's edges is kept clear, in screen pixels: what a header, a footer or a panel covers.
 
 **packages/z-infinite-canvas/src/glide.ts** (packages/z-infinite-canvas)
-- `Ease`: How a glide moves through its time: at one speed; slow at both ends; fast first and slowing; or an approach, which covers most of the way at once and settles.
-- `GlidePath`: The path a glide takes: its offset and zoom each moved evenly, or the world point at the middle of the view moved in a straight line with the zoom changing by ratio.
+- `Ease`: How a glide moves through its time: slow at both ends; fast first and slowing; an approach, which covers most of the way at once and settles; or a function of the caller's own, which is handed how much of the time has gone, from 0 to 1, and says how far along the glide is, from 0 at its start to 1 at its end.
+- `GlidePace`: The pace a glide keeps when its zoom changes on the way.
 - `GlideOptions`: How a camera glides to a view.
 - `Glidable`: A camera a glide can move: it says where it is, and takes where to be.
 - `Frame`: What runs a callback at the next frame, with the time in milliseconds: a browser's `requestAnimationFrame`.
 - `eased()`: How far along a glide is, from 0 to 1, once its ease has shaped its time.
-- `between()`: The camera part of the way from one view to another, along a path: by its offset, each of its numbers a share of the way; by its middle, the world point at the view's middle a share of the way along a straight line and the zoom the same share of the way by ratio.
+- `between()`: The camera part of the way from one view to another, at a pace: steady, the world point at the view's middle a share of the way along a straight line and the zoom the same share of the way by ratio; as CSS would, each of its numbers a share of the way.
 - `glideAt()`: Where a glide has the camera once so much of its time has gone; `to` itself once it is over, or when it takes no time.
 - `glide()`: Glides a camera to a view, a frame at a time, and returns what stops the glide.
+
+**packages/z-infinite-canvas/src/pinch.ts** (packages/z-infinite-canvas)
+- `PinchStep`: One step of a pinch: how far to pan, then the point on screen to zoom about and by how much.
+- `pinchStep()`: What two fingers ask for as they go from one pair of places to the next.
+
+**packages/z-infinite-canvas/src/press.ts** (packages/z-infinite-canvas)
+- `PanButtons`: The buttons that pan: the left one, the left and the middle, or any.
+- `PressOptions`: How presses are told apart.
+- `Tap`: A tap: where, and when in milliseconds.
+- `pansWith()`: Whether a press may pan: a finger's or a pen's always, a mouse's by its button.
+- `hasDragged()`: Whether a press has travelled far enough to be a drag.
+- `isTap()`: Whether a press let go was a tap: it stayed within a few pixels of where it went down.
+- `isDoubleTap()`: Whether a tap doubles the one before it: soon enough after it, and near enough to it.
+- `tapToHold()`: The tap to keep for the next one to be held against: none after a double, so a third tap is a single.
 
 **packages/z-infinite-canvas/src/trail.ts** (packages/z-infinite-canvas)
 - `TrailOptions`: How a trail measures a drag's speed at its release.
 - `PointerTrail`: The last places of one drag, with their times.
+
+**packages/z-infinite-canvas/src/wheel.ts** (packages/z-infinite-canvas)
+- `WheelInput`: The parts of a wheel event a scroll is read from.
+- `WheelMode`: What a scroll does: nothing; zoom about the pointer; zoom only with Ctrl or the command key held, and nothing without; or zoom with one held and pan without.
+- `WheelOptions`: How a scroll is read.
+- `WheelIntent`: What a scroll asks of a camera: a zoom about the pointer, a pan, or nothing.
+- `wheelDeltaToPixels()`: A scroll's delta in pixels, whatever it was reported in.
+- `wheelZoomFactor()`: The zoom a scroll of so many pixels asks for: scrolling up, or pinching out, zooms in.
+- `wheelIntent()`: What a scroll asks of a camera, by the mode.
 
 ## packages/z-page-turner/src
 

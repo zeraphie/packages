@@ -33,7 +33,12 @@
   },
   "scripts": {
     "build": "bun run ../../tools/build-package.ts && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "example": "vite example",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p example/tsconfig.json",
     "test": "bun test"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1",
+    "z-internal-knobs": "workspace:*"
   }
 }

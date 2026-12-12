@@ -73,6 +73,10 @@
     "packages/z-infinite-canvas": {
       "name": "z-infinite-canvas",
       "version": "0.1.0",
+      "devDependencies": {
+        "vite": "^8.4.1",
+        "z-internal-knobs": "workspace:*",
+      },
     },
     "packages/z-page-turner": {
       "name": "z-page-turner",
