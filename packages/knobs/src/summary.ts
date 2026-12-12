@@ -5,7 +5,8 @@
  * at a glance folded. The log keeps its newest lines first, and only a few.
  */
 
-import { holdsValue, type KnobGroup, type KnobValue } from "./knob.js";
+import { appliesNow } from "./applies.js";
+import { holdsValue, type HeldValues, type KnobGroup } from "./knob.js";
 import { numberText } from "./number.js";
 
 /** How many heard events the log keeps. */
@@ -14,7 +15,7 @@ export const HEARD_KEPT = 5;
 /**
  * What a group shows beside its name: nothing while it is open; shut, its own wording if it gives
  * one, or else its values in order, with a number's unit, a choice's option label and a toggle as
- * on or off, and how many lines its log holds.
+ * on or off, and how many lines its log holds. A knob with nothing to do now is left out.
  *
  * @param values The values its knobs hold, by key.
  * @param heard How many lines its log holds.
@@ -22,7 +23,7 @@ export const HEARD_KEPT = 5;
 export function summaryOf(
   group: KnobGroup,
   isOpen: boolean,
-  values: Readonly<Record<string, KnobValue>>,
+  values: HeldValues,
   heard: number
 ): string {
   if (isOpen) {
@@ -35,6 +36,7 @@ export function summaryOf(
     return group.summary({ ...values, ...held });
   }
   return group.knobs
+    .filter((knob) => appliesNow(knob, values))
     .flatMap((knob) => {
       switch (knob.kind) {
         case "choice": {

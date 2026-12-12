@@ -68,3 +68,13 @@ order: 2
 ## KnobValue
 
 <!-- api doc KnobValue -->
+
+## Conditional
+
+<!-- api doc Conditional -->
+
+<!-- api table Conditional -->
+
+## HeldValues
+
+<!-- api doc HeldValues -->

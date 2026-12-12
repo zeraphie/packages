@@ -9,8 +9,24 @@
 /** A value a knob holds and the panel keeps. */
 export type KnobValue = string | number | boolean;
 
+/** The values a panel's knobs hold, by each knob's key. */
+export type HeldValues = Readonly<Record<string, KnobValue>>;
+
+/** What a group, a knob and a button each may say: when it has anything to do. */
+export interface Conditional {
+  /**
+   * Whether it has anything to do with the values the knobs hold now. The panel hides it while it
+   * has not, and shows it again once it has; a hidden knob keeps its value. Left out, it is
+   * always on show.
+   *
+   * @example
+   * applies: (values) => values["coast.slowing"] === "spring"
+   */
+  applies?(values: HeldValues): boolean;
+}
+
 /** One button of an action knob: its words, what it does, and whether it is the row's main one. */
-export interface KnobAction {
+export interface KnobAction extends Conditional {
   readonly label: string;
   run(): void;
   /**
@@ -21,8 +37,8 @@ export interface KnobAction {
   readonly isMain?: boolean;
 }
 
-/** A row of up to four buttons. */
-export interface ActionKnob {
+/** A row of up to four buttons; hidden while none of its buttons has anything to do. */
+export interface ActionKnob extends Conditional {
   readonly kind: "action";
   /** The row's name, for a screen reader. */
   readonly label: string;
@@ -30,7 +46,7 @@ export interface ActionKnob {
 }
 
 /** What every knob that holds a value has: a key it is kept by, its words, its first value, and what it changes. */
-interface ValueKnobBase<T extends KnobValue> {
+interface ValueKnobBase<T extends KnobValue> extends Conditional {
   /** The name the value is kept by, unique among the package's knobs. */
   readonly key: string;
   readonly label: string;
@@ -38,15 +54,32 @@ interface ValueKnobBase<T extends KnobValue> {
   readonly value: T;
   /** Called with each new value, and with a kept one when the panel starts. */
   change(value: T): void;
+  /**
+   * A few words shown at the right of the knob's name, such as what its value comes to with
+   * another's; read again after every knob and every heard event.
+   *
+   * @example
+   * aside: () => `x${zoomPerTick().toFixed(2)}`
+   */
+  aside?(): string;
 }
 
-/** One option of a choice knob: its words, and the value it stands for. */
+/** One option of a choice knob: its words, the value it stands for, and a picture to show in place of the words. */
 export interface KnobOption<T extends string = string> {
+  /** The option's words: shown on it, or with a picture, said to a screen reader and shown on hover. */
   readonly label: string;
   readonly value: T;
+  /**
+   * A picture for the option, as SVG markup, shown in place of its words in a segmented row. It
+   * takes the option's colour where it draws with `currentColor`. A select shows the words.
+   */
+  readonly icon?: string;
 }
 
-/** One of two to four options as a segmented row, or more as a select. */
+/**
+ * One of two to four options as a segmented row, or more as a select. Options that each carry a
+ * picture stay a row of buttons however many they are, since a select would show only words.
+ */
 export interface ChoiceKnob<T extends string = string> extends ValueKnobBase<T> {
   readonly kind: "choice";
   readonly options: readonly KnobOption<T>[];
@@ -69,14 +102,14 @@ export interface ToggleKnob extends ValueKnobBase<boolean> {
 }
 
 /** A value the example reports, read again after every knob and every heard event. */
-export interface ReadoutKnob {
+export interface ReadoutKnob extends Conditional {
   readonly kind: "readout";
   readonly label: string;
   read(): string;
 }
 
 /** The events the panel listens for on the example, newest first, with Clear. */
-export interface LogKnob {
+export interface LogKnob extends Conditional {
   readonly kind: "log";
   readonly label: string;
   /** What the events are heard on, such as the example's book. */
@@ -92,15 +125,18 @@ export type ValueKnob = ChoiceKnob | NumberKnob | ToggleKnob;
 /** Any of the six kinds of knob. */
 export type Knob = ActionKnob | ValueKnob | ReadoutKnob | LogKnob;
 
-/** A titled group of knobs, which folds away and shows its values when shut. */
-export interface KnobGroup {
+/**
+ * A titled group of knobs, which folds away and shows its values when shut; hidden while none of
+ * its knobs has anything to do.
+ */
+export interface KnobGroup extends Conditional {
   readonly name: string;
   readonly knobs: readonly Knob[];
   /**
    * What the group says beside its name when shut, from the values its knobs hold by key; built
    * from its knobs when left out.
    */
-  summary?(values: Readonly<Record<string, KnobValue>>): string;
+  summary?(values: HeldValues): string;
 }
 
 /**

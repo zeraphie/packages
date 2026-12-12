@@ -22,10 +22,11 @@ import {
 import { fillOf, numberText, readNumber } from "./number.js";
 import { heardWith } from "./summary.js";
 
-/** A knob's row as drawn, with how to show it a value again. */
+/** A knob's row as drawn, with how to show it a value again, and how to read again what it says beside its name. */
 export interface ValueRow {
   readonly element: HTMLElement;
   show(value: KnobValue): void;
+  read(): void;
 }
 
 /** What a row hands a new value to. */
@@ -34,11 +35,19 @@ export type SetValue = (value: KnobValue) => void;
 // A choice with more options than this draws as a select.
 const MOST_SEGMENTS = 4;
 
-// A value knob's name: its label, in a slot the page may fill by the knob's key.
-function named(knob: ValueKnob): HTMLElement {
-  return make("span", "knob-name", {}, [
+// A value knob's name: its label, in a slot the page may fill by the knob's key, and at its right
+// what the knob says beside it, with how to read that again.
+function named(knob: ValueKnob): { element: HTMLElement; read(): void } {
+  const aside = make("span", "aside mono");
+  const element = make("span", "knob-name", {}, [
     make("slot", "", { name: knobNameSlot(knob.key) }, [knob.label]),
+    aside,
   ]);
+  const read = (): void => {
+    aside.textContent = knob.aside?.() ?? "";
+    aside.hidden = aside.textContent === "";
+  };
+  return { element, read };
 }
 
 /** A row of buttons, the main one filled. */
@@ -60,7 +69,10 @@ export function drawAction(knob: ActionKnob): HTMLElement {
 
 /** A segmented row of options, or a select past four. */
 export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
-  if (knob.options.length > MOST_SEGMENTS) {
+  const name = named(knob);
+  // A select shows only words, so options that are all pictures stay buttons.
+  const isPictures = knob.options.every((option) => option.icon !== undefined);
+  if (knob.options.length > MOST_SEGMENTS && !isPictures) {
     const select = make(
       "select",
       "",
@@ -69,8 +81,9 @@ export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
     );
     select.addEventListener("change", () => set(select.value));
     return {
-      element: make("div", "row", {}, [named(knob), select]),
+      element: make("div", "row", {}, [name.element, select]),
       show: (value) => (select.value = String(value)),
+      read: name.read,
     };
   }
   const group = make("div", "choice", { role: "group", "aria-label": knob.label });
@@ -79,16 +92,23 @@ export function drawChoice(knob: ChoiceKnob, set: SetValue): ValueRow {
     const button = make("button", "option", { type: "button", "aria-pressed": "false" }, [
       option.label,
     ]);
+    if (option.icon !== undefined) {
+      // The picture stands in for the words, which a screen reader and a hover still give.
+      button.innerHTML = option.icon;
+      button.setAttribute("aria-label", option.label);
+      button.title = option.label;
+    }
     button.addEventListener("click", () => set(option.value));
     return button;
   });
   group.append(...buttons);
   return {
-    element: make("div", "row", {}, [named(knob), group]),
+    element: make("div", "row", {}, [name.element, group]),
     show: (value) =>
       knob.options.forEach((option, at) =>
         buttons[at]?.setAttribute("aria-pressed", String(option.value === value))
       ),
+    read: name.read,
   };
 }
 
@@ -125,7 +145,12 @@ export function drawNumber(knob: NumberKnob, set: SetValue): ValueRow {
     }
     set(value);
   });
-  return { element: make("div", "row", {}, [named(knob), range, box]), show };
+  const name = named(knob);
+  return {
+    element: make("div", "row", {}, [name.element, make("div", "control", {}, [range, box])]),
+    show,
+    read: name.read,
+  };
 }
 
 /** A switch, its name filling the row. */
@@ -137,24 +162,26 @@ export function drawToggle(knob: ToggleKnob, set: SetValue): ValueRow {
     "aria-label": knob.label,
   });
   button.addEventListener("click", () => set(button.getAttribute("aria-checked") !== "true"));
+  const name = named(knob);
   return {
-    element: make("div", "row toggle", {}, [named(knob), button]),
+    element: make("div", "row toggle", {}, [name.element, button]),
     show: (value) => button.setAttribute("aria-checked", String(value === true)),
+    read: name.read,
   };
 }
 
-/** Readouts side by side in one list, and how to read them again. */
+/** Readouts side by side in one list, each one's own two elements, and how to read them again. */
 export function drawReadouts(knobs: readonly ReadoutKnob[]): {
   element: HTMLElement;
+  parts: HTMLElement[][];
   read(): void;
 } {
   const values = knobs.map(() => make("dd", "mono"));
-  const element = make(
-    "dl",
-    "readouts",
-    {},
-    knobs.flatMap((knob, at) => [make("dt", "", {}, [knob.label]), values[at] as HTMLElement])
-  );
+  const parts = knobs.map((knob, at) => [
+    make("dt", "", {}, [knob.label]),
+    values[at] as HTMLElement,
+  ]);
+  const element = make("dl", "readouts", {}, parts.flat());
   const read = (): void =>
     knobs.forEach((knob, at) => {
       const value = values[at];
@@ -162,7 +189,7 @@ export function drawReadouts(knobs: readonly ReadoutKnob[]): {
         value.textContent = knob.read();
       }
     });
-  return { element, read };
+  return { element, parts, read };
 }
 
 /** A drawn log: its element, how many lines it holds, and how to stop it listening. */

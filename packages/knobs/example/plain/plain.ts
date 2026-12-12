@@ -10,7 +10,7 @@
 
 import { runExample } from "../../src/index.js";
 // #region snippet
-import { KnobPanel, type KnobGroup } from "../../src/index.js";
+import { KnobPanel, type ActionKnob, type KnobGroup } from "../../src/index.js";
 
 // #endregion
 
@@ -56,22 +56,25 @@ runExample(() => {
     beacon.dispatchEvent(new CustomEvent("beacon-look", { detail: { name, value } }));
   }
 
-  /** The beacon's knobs, in the panel's groups. */
-  const groups: KnobGroup[] = [
+  /** What the beacon can be told to do: the buttons under the panel's title. */
+  const actions: ActionKnob[] = [
     {
-      name: "Move",
-      knobs: [
-        {
-          kind: "action",
-          label: "Move",
-          actions: [
-            { label: "Left", run: () => moveTo("left") },
-            { label: "Centre", run: () => moveTo("centre"), isMain: true },
-            { label: "Right", run: () => moveTo("right") },
-          ],
-        },
+      kind: "action",
+      label: "Move",
+      actions: [
+        { label: "Left", run: () => moveTo("left") },
+        { label: "Centre", run: () => moveTo("centre"), isMain: true },
+        { label: "Right", run: () => moveTo("right") },
       ],
     },
+  ];
+
+  // A shape as a small picture for its option, drawn in the option's own colour.
+  const shapeIcon = (outline: string): string =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${outline}"/></svg>`;
+
+  /** The beacon's knobs, in the panel's groups. */
+  const groups: KnobGroup[] = [
     {
       name: "Look",
       // Shut, the group says what the beacon is, in its own words.
@@ -84,8 +87,8 @@ runExample(() => {
           label: "Shape",
           value: "hex",
           options: [
-            { label: "Hex", value: "hex" },
-            { label: "Square", value: "square" },
+            { label: "Hex", value: "hex", icon: shapeIcon("M12 3 20 7.5V16.5L12 21 4 16.5V7.5Z") },
+            { label: "Square", value: "square", icon: shapeIcon("M5 5H19V19H5Z") },
           ],
           change: (value) => {
             beacon.dataset.shape = value;
@@ -139,6 +142,8 @@ runExample(() => {
           key: "ringing",
           label: "Ring it",
           value: false,
+          // Only the hex has a ring to show, so the switch is hidden for the square.
+          applies: (values) => values.shape === "hex",
           change: (value) => {
             beacon.toggleAttribute("data-ringing", value);
             look("ringing", String(value));
@@ -177,7 +182,7 @@ runExample(() => {
   ];
 
   // #region snippet
-  const panel = new KnobPanel({ name: "knobs", groups });
+  const panel = new KnobPanel({ name: "knobs", actions, groups });
   panel.show(bench);
   // #endregion
   return () => panel.remove();

@@ -103,3 +103,42 @@ describe("heardWith", () => {
     expect(heard).not.toContain("1");
   });
 });
+
+describe("a shut group with a knob that has nothing to do", () => {
+  const group: KnobGroup = {
+    name: "Carry on",
+    knobs: [
+      {
+        kind: "choice",
+        key: "slowing",
+        label: "Slowing",
+        value: "spring",
+        options: [
+          { label: "Spring", value: "spring" },
+          { label: "Friction", value: "friction" },
+        ],
+        change: () => {},
+      },
+      {
+        kind: "number",
+        key: "smoothMs",
+        label: "Spring",
+        value: 550,
+        min: 100,
+        max: 1500,
+        step: 50,
+        unit: "ms",
+        applies: (values) => values["slowing"] === "spring",
+        change: () => {},
+      },
+    ],
+  };
+
+  test("says the knob's value while it applies", () => {
+    expect(summaryOf(group, false, { slowing: "spring", smoothMs: 550 }, 0)).toBe("Spring, 550 ms");
+  });
+
+  test("leaves the knob out while it does not", () => {
+    expect(summaryOf(group, false, { slowing: "friction", smoothMs: 550 }, 0)).toBe("Friction");
+  });
+});

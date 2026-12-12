@@ -8,10 +8,12 @@
  * from one of its example pages to the next; Reset puts every knob back.
  */
 
+import { shownGroups } from "./applies.js";
 import { chevron, make } from "./dom.js";
 import {
   checkGroups,
   holdsValue,
+  type ActionKnob,
   type KnobGroup,
   type KnobValue,
   type ReadoutKnob,
@@ -27,6 +29,13 @@ import { summaryOf } from "./summary.js";
 export interface KnobPanelConfig {
   /** The package the knobs are for: the panel's title, and the name its values are kept under. */
   readonly name: string;
+  /**
+   * Rows of buttons shown under the panel's title, above its groups and apart from them: what
+   * the example can be told to do, where the groups hold how it does it.
+   *
+   * @default []
+   */
+  readonly actions?: readonly ActionKnob[];
   readonly groups: readonly KnobGroup[];
   /** Where the values are kept: the browser's localStorage when left out. */
   readonly storage?: KnobStorage;
@@ -50,12 +59,13 @@ function browserStorage(): KnobStorage | undefined {
   }
 }
 
-/** A group as drawn: its element, its summary, and its rows that hold values. */
+/** A group as drawn: its element, its summary, its logs, and each knob's own elements, in the knobs' order. */
 interface DrawnGroup {
   readonly group: KnobGroup;
   readonly element: HTMLElement;
   readonly summary: HTMLElement;
   readonly logs: LogRow[];
+  readonly parts: HTMLElement[][];
 }
 
 /** A panel of knobs for one package, drawn from its groups. */
@@ -72,6 +82,7 @@ export class KnobPanel {
   private readonly readers: (() => void)[] = [];
   private readonly groups: DrawnGroup[] = [];
   private readonly panel: HTMLElement;
+  private isFolded = false;
 
   /**
    * Draws a panel, and hands each knob a value kept for it from an earlier page.
@@ -79,7 +90,9 @@ export class KnobPanel {
    * @throws {RangeError} When the groups are written wrong, as {@link checkGroups} says.
    */
   constructor(config: KnobPanelConfig) {
-    checkGroups(config.groups);
+    // The buttons under the title are checked, shown and hidden as a group of their own.
+    const top: KnobGroup = { name: "Actions", knobs: config.actions ?? [] };
+    checkGroups([top, ...config.groups]);
     this.name = config.name;
     const storage = config.storage ?? browserStorage();
     this.storage = storage ?? NOWHERE;
@@ -93,6 +106,7 @@ export class KnobPanel {
 
     this.panel = make("section", "panel", { "aria-label": "Knobs", "data-open": true }, [
       this.drawTitle(),
+      this.drawTop(top),
       ...config.groups.map((group) => this.drawGroup(group)),
       make("p", "foot mono", {}, [
         this.isKept ? "[prose: the foot, values kept]" : "[prose: the foot, values not kept]",
@@ -120,10 +134,36 @@ export class KnobPanel {
     (document.querySelector(`[${KNOB_HOME}]`) ?? place).append(this.element);
   }
 
-  /** Reads every readout again, and every shut group's values; for a change the panel did not see. */
+  /**
+   * Reads every readout again, and every shut group's values, and shows only what has something
+   * to do with the values held now; for a change the panel did not see.
+   */
   read(): void {
     for (const read of this.readers) {
       read();
+    }
+    const values = Object.fromEntries(this.values);
+    const shown = shownGroups(
+      this.groups.map((drawn) => drawn.group),
+      values
+    );
+    for (const [at, drawn] of this.groups.entries()) {
+      const group = shown[at];
+      drawn.element.hidden = this.isFolded || group?.isShown !== true;
+      for (const [knobAt, elements] of drawn.parts.entries()) {
+        const knob = group?.knobs[knobAt];
+        for (const element of elements) {
+          element.hidden = knob?.isShown !== true;
+        }
+        // A row of buttons shares its width among the buttons on show.
+        const row = knob !== undefined && knob.actions.length > 0 ? elements[0] : undefined;
+        if (row !== undefined) {
+          [...row.children].forEach((button, buttonAt) => {
+            (button as HTMLElement).hidden = knob?.actions[buttonAt] !== true;
+          });
+          row.style.setProperty("--columns", String(knob?.actions.filter(Boolean).length ?? 0));
+        }
+      }
     }
     for (const drawn of this.groups) {
       const heard = drawn.logs.reduce((sum, log) => sum + log.count(), 0);
@@ -175,10 +215,9 @@ export class KnobPanel {
     fold.addEventListener("click", () => {
       const isOpen = this.panel.toggleAttribute("data-open");
       fold.setAttribute("aria-expanded", String(isOpen));
-      for (const drawn of this.groups) {
-        drawn.element.hidden = !isOpen;
-      }
+      this.isFolded = !isOpen;
       this.panel.querySelector(".foot")?.toggleAttribute("hidden", !isOpen);
+      this.read();
     });
     return make("div", "title", {}, [
       make("span", "label", {}, ["Knobs"]),
@@ -188,21 +227,37 @@ export class KnobPanel {
     ]);
   }
 
+  private drawTop(group: KnobGroup): HTMLElement {
+    const rows = group.knobs.flatMap((knob) => (knob.kind === "action" ? [drawAction(knob)] : []));
+    const element = make("div", "top", {}, rows);
+    this.groups.push({
+      group,
+      element,
+      summary: make("span", ""),
+      logs: [],
+      parts: rows.map((row) => [row]),
+    });
+    return element;
+  }
+
   private drawGroup(group: KnobGroup): HTMLElement {
     const summary = make("span", "summary mono");
     const head = make("button", "group-head label", { type: "button", "aria-expanded": "true" });
     head.append(chevron(10, 2, "9 18 15 12 9 6"), group.name, summary);
     const body = make("div", "group-body");
     const element = make("div", "group", { "data-open": true }, [head, body]);
-    const drawn: DrawnGroup = { group, element, summary, logs: [] };
+    const drawn: DrawnGroup = { group, element, summary, logs: [], parts: [] };
 
     for (const [at, knob] of group.knobs.entries()) {
       switch (knob.kind) {
-        case "action":
-          body.append(drawAction(knob));
+        case "action": {
+          const row = drawAction(knob);
+          drawn.parts[at] = [row];
+          body.append(row);
           break;
+        }
         case "readout": {
-          // A run of readouts draws as one list, from its first.
+          // A run of readouts draws as one list, from its first, which has noted the others' parts.
           if (group.knobs[at - 1]?.kind === "readout") {
             break;
           }
@@ -214,6 +269,9 @@ export class KnobPanel {
             run.push(next);
           }
           const readouts = drawReadouts(run);
+          readouts.parts.forEach((part, runAt) => {
+            drawn.parts[at + runAt] = part;
+          });
           body.append(readouts.element);
           this.readers.push(readouts.read);
           break;
@@ -221,6 +279,7 @@ export class KnobPanel {
         case "log": {
           const log = drawLog(knob, () => this.read());
           drawn.logs.push(log);
+          drawn.parts[at] = [log.element];
           body.append(log.element);
           break;
         }
@@ -233,6 +292,8 @@ export class KnobPanel {
                 ? drawNumber(knob, set)
                 : drawToggle(knob, set);
           this.rows.set(knob.key, row);
+          this.readers.push(row.read);
+          drawn.parts[at] = [row.element];
           body.append(row.element);
         }
       }

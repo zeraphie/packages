@@ -11,6 +11,8 @@ export { offerExampleHost, runExample, type ExampleHost, type ExampleStart } fro
 export type {
   ActionKnob,
   ChoiceKnob,
+  Conditional,
+  HeldValues,
   Knob,
   KnobAction,
   KnobGroup,
