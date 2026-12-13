@@ -32,12 +32,12 @@ jobs:
             packages/*/node_modules
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       # hexpunk is a git dependency that builds itself as it installs,
-      # and its types step calls tsc. bun runs that before anything is
-      # in node_modules, so a tsc of hexpunk's own major goes on the
-      # path first.
+      # and its types step calls tsc. A workspace installs each package
+      # apart, so that step cannot see the repo's own tsc; the same
+      # version goes on the path first.
       - if: steps.bun-cache.outputs.cache-hit != 'true'
         run: |
-          bun add --global typescript@6
+          bun add --global "typescript@$(jq -r .devDependencies.typescript package.json)"
           PATH="$HOME/.bun/bin:$PATH" bun install --frozen-lockfile
       - run: bun run build
       - run: tar --zstd -cf workspace.tar.zst node_modules packages/*/node_modules packages/*/dist
