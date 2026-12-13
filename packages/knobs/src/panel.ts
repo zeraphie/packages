@@ -9,7 +9,8 @@
  */
 
 import { shownGroups } from "./applies.js";
-import { chevron, make } from "./dom.js";
+import { chevron, KNOB_HOME, make } from "./dom.js";
+import { showFailure } from "./failure.js";
 import {
   checkGroups,
   holdsValue,
@@ -40,12 +41,6 @@ export interface KnobPanelConfig {
   /** Where the values are kept: the browser's localStorage when left out. */
   readonly storage?: KnobStorage;
 }
-
-/**
- * The attribute of the element a page offers as the knob panel's home. A page that holds one, as
- * the explorer does, gets the panel there wherever the example asks to show it.
- */
-export const KNOB_HOME = "data-knob-home";
 
 /** A storage that keeps nothing, for a browser that will not keep anything for the page. */
 const NOWHERE: KnobStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -83,9 +78,12 @@ export class KnobPanel {
   private readonly groups: DrawnGroup[] = [];
   private readonly panel: HTMLElement;
   private isFolded = false;
+  private isRemoved = false;
 
   /**
-   * Draws a panel, and hands each knob a value kept for it from an earlier page.
+   * Draws a panel showing each value kept for a knob from an earlier page. The kept values are
+   * handed to the knobs a moment later, once whatever made the panel has finished its own start,
+   * so a knob's change may call on anything the example sets up, in any order.
    *
    * @throws {RangeError} When the groups are written wrong, as {@link checkGroups} says.
    */
@@ -117,11 +115,28 @@ export class KnobPanel {
     root.append(make("style", "", {}, [PANEL_CSS]), this.panel);
 
     for (const knob of this.knobs) {
-      const value = this.values.get(knob.key) as KnobValue;
-      this.rows.get(knob.key)?.show(value);
-      if (value !== knob.value) {
-        (knob.change as (value: KnobValue) => void)(value);
+      this.rows.get(knob.key)?.show(this.values.get(knob.key) as KnobValue);
+    }
+    this.read();
+    queueMicrotask(() => this.handKept());
+  }
+
+  // Hands each knob the value kept for it, where that is not the knob's first. A knob that
+  // throws is said on the page, as an example that did not start is.
+  private handKept(): void {
+    if (this.isRemoved) {
+      return;
+    }
+    const kept = valuesToKeep(this.knobs, Object.fromEntries(this.values));
+    try {
+      for (const knob of this.knobs) {
+        if (knob.key in kept) {
+          (knob.change as (value: KnobValue) => void)(kept[knob.key] as KnobValue);
+        }
       }
+    } catch (error) {
+      reportError(error);
+      showFailure(error);
     }
     this.read();
   }
@@ -186,6 +201,7 @@ export class KnobPanel {
 
   /** Takes the panel off the page, and stops its logs listening. */
   remove(): void {
+    this.isRemoved = true;
     for (const log of this.groups.flatMap((drawn) => drawn.logs)) {
       log.stop();
     }
