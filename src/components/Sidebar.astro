@@ -81,7 +81,10 @@ const { id, tree } = Astro.props;
   async function toggle(button: HTMLButtonElement, sidebar: HTMLElement): Promise<void> {
     const isOpening = sidebar.hasAttribute("data-closed");
     const thisTurn = ++turn;
-    button.setAttribute("aria-expanded", String(isOpening));
+    // Every button that opens the sidebar says the same, whichever was pressed.
+    for (const each of document.querySelectorAll(`button[aria-controls="${sidebar.id}"]`)) {
+      each.setAttribute("aria-expanded", String(isOpening));
+    }
     if (isOpening) {
       sidebar.hidden = false;
       sidebar.inert = false;

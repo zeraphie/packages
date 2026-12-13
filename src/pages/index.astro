@@ -84,6 +84,23 @@ function hexAttributes(level: Level, at: number | Section, key: string): Record<
   };
 }
 
+// Each hex's words by its key, for the header's breadcrumbs as the page starts.
+const labelOf = new Map<string, string>(
+  shown.flatMap((group, groupAt) => [
+    [hexKey(groupAt), group.label] as [string, string],
+    ...group.packages.flatMap(({ found, sections }, packageAt) => [
+      [hexKey(groupAt, packageAt), found.title] as [string, string],
+      ...sections.flatMap(({ kind, label, links }) => [
+        [hexKey(groupAt, packageAt, kind), label] as [string, string],
+        ...links.map(
+          (link, pageAt) =>
+            [hexKey(groupAt, packageAt, kind, pageAt), link.label] as [string, string]
+        ),
+      ]),
+    ]),
+  ])
+);
+
 const middle = homeMiddle(HOME_RADIUS);
 const tethers = drawing.tethers.map((tether) => ({
   ...tether,
@@ -103,6 +120,26 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
 ---
 
 <Layout title="Packages" isSidebarOver>
+  <ol slot="crumbs">
+    {
+      // The picked path, a step for each level, in words only: on this page no step goes anywhere.
+      // The last, what is picked now, reads as the current page does elsewhere.
+      LEVELS.map((level) => {
+        const hex = drawing.hexes.find((each) => each.isPicked && each.level === level);
+        return (
+          <li hidden={hex === undefined}>
+            <span
+              class={level === "page" ? undefined : "nowhere"}
+              aria-current={level === "page" ? "location" : undefined}
+              data-crumb={level}
+            >
+              {hex === undefined ? "" : labelOf.get(hex.key)}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ol>
   <main class="home" data-home data-groups={JSON.stringify(groups)}>
     <h1>Packages</h1>
     <div class="world" data-world>
@@ -227,6 +264,7 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
   import { startHomeCamera } from "../utils/home/home-camera.js";
   import { LEVELS, type Level, nearestWheel } from "../utils/home/levels.js";
   import { type HomeGroup, pickedLevels, type Picks, startingPicks } from "../utils/home/picks.js";
+  import { openInSidebar } from "../utils/home/sidebar-link.js";
   import { tetherBetween } from "../utils/home/tether.js";
   import { scrollRows } from "../utils/home/turn.js";
   import {
@@ -274,6 +312,8 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     const pickedTetherAt = new Map(tethers.map((tether) => [tether.dataset["level"], tether]));
     const groups = JSON.parse(home.dataset["groups"] ?? "[]") as HomeGroup[];
     const hexes = [...home.querySelectorAll<HTMLElement>("[data-key]")];
+    const crumbs = [...document.querySelectorAll<HTMLElement>("[data-crumbs] [data-crumb]")];
+    const sidebar = document.getElementById("package-sidebar");
     const middle = homeMiddle(HOME_RADIUS);
     let picks = startingPicks(groups);
     let wheels = wheelsAt(picks);
@@ -330,6 +370,14 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
           tether.place(undefined, middle);
         }
       }
+      // The header's breadcrumbs read the picked path, a step for each level that has a pick.
+      for (const crumb of crumbs) {
+        const level = crumb.dataset["crumb"] as Level;
+        const picked = elementAt(level);
+        const words = picked?.querySelector(".words")?.textContent ?? "";
+        crumb.textContent = words.replace(/\s+/gu, " ").trim();
+        crumb.parentElement?.toggleAttribute("hidden", picked === undefined);
+      }
     };
     /** Draws a frame, and asks for the next while a wheel is still turning or a scroll may go on. */
     const turn = (now: number): void => {
@@ -347,6 +395,11 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     const show = (next: Turned): void => {
       picks = next.picks;
       wheels = next.wheels;
+      // What is picked here is what the sidebar shows open, whether or not the sidebar is.
+      const page = elementAt("page");
+      if (sidebar !== null && page instanceof HTMLAnchorElement) {
+        openInSidebar(sidebar, page.pathname);
+      }
       if (frame === 0) {
         frameAt = performance.now();
         turn(frameAt);

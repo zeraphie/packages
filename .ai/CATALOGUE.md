@@ -467,6 +467,10 @@ here first, then search the source, then write.
 **src/utils/base-url.ts** (src/components, src/molecules, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
+**src/utils/breadcrumbs.ts** (src/components)
+- `Crumb`: One step of a page's breadcrumbs.
+- `pageCrumbs()`: The breadcrumbs of a package's page: the package's group, which goes to the home page; the package and the section the page is in, which go nowhere, since neither has a page of its own; and the page, which goes to itself.
+
 **src/utils/dependency.ts** (src/molecules)
 - `packageDependencies()`: What a package needs once it is installed, from its manifest: its dependencies, then its peer dependencies, each in the manifest's order.
 
@@ -484,7 +488,7 @@ here first, then search the source, then write.
 - `KnobExampleLink`: A link from a docs row to an example whose panel holds the row's knob.
 - `knobExamples()`: The examples that hold each knob key, by the key, in the examples' order.
 
-**src/utils/docs/links.ts** (src/pages)
+**src/utils/docs/links.ts** (src/components, src/pages)
 - `docLinks()`: Links to a package's docs pages, in the order given, the one a page shows marked current.
 
 **src/utils/docs/loader.ts** (src, src/pages)
@@ -493,7 +497,7 @@ here first, then search the source, then write.
 **src/utils/docs/short-type.ts** (src/molecules)
 - `shortTypeOf()`: A type as a closed row shows it: as written up to the short length, or else `union`, `function` or `object`, a generic's name with what it is given left out, or the start of it.
 
-**src/utils/example-links.ts** (src/pages)
+**src/utils/example-links.ts** (src/components, src/pages)
 - `exampleLinks()`: Links to a package's examples, in the package's order, the one a page shows marked current.
 
 **src/utils/example-page.ts** (src/pages)

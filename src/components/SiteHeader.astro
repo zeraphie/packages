@@ -1,0 +1,361 @@
+---
+/**
+ * ─ The site's header ─
+ *
+ * A chamfered bar across every page. Its left block is a flat-top hex
+ * with hexpunk's menu icon, the word Packages and, under it, the repo's
+ * owner; the whole block, out to the slanted edge, opens the sidebar. A slanted
+ * edge steps up from under the block to a strip that holds the page's
+ * breadcrumbs and the search box. Behind the left block the header is
+ * clear, so the site's background shows; only the strip is filled.
+ */
+import { BASE_URL } from "../utils/base-url.js";
+import type { Crumb } from "../utils/breadcrumbs.js";
+
+interface Props {
+  /** The id of the sidebar the hex and the word open. */
+  controls: string;
+  /** The page's breadcrumbs; a page that draws its own gives them in the `crumbs` slot. */
+  crumbs?: readonly Crumb[];
+}
+
+const { controls, crumbs = [] } = Astro.props;
+---
+
+<header class="site-bar">
+  <div class="strip" aria-hidden="true"></div>
+  <svg class="edges" aria-hidden="true">
+    <path d="M0 88 H250 L286 22 H9999"></path>
+    <path d="M262 88 H9999"></path>
+  </svg>
+  <button
+    type="button"
+    class="brand"
+    aria-expanded="false"
+    aria-controls={controls}
+    aria-label="Packages menu"
+  >
+    <span class="menu" aria-hidden="true">
+      <span class="hex edge"></span>
+      <span class="hex fill"></span>
+      <hp-pixel type="menu"></hp-pixel>
+    </span>
+    <span class="names" aria-hidden="true">
+      <span class="name">Packages</span>
+      <span class="owner">@zeraphie</span>
+    </span>
+  </button>
+  <nav class="crumbs" aria-label="Breadcrumbs" data-crumbs>
+    <slot name="crumbs">
+      <ol>
+        {
+          crumbs.map((crumb) => (
+            <li>
+              {crumb.path === undefined ? (
+                <span class="nowhere">{crumb.label}</span>
+              ) : (
+                <a
+                  href={`${BASE_URL}${crumb.path}`}
+                  aria-current={crumb.isCurrent ? "page" : undefined}
+                >
+                  {crumb.label}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </slot>
+  </nav>
+  <label class="search">
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="7.5" cy="7.5" r="5.5"></circle>
+      <path d="M12 12 L16.5 16.5"></path>
+    </svg>
+    <input type="search" placeholder="Search" aria-label="Search" />
+  </label>
+</header>
+
+<style>
+  .site-bar {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--site-bar);
+    z-index: 3;
+  }
+
+  /* The strip: filled from the slanted edge to the page's right, between the two lines. */
+  .strip {
+    position: absolute;
+    inset: 0;
+    background: var(--hp-surface-container-lowest);
+    clip-path: polygon(286px 22px, 100% 22px, 100% 88px, 250px 88px);
+  }
+
+  /* The bar's edges: along the foot of the left block, up the slant and along the strip's top;
+   * and along the strip's foot. */
+  .edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--hp-outline-variant);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  /* The left block is one button, as far as the slanted edge and down to the bar's foot. */
+  .brand {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 298px;
+    height: 88px;
+    margin: 0;
+    padding: 0 0 0 24px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    clip-path: polygon(0 0, 298px 0, 286px 22px, 250px 88px, 0 88px);
+  }
+
+  /* A flat-top hex, drawn as an edge and a fill over it, with the menu icon in its middle. */
+  .menu {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 48px;
+  }
+
+  .menu > * {
+    grid-area: 1 / 1;
+  }
+
+  .hex {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  }
+
+  .edge {
+    width: 56px;
+    height: 48px;
+    background: var(--hp-primary);
+  }
+
+  .fill {
+    width: 48px;
+    height: 41px;
+    background: var(--hp-surface);
+  }
+
+  .menu hp-pixel {
+    position: relative;
+  }
+
+  .brand:is(:hover, :focus-visible) hp-pixel {
+    --hp-pixel-shadow: var(--hp-pixel-hover);
+  }
+
+  .brand[aria-expanded="true"] hp-pixel {
+    --hp-pixel-shadow: var(--hp-pixel-active);
+  }
+
+  .brand:focus-visible {
+    outline: none;
+  }
+
+  .brand:focus-visible .name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .names {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .name {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .owner {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--hp-primary-bright);
+  }
+
+  /* The breadcrumbs, in the strip from the head of the slant. */
+  .crumbs {
+    position: absolute;
+    top: 22px;
+    left: 316px;
+    right: 420px;
+    display: flex;
+    align-items: center;
+    height: 66px;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .crumbs :global(ol) {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .crumbs :global(li + li)::before {
+    content: "/";
+    color: var(--hp-outline-variant);
+  }
+
+  .crumbs :global(:is(a, button)) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    color: var(--hp-on-surface-variant);
+    cursor: pointer;
+  }
+
+  /* A step that goes nowhere is dimmed. */
+  .crumbs :global(.nowhere) {
+    color: var(--hp-on-surface-variant);
+    opacity: 0.55;
+  }
+
+  .crumbs :global(:is(a, button):is(:hover, :focus-visible)),
+  .crumbs :global([aria-current]) {
+    color: var(--hp-on-surface);
+  }
+
+  /* The search box, its ends pointed as a flat-top hex's are: an edge, and a fill over it. */
+  .search {
+    position: absolute;
+    top: 33px;
+    right: 32px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 360px;
+    height: 44px;
+    padding: 0 28px;
+    background: var(--hp-outline-variant);
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  }
+
+  .search::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--hp-surface);
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+  }
+
+  .search svg {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--hp-primary-bright);
+    stroke-width: 2;
+  }
+
+  .search input {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--hp-on-surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .search input::placeholder {
+    color: var(--hp-on-surface-variant);
+  }
+
+  /* A narrower page: the search box gives the breadcrumbs its room, and is its icon alone. */
+  @media (max-width: 1000px) {
+    .crumbs {
+      right: 96px;
+    }
+
+    .search {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .search input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+  }
+
+  /* A phone: the breadcrumbs take a row of their own under the bar, and scroll sideways. */
+  @media (max-width: 640px) {
+    .strip {
+      clip-path: polygon(286px 22px, 100% 22px, 100% 88px, 250px 88px, 0 88px, 0 100%, 100% 100%, 100% 88px);
+    }
+
+    .search {
+      right: 16px;
+    }
+
+    .crumbs {
+      top: 88px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      padding: 0 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 13px;
+    }
+  }
+</style>

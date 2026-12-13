@@ -22,20 +22,33 @@ import { HOME_RADIUS } from "./drawing.js";
 import type { Level } from "./levels.js";
 import { levelsOfPick, levelsRect, openingLevels } from "./view.js";
 
-// What covers the view's edges: nothing yet; a header and a footer would be named here.
-const CLEAR: Insets = {};
+/**
+ * What covers the view's edges: the site's header, across the top, as tall as it is on this
+ * screen; a footer would be named here.
+ */
+function clearOf(home: HTMLElement): Insets {
+  const header = home.ownerDocument.querySelector(".site-bar");
+  return { top: header?.getBoundingClientRect().height ?? 0 };
+}
 
-// What the home page asks of its camera; everything else is left as the camera has it.
-const OPTIONS: CameraOptions = {
-  // No closer than twice the size it is drawn at, and no further out than all four levels on a phone.
-  limits: { min: 0.25, max: 2 },
-  // A plain scroll turns the home page's wheels, so only Ctrl with a scroll, or a trackpad's pinch, zooms.
-  wheel: { mode: "zoom-with-ctrl", doublingPx: 100, eventMostPx: 20 },
-  glide: { ms: 400 },
-  // A wide view shows the levels at the size they are drawn, never larger.
-  fit: { padding: 24, most: 1, clear: CLEAR },
-  intoView: { margin: 24, clear: CLEAR },
-};
+/** What the home page asks of its camera; everything else is left as the camera has it. */
+function optionsOf(home: HTMLElement): CameraOptions {
+  return {
+    // No closer than twice the size it is drawn at, and no further out than all four levels on a phone.
+    limits: { min: 0.25, max: 2 },
+    // A plain scroll turns the home page's wheels, so only Ctrl with a scroll, or a trackpad's pinch, zooms.
+    wheel: { mode: "zoom-with-ctrl", doublingPx: 100, eventMostPx: 20 },
+    glide: { ms: 400 },
+    // A wide view shows the levels at the size they are drawn, never larger. What covers the view
+    // is read at each use, since the header is taller on a phone.
+    get fit() {
+      return { padding: 24, most: 1, clear: clearOf(home) };
+    },
+    get intoView() {
+      return { margin: 24, clear: clearOf(home) };
+    },
+  };
+}
 
 /** The home page's camera, as the page's script uses it. */
 export interface HomeCamera {
@@ -58,7 +71,7 @@ export interface HomeCamera {
 export function startHomeCamera(home: HTMLElement, world: HTMLElement): HomeCamera {
   const size = () => ({ width: home.clientWidth, height: home.clientHeight });
   const start = size();
-  const camera = new Camera(browserClock(), OPTIONS, {
+  const camera = new Camera(browserClock(), optionsOf(home), {
     x: start.width / 2,
     y: start.height / 2,
     zoom: 1,

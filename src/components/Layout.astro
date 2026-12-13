@@ -4,7 +4,7 @@
  *
  * Every page of the explorer on hexpunk's canvas: its tokens and element
  * styles, its fonts, and hp-background behind everything as the site's
- * background. Every page has a header row across its top, holding the
+ * background. Every page has the site's header across its top, with the
  * Packages button, and the packages' sidebar the button opens: beside the
  * page, which narrows as it opens, or over it, on the explorer's home. A
  * docs page keeps it open beside it on a wide screen. The document is what
@@ -19,13 +19,16 @@
 import hexpunkElementsCss from "@hexpunk/core/elements.css?inline";
 import { ClientRouter } from "astro:transitions";
 import fontsCss from "../../public/fonts/fonts.css?raw";
-import MenuButton from "../atoms/MenuButton.astro";
 import { BASE_URL } from "../utils/base-url.js";
+import { pageCrumbs } from "../utils/breadcrumbs.js";
 import { docPagesOfSite } from "../utils/docs/collection.js";
+import { docLinks } from "../utils/docs/links.js";
+import { exampleLinks } from "../utils/example-links.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
 import { PACKAGES } from "../utils/repo.js";
-import { sidebarTree } from "../utils/sidebar-tree.js";
+import { DOCS, EXAMPLES, INTERNAL, sidebarTree } from "../utils/sidebar-tree.js";
 import Sidebar from "./Sidebar.astro";
+import SiteHeader from "./SiteHeader.astro";
 
 /** What a page gives the shell: its title, whether the sidebar opens over it rather than beside it, and whether it stays open beside it on a wide screen. */
 interface Props {
@@ -39,6 +42,16 @@ const { title, isSidebarOver = false, isSidebarPinned = false } = Astro.props;
 const { folder, example, page } = Astro.params;
 const place = folder !== undefined ? { folder, example, page } : undefined;
 const docs = await docPagesOfSite();
+// Where the page sits, for the header: a page of a package has its group, package, section and
+// itself; the home page draws its own, from what is picked.
+const found = PACKAGES.find((each) => each.folder === folder);
+const crumbs =
+  found === undefined
+    ? []
+    : pageCrumbs(found.isPrivate ? INTERNAL : "Packages", found.title, [
+        { label: EXAMPLES, links: exampleLinks(found, example) },
+        { label: DOCS, links: docLinks(docs.get(found.folder) ?? [], page) },
+      ]);
 
 // hexpunk's element styles, underneath the repo's, and stopping at an example's preview: the
 // preview shows the example as it is alone, without hexpunk's headings, buttons and code.
@@ -101,9 +114,15 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       data-sidebar-over={isSidebarOver ? "" : undefined}
       data-sidebar-pinned={isSidebarPinned ? "" : undefined}
     >
-      <header class="site-bar">
-        <MenuButton controls="package-sidebar"><span class="site-name">Packages</span></MenuButton>
-      </header>
+      {
+        Astro.slots.has("crumbs") ? (
+          <SiteHeader controls="package-sidebar">
+            <slot name="crumbs" slot="crumbs" />
+          </SiteHeader>
+        ) : (
+          <SiteHeader controls="package-sidebar" crumbs={crumbs} />
+        )
+      }
       <Sidebar id="package-sidebar" tree={sidebarTree(PACKAGES, place, docs)} />
       <div class="site-main">
         <slot />
@@ -133,10 +152,10 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
   @import "@hexpunk/core/tokens.dark.css" layer(hexpunk);
   @import "@hexpunk/core/tokens.light.css" layer(hexpunk);
 
-  /* The header row's height: the button 14px down and 44px tall, its least height for a touch,
-   * with as much again below it. Whatever the page scrolls to lands below the row. */
+  /* The header's height: its strip's foot at 88px, and 8px of clear under it. Whatever the page
+   * scrolls to lands below it. */
   :root {
-    --site-bar: 72px;
+    --site-bar: 96px;
   }
 
   @media (min-width: 641px) {
@@ -151,31 +170,18 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     position: relative;
   }
 
-  /* The header row, the button at its top left. */
-  .site-bar {
-    box-sizing: border-box;
-    display: flex;
-    align-items: flex-start;
-    height: var(--site-bar);
-    padding: 14px 20px 0;
-    z-index: 3;
-  }
-
   /* The header across the top, then the sidebar and the page side by side; the page narrows beside
-   * an open sidebar. The header stays as the page scrolls under it, so it takes the page's surface
-   * and the sidebar's edge. */
+   * an open sidebar. The header stays as the page scrolls under it. */
   .site:not([data-sidebar-over]) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
   }
 
-  .site:not([data-sidebar-over]) > .site-bar {
+  .site:not([data-sidebar-over]) > :global(.site-bar) {
     flex: 0 0 100%;
     position: sticky;
     top: 0;
-    background: var(--hp-surface);
-    border-bottom: 1px solid var(--hp-outline-faint);
   }
 
   .site:not([data-sidebar-over]) > .site-main {
@@ -183,39 +189,27 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     min-width: 0;
   }
 
-  /* Over the explorer's grid the header is only its button: no fill, and the grid takes the rest
-   * of the row's pointer. */
-  .site[data-sidebar-over] > .site-bar {
+  /* Over the explorer's grid the header lies over the page, and the grid takes the pointer
+   * wherever the header holds nothing. */
+  .site[data-sidebar-over] > :global(.site-bar) {
     position: fixed;
     inset: 0 0 auto;
     pointer-events: none;
   }
 
-  .site[data-sidebar-over] > .site-bar > :global(*) {
+  .site[data-sidebar-over] > :global(.site-bar) > :global(:not(.strip, .edges)) {
     pointer-events: auto;
   }
 
-  .site-name {
-    font-family: var(--hp-typo-display-md-font-family);
-    font-size: 28px;
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--hp-on-surface);
-  }
-
-  /* On a small screen the sidebar is a strip above the page, under the button's row, and the row
-   * scrolls away with the page: the strip opens at the page's top, where the button is. */
+  /* On a small screen the header holds a second row, for the breadcrumbs; and on a page whose
+   * sidebar opens above it, the header scrolls away with the page. */
   @media (max-width: 640px) {
-    .site:not([data-sidebar-over]) {
-      --site-bar: 58px;
+    .site {
+      --site-bar: 132px;
     }
 
-    .site:not([data-sidebar-over]) > .site-bar {
+    .site:not([data-sidebar-over]) > :global(.site-bar) {
       position: static;
-      background: none;
-      border-bottom: none;
     }
   }
 </style>
