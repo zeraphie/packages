@@ -12,12 +12,13 @@
 import { HpCode } from "@hexpunk/core";
 import { colouredBlock, themedLines } from "z-internal-highlight";
 import { KnobPanel, type KnobGroup } from "z-internal-knobs";
-import { runExample } from "z-packages-example-helper";
+import { exampleStore, runExample } from "z-packages-example-helper";
 
 import type { ApiModel } from "../../src/model.js";
+import { createApiReaderSlice } from "../shared/state/slices/api-reader.js";
 import snapshot from "./lamp.json";
 import { colouredFrom, type BlockLines } from "./lines.js";
-import { keyOf, TAG_KINDS, withTags, type TagKind } from "./source.js";
+import { keyOf, TAG_KINDS, withTags } from "./source.js";
 import { drawTree } from "./tree-view.js";
 import { pathOf } from "./tree.js";
 import { lampOutput, lampTables, type ViewTable } from "./view.js";
@@ -71,7 +72,7 @@ runExample(() => {
   const bench = need(".bench");
   const models = snapshot.models as Record<string, ApiModel>;
   const coloured = snapshot.coloured as Record<string, BlockLines>;
-  const kept = new Set<TagKind>(TAG_KINDS);
+  const store = exampleStore(createApiReaderSlice);
   // What is open in the tree: each helper's output and the first row of the first, to start with.
   const allKept = models[keyOf(TAG_KINDS)];
   const calls = allKept === undefined ? [] : Object.keys(lampOutput(allKept));
@@ -82,7 +83,8 @@ runExample(() => {
 
   /** Draws the source, the output and the tables for the tags kept now. */
   function draw(): void {
-    const keptNow = TAG_KINDS.filter((kind) => kept.has(kind));
+    const { tags } = store.getState().apiReader;
+    const keptNow = TAG_KINDS.filter((kind) => tags[kind]);
     const model = models[keyOf(keptNow)];
     const sourceLines = coloured[keyOf(keptNow)];
     if (model === undefined || sourceLines === undefined) {
@@ -96,7 +98,7 @@ runExample(() => {
     preview.replaceChildren(...lampTables(model).map(drawTable));
   }
 
-  /** The panel: a toggle for each kind of tag, kept in the source or taken out. */
+  /** The panel: a toggle for each kind of tag, kept in the source or taken out, in the store. */
   const groups: KnobGroup[] = [
     {
       name: "Tags",
@@ -105,14 +107,7 @@ runExample(() => {
         key: kind,
         label: `@${kind}`,
         value: true,
-        change: (isKept: boolean) => {
-          if (isKept) {
-            kept.add(kind);
-          } else {
-            kept.delete(kind);
-          }
-          draw();
-        },
+        change: (isKept: boolean) => store.getState().setApiReaderTag(kind, isKept),
       })),
     },
   ];
@@ -120,9 +115,11 @@ runExample(() => {
   // hp-code asks for its lines; they are the ones coloured for the theme it sits in.
   HpCode.setHighlighter(themedLines);
   draw();
+  const unfollow = store.subscribe((state) => state.apiReader.tags, draw);
   const panel = new KnobPanel({ name: "api-reader", groups });
   panel.show(bench);
   return () => {
+    unfollow();
     panel.remove();
     source.replaceChildren();
     output.replaceChildren();

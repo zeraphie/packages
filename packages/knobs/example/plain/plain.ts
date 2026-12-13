@@ -4,11 +4,14 @@
  * A beacon the panel works: buttons move it, a choice and a select pick its
  * shape and colour, sliders set its size and spin, a switch rings it. Each
  * change is an event on the beacon, which the panel's log hears, and the
- * readouts say what it is. The knobs are listed once, as the panel takes them.
- * Stopping the example takes the panel away.
+ * readouts say what it is. The knobs are listed once, as the panel takes them,
+ * and each sets the beacon's look in the example's store, which the beacon
+ * follows. Stopping the example takes the panel away.
  */
 
-import { runExample } from "z-packages-example-helper";
+import { exampleStore, runExample } from "z-packages-example-helper";
+
+import { createKnobsSlice, STARTING_LOOK, type BeaconLook } from "../shared/state/slices/knobs.js";
 
 // #region snippet
 import { KnobPanel, type ActionKnob, type KnobGroup } from "../../src/index.js";
@@ -52,10 +55,42 @@ runExample(() => {
     beacon.dispatchEvent(new CustomEvent("beacon-move", { detail: { from, to } }));
   }
 
-  /** Sets one of the beacon's looks, and says so on it. */
+  /** Says on the beacon that one of its looks was set. */
   function look(name: string, value: string): void {
     beacon.dispatchEvent(new CustomEvent("beacon-look", { detail: { name, value } }));
   }
+
+  /** Draws the beacon as the store has it. */
+  function draw({ shape, colour, size, spin, isRinging }: BeaconLook): void {
+    beacon.dataset.shape = shape;
+    beacon.style.setProperty("--colour", COLOURS[colour as keyof typeof COLOURS]);
+    beacon.style.setProperty("--size", `${size}px`);
+    beacon.style.setProperty("--spin", `${spin}deg`);
+    beacon.toggleAttribute("data-ringing", isRinging);
+  }
+
+  // The beacon follows the store: it is drawn again at each change, and says which look changed.
+  const store = exampleStore(createKnobsSlice);
+  const { setKnobs } = store.getState();
+  const SAID = {
+    shape: (now: BeaconLook) => now.shape,
+    colour: (now: BeaconLook) => now.colour,
+    size: (now: BeaconLook) => `${now.size}px`,
+    spin: (now: BeaconLook) => `${now.spin}deg`,
+    isRinging: (now: BeaconLook) => String(now.isRinging),
+  } as const;
+  draw(store.getState().knobs);
+  const unfollow = store.subscribe(
+    (state) => state.knobs,
+    (now, before) => {
+      draw(now);
+      for (const name of Object.keys(SAID) as (keyof BeaconLook)[]) {
+        if (now[name] !== before[name]) {
+          look(name === "isRinging" ? "ringing" : name, SAID[name](now));
+        }
+      }
+    }
+  );
 
   /** What the beacon can be told to do: the buttons under the panel's title. */
   const actions: ActionKnob[] = [
@@ -86,69 +121,54 @@ runExample(() => {
           kind: "choice",
           key: "shape",
           label: "Shape",
-          value: "hex",
+          value: STARTING_LOOK.shape,
           options: [
             { label: "Hex", value: "hex", icon: shapeIcon("M12 3 20 7.5V16.5L12 21 4 16.5V7.5Z") },
             { label: "Square", value: "square", icon: shapeIcon("M5 5H19V19H5Z") },
           ],
-          change: (value) => {
-            beacon.dataset.shape = value;
-            look("shape", value);
-          },
+          change: (value) => setKnobs({ shape: value as BeaconLook["shape"] }),
         },
         {
           kind: "choice",
           key: "colour",
           label: "Colour",
-          value: "blue",
+          value: STARTING_LOOK.colour,
           options: Object.keys(COLOURS).map((name) => ({
             label: name[0]?.toUpperCase() + name.slice(1),
             value: name,
           })),
-          change: (value) => {
-            beacon.style.setProperty("--colour", COLOURS[value as keyof typeof COLOURS]);
-            look("colour", value);
-          },
+          change: (value) => setKnobs({ colour: value }),
         },
         {
           kind: "number",
           key: "size",
           label: "Size",
-          value: 96,
+          value: STARTING_LOOK.size,
           min: 32,
           max: 200,
           step: 4,
           unit: "px",
-          change: (value) => {
-            beacon.style.setProperty("--size", `${value}px`);
-            look("size", `${value}px`);
-          },
+          change: (value) => setKnobs({ size: value }),
         },
         {
           kind: "number",
           key: "spin",
           label: "Spin",
-          value: 0,
+          value: STARTING_LOOK.spin,
           min: 0,
           max: 180,
           step: 15,
           unit: "deg",
-          change: (value) => {
-            beacon.style.setProperty("--spin", `${value}deg`);
-            look("spin", `${value}deg`);
-          },
+          change: (value) => setKnobs({ spin: value }),
         },
         {
           kind: "toggle",
           key: "ringing",
           label: "Ring it",
-          value: false,
+          value: STARTING_LOOK.isRinging,
           // Only the hex has a ring to show, so the switch is hidden for the square.
           applies: (values) => values.shape === "hex",
-          change: (value) => {
-            beacon.toggleAttribute("data-ringing", value);
-            look("ringing", String(value));
-          },
+          change: (value) => setKnobs({ isRinging: value }),
         },
       ],
     },
@@ -186,5 +206,8 @@ runExample(() => {
   const panel = new KnobPanel({ name: "knobs", actions, groups });
   panel.show(bench);
   // #endregion
-  return () => panel.remove();
+  return () => {
+    unfollow();
+    panel.remove();
+  };
 });
