@@ -23,8 +23,28 @@ export interface WorldRect {
  * covers. A side left out is 0.
  */
 export interface Insets {
+  /**
+   * How much of the view's top edge is covered.
+   *
+   * @default 0
+   */
   readonly top?: number;
+  /**
+   * How much of the view's right edge is covered.
+   *
+   * @default 0
+   */
   readonly right?: number;
+  /**
+   * How much of the view's bottom edge is covered.
+   *
+   * @default 0
+   */
   readonly bottom?: number;
+  /**
+   * How much of the view's left edge is covered.
+   *
+   * @default 0
+   */
   readonly left?: number;
 }

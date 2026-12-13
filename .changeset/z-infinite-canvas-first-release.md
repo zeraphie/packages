@@ -1,0 +1,5 @@
+---
+"z-infinite-canvas": patch
+---
+
+[prose: the first-release note, in Izzy's words. Facts for it: a camera over a world without edges, with no framework and no dependencies. Two kinds: `Camera`, an offset and a zoom over a flat world, and `DepthCamera`, a point and a travel into layers at different depths. `listenTo` binds an element: drag to pan, scroll and pinch to zoom, keys, taps told, a press a tool can claim. `writeToElement`, `writeToSvg`, `writeToLayer` and `writeTo` write a camera to a DOM element, an SVG group, a layer or a function, which serves a canvas, pixi.js or WebGL. `lookAfter` opens a view on its content, keeps it through a resize and says when the content is out of view; `KeptViews` remembers a view for each thing shown. Fit, centre and bring into view; glides with a choice of ease and interpolation; carrying on after a drag by a spring or by friction. Everything left out takes the value that does least. The maths under it is exported as pure functions. Ships as an ES module with its types.]
