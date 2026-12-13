@@ -9,9 +9,18 @@
 import { runExample } from "z-internal-knobs";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
-import { ALL_BOXES } from "../shared/scene.js";
+import { depthScene, flatScene } from "../shared/scene.js";
 // #region snippet
-import { fitToRect } from "../../src/index.js";
+import {
+  browserClock,
+  Camera,
+  DepthCamera,
+  listenTo,
+  lookAfter,
+  writeToElement,
+  writeToLayer,
+  writeToSvg,
+} from "../../src/index.js";
 
 // #endregion
 
@@ -26,12 +35,46 @@ function need<T extends Element>(selector: string): T {
 runExample(() => {
   markBare();
   const view = need<HTMLElement>("#view");
+  const flat = flatScene(view);
+  const deep = depthScene(view);
+  const size = () => ({ width: view.clientWidth, height: view.clientHeight });
 
   // #region snippet
-  // A camera is a plain value: here, the one that fits the demo's boxes into the view.
-  const size = { width: view.clientWidth, height: view.clientHeight };
-  const camera = fitToRect(size, ALL_BOXES, { padding: 32 });
+  // A camera holds where a view looks, and is written to whatever holds the world: here an
+  // element and an SVG group for the flat one, and an element a layer for the deep one.
+  const clock = browserClock();
+  const camera = new Camera(clock);
+  const deepCamera = new DepthCamera(clock);
+  const writers = [
+    writeToElement(camera, flat.world),
+    writeToSvg(camera, flat.group),
+    ...deep.layers.map(({ depth, element }) =>
+      writeToLayer(deepCamera, element, { depth, view: size, nearest: 0.05 })
+    ),
+  ];
   // #endregion
 
-  return startDemo(view, need<HTMLElement>(".knobs"), camera);
+  // The demo's knobs say how the view is listened to and looked after, and which camera shows.
+  const demo = startDemo(view, need<HTMLElement>(".knobs"), camera, deepCamera);
+
+  // #region snippet
+  // The view is listened to for the camera on show: its presses, scrolls and keys move it. And
+  // each camera's view is looked after as it opens and changes size.
+  let stopListening = listenTo(view, demo.shown(), demo.listening);
+  const stopLooking = [lookAfter(view, camera, demo.looking), lookAfter(view, deepCamera)];
+  // #endregion
+  demo.onShown(() => {
+    stopListening();
+    stopListening = listenTo(view, demo.shown(), demo.listening);
+  });
+
+  return () => {
+    stopListening();
+    for (const stop of [...stopLooking, ...writers]) {
+      stop();
+    }
+    demo.stop();
+    flat.remove();
+    deep.remove();
+  };
 });

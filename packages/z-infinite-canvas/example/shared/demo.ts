@@ -10,20 +10,14 @@
 
 import { KnobPanel } from "z-internal-knobs";
 import {
-  browserClock,
   Camera,
   DepthCamera,
-  listenTo,
-  lookAfter,
   writeTo,
-  writeToElement,
-  writeToLayer,
-  writeToSvg,
   type CameraOptions,
-  type CameraState,
   type CoastOptions,
   type DepthCameraOptions,
   type ListenConfig,
+  type LookAfterConfig,
   type PressDetail,
 } from "../../src/index.js";
 import {
@@ -33,7 +27,7 @@ import {
   type DemoActions,
   type Settings,
 } from "./knobs.js";
-import { ALL_BOXES, BOXES, depthScene, flatScene } from "./scene.js";
+import { ALL_BOXES, BOXES } from "./scene.js";
 
 // How the knobs' carry-on reads as the cameras' option: none, or one way of slowing with its number.
 function coastOf({ slowing, smoothMs, friction }: Settings["coast"]): CoastOptions | undefined {
@@ -97,28 +91,38 @@ function depthOptions(settings: Settings): DepthCameraOptions {
   };
 }
 
+/** The demo once started: what its knobs say of listening and looking after, and how to stop it. */
+export interface Demo {
+  /** How the view is listened to, as the knobs have it now. */
+  readonly listening: ListenConfig;
+  /** How the flat camera's view is looked after, as the knobs have it now. */
+  readonly looking: LookAfterConfig;
+  /** The camera the knobs have on show. */
+  readonly shown: () => Camera | DepthCamera;
+  /** Hears each time the knobs put the other camera on show. */
+  onShown(heard: () => void): void;
+  /** Takes the panel and the demo's own parts away. */
+  stop(): void;
+}
+
 /**
- * Starts the demo in a view, with its knobs in a place and the flat camera where it is given,
- * and returns what stops it: the canvas and the panel gone, every listener with them.
+ * Starts the demo on a view and its two cameras, with its knobs in a place: the cameras take
+ * their options from the knobs, and the panel reads the cameras. What the knobs say of listening
+ * and looking after is handed back, for the example to listen and look after by.
  */
-export function startDemo(view: HTMLElement, place: Element, start: CameraState): () => void {
+export function startDemo(
+  view: HTMLElement,
+  place: Element,
+  camera: Camera,
+  deepCamera: DepthCamera
+): Demo {
   const settings = startingSettings();
   const size = () => ({ width: view.clientWidth, height: view.clientHeight });
-  const flat = flatScene(view);
-  const deep = depthScene(view);
   // What is drawn before the panel is made must not need it.
   const made: { panel?: KnobPanel } = {};
-  const clock = browserClock();
-  const camera = new Camera(clock, flatOptions(settings), start);
-  const deepCamera = new DepthCamera(clock, depthOptions(settings));
-  // Each world is written to by its camera: the flat one as a DOM element and as an SVG group,
-  // and each layer of the deep one at its own depth.
-  const writers = [
-    writeToElement(camera, flat.world),
-    writeToSvg(camera, flat.group),
-    ...deep.layers.map(({ depth, element }) =>
-      writeToLayer(deepCamera, element, { depth, view: size, nearest: 0.05 })
-    ),
+  camera.options = flatOptions(settings);
+  deepCamera.options = depthOptions(settings);
+  const readers = [
     writeTo(camera, () => made.panel?.read()),
     writeTo(deepCamera, () => made.panel?.read()),
   ];
@@ -132,11 +136,14 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   const fixed = (value: number, places: number): string => value.toFixed(places);
   let lastTap = "none yet";
   let isLost = false;
+  const shownHeard: (() => void)[] = [];
   const actions: DemoActions = {
     kindChanged: () => {
       camera.hold();
       deepCamera.hold();
-      listen();
+      for (const heard of shownHeard) {
+        heard();
+      }
       draw();
     },
     fitAll: () => camera.fit(size(), ALL_BOXES),
@@ -163,13 +170,12 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
     },
   };
 
-  // The camera the knobs have chosen is the one listened for; the listening reads the knobs'
-  // settings afresh at each use.
+  // The listening reads the knobs' settings afresh at each use.
   const told = (name: string, tap: PressDetail): void => {
     lastTap = `${name} at ${fixed(tap.at.x, 0)}, ${fixed(tap.at.y, 0)}`;
     made.panel?.read();
   };
-  const config: ListenConfig = {
+  const listening: ListenConfig = {
     get press() {
       return settings.press;
     },
@@ -194,40 +200,31 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   };
   // Keys go to whatever has the focus, so the view must be able to take it.
   view.tabIndex = 0;
-  let stopListening = (): void => {};
-  function listen(): void {
-    stopListening();
-    stopListening = listenTo(view, settings.kind === "flat" ? camera : deepCamera, config);
-  }
-  listen();
   draw();
 
-  // The view looks after itself: it opens on the boxes until the camera is first moved, keeps
-  // the point the knobs name when it changes size, and says when the boxes are out of view.
+  // The view opens on the boxes until the camera is first moved, keeps the point the knobs name
+  // when it changes size, and says when the boxes are out of view: then a way back shows.
   const back = document.createElement("button");
   back.type = "button";
   back.className = "lost";
   back.textContent = "Back to the boxes";
   back.addEventListener("click", actions.fitAll);
   view.append(back);
-  const stopLooking = [
-    lookAfter(view, camera, {
-      opening: (viewSize) => camera.fitted(viewSize, ALL_BOXES),
-      get resizeKeeps() {
-        return settings.resizeKeeps;
-      },
-      get lostAfterMs() {
-        return settings.lostAfterMs;
-      },
-      content: () => ALL_BOXES,
-      onLost: (lost) => {
-        isLost = lost;
-        view.toggleAttribute("data-lost", lost);
-        made.panel?.read();
-      },
-    }),
-    lookAfter(view, deepCamera),
-  ];
+  const looking: LookAfterConfig = {
+    opening: (viewSize) => camera.fitted(viewSize, ALL_BOXES),
+    get resizeKeeps() {
+      return settings.resizeKeeps;
+    },
+    get lostAfterMs() {
+      return settings.lostAfterMs;
+    },
+    content: () => ALL_BOXES,
+    onLost: (lost) => {
+      isLost = lost;
+      view.toggleAttribute("data-lost", lost);
+      made.panel?.read();
+    },
+  };
 
   // The panel is made last: it hands each kept value to its knob as it is made, and a knob may
   // then call on anything above.
@@ -238,19 +235,21 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   });
   made.panel.show(place);
 
-  return () => {
-    for (const stop of stopLooking) {
-      stop();
-    }
-    back.remove();
-    camera.hold();
-    deepCamera.hold();
-    stopListening();
-    for (const stop of writers) {
-      stop();
-    }
-    made.panel?.remove();
-    flat.remove();
-    deep.remove();
+  return {
+    listening,
+    looking,
+    shown: () => (settings.kind === "flat" ? camera : deepCamera),
+    onShown: (heard) => {
+      shownHeard.push(heard);
+    },
+    stop: () => {
+      back.remove();
+      camera.hold();
+      deepCamera.hold();
+      for (const stop of readers) {
+        stop();
+      }
+      made.panel?.remove();
+    },
   };
 }
