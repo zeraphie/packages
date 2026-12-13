@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  # A manual run deploys too (see the deploy job's gate); the button
+  # only lists once this file is on the default branch.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Installs once and builds every package, then hands both on: a
+  # package takes another by name, which resolves to its dist, so every
+  # later job needs the dists beside node_modules.
+  install:
+    name: Install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # Node and bun as mise.toml pins them, from mise.lock.
+      - uses: jdx/mise-action@v5
+      - uses: actions/cache@v5
+        id: bun-cache
+        with:
+          path: |
+            node_modules
+            packages/*/node_modules
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - if: steps.bun-cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: tar --zstd -cf workspace.tar.zst node_modules packages/*/node_modules packages/*/dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: workspace-${{ github.sha }}
+          retention-days: 1
+          if-no-files-found: error
+          path: workspace.tar.zst
+
+  build:
+    name: Typecheck & Build
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # An unpublished package's release day is the day of the last
+          # commit in its folder, read from history as the site builds;
+          # the default depth-1 clone would date every one today.
+          fetch-depth: 0
+      - uses: jdx/mise-action@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+      - run: tar --zstd -xf workspace.tar.zst
+      - run: bun run typecheck
+      - run: bun run explorer:build
+      - if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+      - run: tar --zstd -xf workspace.tar.zst
+      - run: bun run lint
+      - run: bun run reuse:check
+      # The catalogue is written from the doc comments, so a stale one
+      # fails here, beside the reuse check that reads the same source.
+      - run: bun run catalogue:check
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+      - run: tar --zstd -xf workspace.tar.zst
+      - run: bun run format:check
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+      - run: tar --zstd -xf workspace.tar.zst
+      - run: bun run test
+
+  # The fan-in: deploy needs every check green and ships the build
+  # job's artifact. Pushes to main deploy; a manual dispatch deploys
+  # too, as the deliberate-redeploy lever.
+  deploy:
+    name: Deploy
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    needs: [build, lint, format, test]
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

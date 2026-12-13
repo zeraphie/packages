@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Every workspace's packages, from bun.lock.
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
