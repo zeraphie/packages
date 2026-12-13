@@ -14,6 +14,7 @@ export {
   createExampleStore,
   exampleStore,
   offerExampleStore,
+  type ExampleDraft,
   type ExampleSlice,
   type ExampleStore,
 } from "./store.js";

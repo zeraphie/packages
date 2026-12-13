@@ -9,6 +9,7 @@
  * shared with nothing.
  */
 
+import type { Draft } from "immer";
 import { subscribeWithSelector } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { createStore, type Mutate, type StateCreator, type StoreApi } from "zustand/vanilla";
@@ -18,6 +19,9 @@ type Middleware = [["zustand/subscribeWithSelector", never], ["zustand/immer", n
 
 /** How a package's slice of example state is made: its fields and its actions, under immer. */
 export type ExampleSlice<T> = StateCreator<T, Middleware, [], T>;
+
+/** A draft of a slice's state, as an action is handed it under immer: the same shape, written in place. */
+export type ExampleDraft<T> = Draft<T>;
 
 /** A store an example reads its slice from, writes it through and subscribes to by selector. */
 export type ExampleStore<T> = Mutate<StoreApi<T>, Middleware>;

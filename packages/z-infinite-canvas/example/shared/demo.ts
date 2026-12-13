@@ -3,12 +3,13 @@
  *
  * What every example runs once it has a view to show the canvas in,
  * whatever drew it: the package's two cameras over their worlds, set
- * up from the knobs, with the knob panel to change their options and
- * send them places. The panel goes in the place the example gives, or
- * beside the example where the page offers a knob home.
+ * up from the settings its store holds, with the knob panel to change
+ * their options and send them places. The panel goes in the place the
+ * example gives, or beside the example where the page offers a knob home.
  */
 
 import { KnobPanel } from "z-internal-knobs";
+import { exampleStore } from "z-packages-example-helper";
 import {
   Camera,
   DepthCamera,
@@ -20,14 +21,9 @@ import {
   type LookAfterConfig,
   type PressDetail,
 } from "../../src/index.js";
-import {
-  demoButtons,
-  knobGroups,
-  startingSettings,
-  type DemoActions,
-  type Settings,
-} from "./knobs.js";
+import { demoButtons, knobGroups, type DemoActions } from "./knobs.js";
 import { ALL_BOXES, BOXES } from "./scene.js";
+import { createInfiniteCanvasSlice, type Settings } from "./state/slices/infinite-canvas.js";
 
 // How the knobs' carry-on reads as the cameras' option: none, or one way of slowing with its number.
 function coastOf({ slowing, smoothMs, friction }: Settings["coast"]): CoastOptions | undefined {
@@ -38,25 +34,25 @@ function coastOf({ slowing, smoothMs, friction }: Settings["coast"]): CoastOptio
 }
 
 /**
- * The flat camera's options, read from the knobs' settings each time the camera reads them, so a
- * knob takes hold at once.
+ * The flat camera's options, read from the settings held in the store each time the camera reads
+ * them, so a knob takes hold at once.
  */
-function flatOptions(settings: Settings): CameraOptions {
+function flatOptions(settings: () => Settings): CameraOptions {
   return {
     get limits() {
-      return settings.limits;
+      return settings().limits;
     },
     get wheel() {
-      return settings.wheel;
+      return settings().wheel;
     },
     get coast() {
-      return coastOf(settings.coast);
+      return coastOf(settings().coast);
     },
     get glide() {
-      return settings.glide;
+      return settings().glide;
     },
     get fit() {
-      const { padding, isCapped, most, isFloored, least, whenTooBig } = settings.fit;
+      const { padding, isCapped, most, isFloored, least, whenTooBig } = settings().fit;
       return {
         padding,
         most: isCapped ? most : Number.POSITIVE_INFINITY,
@@ -68,25 +64,25 @@ function flatOptions(settings: Settings): CameraOptions {
       return { margin: 16 };
     },
     get zoomStep() {
-      return settings.zoomStep;
+      return settings().zoomStep;
     },
   };
 }
 
-/** The depth camera's options, read from the knobs' settings the same way. */
-function depthOptions(settings: Settings): DepthCameraOptions {
+/** The depth camera's options, read from the settings held in the store the same way. */
+function depthOptions(settings: () => Settings): DepthCameraOptions {
   return {
     get travelRange() {
-      return settings.travelRange;
+      return settings().travelRange;
     },
     get wheel() {
-      return settings.wheel;
+      return settings().wheel;
     },
     get coast() {
-      return coastOf(settings.coast);
+      return coastOf(settings().coast);
     },
     get zoomStep() {
-      return settings.zoomStep;
+      return settings().zoomStep;
     },
   };
 }
@@ -119,7 +115,8 @@ export function startDemo(
   deepCamera: DepthCamera,
   hasElements = true
 ): Demo {
-  const settings = startingSettings();
+  const store = exampleStore(createInfiniteCanvasSlice);
+  const settings = (): Settings => store.getState().infiniteCanvas;
   const size = () => ({ width: view.clientWidth, height: view.clientHeight });
   // What is drawn before the panel is made must not need it.
   const made: { panel?: KnobPanel } = {};
@@ -131,8 +128,8 @@ export function startDemo(
   ];
   // Which world shows, and which drawing of the flat one, is the view's own state.
   function draw(): void {
-    view.dataset["kind"] = settings.kind;
-    view.dataset["drawsTo"] = settings.drawsTo;
+    view.dataset["kind"] = settings().kind;
+    view.dataset["drawsTo"] = settings().drawsTo;
     made.panel?.read();
   }
 
@@ -153,8 +150,8 @@ export function startDemo(
     fitOne: () => camera.fit(size(), BOXES.C),
     intoView: () => camera.bringIntoView(size(), BOXES.F),
     centre: () => camera.centreOn({ x: 80, y: 50 }, size()),
-    zoomIn: () => (settings.kind === "flat" ? camera : deepCamera).zoomBy(1, size()),
-    zoomOut: () => (settings.kind === "flat" ? camera : deepCamera).zoomBy(-1, size()),
+    zoomIn: () => (settings().kind === "flat" ? camera : deepCamera).zoomBy(1, size()),
+    zoomOut: () => (settings().kind === "flat" ? camera : deepCamera).zoomBy(-1, size()),
     drawsToChanged: draw,
     reset: () => made.panel?.reset(),
     home: () => {
@@ -164,7 +161,7 @@ export function startDemo(
     tap: () => lastTap,
     content: () => (isLost ? "No" : "Yes"),
     read: () => {
-      if (settings.kind === "flat") {
+      if (settings().kind === "flat") {
         const { x, y, zoom } = camera.current;
         return `x ${fixed(x, 0)}, y ${fixed(y, 0)}, zoom ${fixed(zoom, 2)}`;
       }
@@ -180,21 +177,21 @@ export function startDemo(
   };
   const listening: ListenConfig = {
     get press() {
-      return settings.press;
+      return settings().press;
     },
     get pinch() {
-      return settings.pinch;
+      return settings().pinch;
     },
     get dragEnds() {
-      return settings.dragEnds;
+      return settings().dragEnds;
     },
     get keys() {
-      return settings.keys.isOn ? { panPx: settings.keys.panPx } : undefined;
+      return settings().keys.isOn ? { panPx: settings().keys.panPx } : undefined;
     },
     onTap: (tap) => told("Tap", tap),
     onDoubleTap: (tap) => told("Double tap", tap),
     onWhole: () => {
-      if (settings.kind === "flat") {
+      if (settings().kind === "flat") {
         actions.fitAll();
       } else {
         actions.home();
@@ -216,10 +213,10 @@ export function startDemo(
   const looking: LookAfterConfig = {
     opening: (viewSize) => camera.fitted(viewSize, ALL_BOXES),
     get resizeKeeps() {
-      return settings.resizeKeeps;
+      return settings().resizeKeeps;
     },
     get lostAfterMs() {
-      return settings.lostAfterMs;
+      return settings().lostAfterMs;
     },
     content: () => ALL_BOXES,
     onLost: (lost) => {
@@ -234,14 +231,14 @@ export function startDemo(
   made.panel = new KnobPanel({
     name: "z-infinite-canvas",
     actions: demoButtons(actions),
-    groups: knobGroups(settings, actions, hasElements),
+    groups: knobGroups(store, actions, hasElements),
   });
   made.panel.show(place);
 
   return {
     listening,
     looking,
-    shown: () => (settings.kind === "flat" ? camera : deepCamera),
+    shown: () => (settings().kind === "flat" ? camera : deepCamera),
     onShown: (heard) => {
       shownHeard.push(heard);
     },

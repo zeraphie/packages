@@ -327,6 +327,7 @@ here first, then search the source, then write.
 
 **packages/z-packages-example-helper/src/store.ts** (packages/z-packages-example-helper)
 - `ExampleSlice`: How a package's slice of example state is made: its fields and its actions, under immer.
+- `ExampleDraft`: A draft of a slice's state, as an action is handed it under immer: the same shape, written in place.
 - `ExampleStore`: A store an example reads its slice from, writes it through and subscribes to by selector.
 - `createExampleStore()`: A store of an example's own, made from its package's slice.
 - `exampleStore()`: The store an example holds its settings in: the one the page offers, which holds the package's slice among the others, or else a store of the example's own, made from the slice.

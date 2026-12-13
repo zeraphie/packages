@@ -24,3 +24,7 @@ order: 2
 ## ExampleStore
 
 <!-- api doc ExampleStore -->
+
+## ExampleDraft
+
+<!-- api doc ExampleDraft -->
