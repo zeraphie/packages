@@ -226,8 +226,7 @@ export function startDemo(
     },
   };
 
-  // The panel is made last: it hands each kept value to its knob as it is made, and a knob may
-  // then call on anything above.
+  // The panel is made last: its knobs read the store and the cameras above as it draws.
   made.panel = new KnobPanel({
     name: "z-infinite-canvas",
     actions: demoButtons(actions),

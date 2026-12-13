@@ -107,6 +107,7 @@ runExample(() => {
         key: kind,
         label: `@${kind}`,
         value: true,
+        read: () => store.getState().apiReader.tags[kind],
         change: (isKept: boolean) => store.getState().setApiReaderTag(kind, isKept),
       })),
     },

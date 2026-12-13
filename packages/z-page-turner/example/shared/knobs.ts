@@ -4,8 +4,8 @@
  * The page turner's knobs, written once for the plain, Lit and React
  * examples: turning, the turn's shape and timing, what the book shows,
  * and what it sends. Each knob that holds a value is keyed by the public
- * option it sets, and the panel is named for the package, so a value set
- * on one example is still set on the others.
+ * option it sets, and reads and sets it in the package's slice of the
+ * store.
  */
 
 import type { ChoiceKnob, KnobGroup, NumberKnob } from "z-internal-knobs";
@@ -32,6 +32,7 @@ export function knobGroups(
   store: ExampleStore<PageTurnerSlice>
 ): KnobGroup[] {
   const { setPageTurner } = store.getState();
+  const settings = (): PageTurnerSlice["pageTurner"] => store.getState().pageTurner;
   const shape: ChoiceKnob<PageTurnerShape> = {
     kind: "choice",
     key: "turnAnimation.shape",
@@ -41,6 +42,7 @@ export function knobGroups(
       { label: "Arc", value: "arc" },
       { label: "Peel", value: "peel" },
     ],
+    read: () => settings().shape,
     change: (value) => setPageTurner({ shape: value }),
   };
   const time: NumberKnob = {
@@ -52,6 +54,7 @@ export function knobGroups(
     max: 4000,
     step: 20,
     unit: "ms",
+    read: () => settings().duration,
     change: (value) => setPageTurner({ duration: value }),
   };
   const fan: NumberKnob = {
@@ -62,6 +65,7 @@ export function knobGroups(
     min: 0,
     max: 0.6,
     step: 0.02,
+    read: () => settings().fanGap,
     change: (value) => setPageTurner({ fanGap: value }),
   };
   return [

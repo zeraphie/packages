@@ -9,7 +9,7 @@ function group(...knobs: Knob[]): KnobGroup[] {
 }
 
 function toggle(key: string): Knob {
-  return { kind: "toggle", key, label: key, value: false, change: () => {} };
+  return { kind: "toggle", key, label: key, value: false, read: () => false, change: () => {} };
 }
 
 describe("knobNameSlot", () => {
@@ -61,6 +61,7 @@ describe("checkGroups", () => {
       label: "C",
       value: "a",
       options: [{ label: "A", value: "a" }],
+      read: () => "a",
       change: () => {},
     };
     expect(() => checkGroups(group(one))).toThrow(RangeError);

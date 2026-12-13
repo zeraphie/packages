@@ -126,6 +126,7 @@ runExample(() => {
             { label: "Hex", value: "hex", icon: shapeIcon("M12 3 20 7.5V16.5L12 21 4 16.5V7.5Z") },
             { label: "Square", value: "square", icon: shapeIcon("M5 5H19V19H5Z") },
           ],
+          read: () => store.getState().knobs.shape,
           change: (value) => setKnobs({ shape: value as BeaconLook["shape"] }),
         },
         {
@@ -137,6 +138,7 @@ runExample(() => {
             label: name[0]?.toUpperCase() + name.slice(1),
             value: name,
           })),
+          read: () => store.getState().knobs.colour,
           change: (value) => setKnobs({ colour: value }),
         },
         {
@@ -148,6 +150,7 @@ runExample(() => {
           max: 200,
           step: 4,
           unit: "px",
+          read: () => store.getState().knobs.size,
           change: (value) => setKnobs({ size: value }),
         },
         {
@@ -159,6 +162,7 @@ runExample(() => {
           max: 180,
           step: 15,
           unit: "deg",
+          read: () => store.getState().knobs.spin,
           change: (value) => setKnobs({ spin: value }),
         },
         {
@@ -168,6 +172,7 @@ runExample(() => {
           value: STARTING_LOOK.isRinging,
           // Only the hex has a ring to show, so the switch is hidden for the square.
           applies: (values) => values.shape === "hex",
+          read: () => store.getState().knobs.isRinging,
           change: (value) => setKnobs({ isRinging: value }),
         },
       ],

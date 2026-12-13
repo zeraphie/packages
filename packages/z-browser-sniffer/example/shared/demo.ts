@@ -30,9 +30,10 @@ export function startDemo(
     label: "User agent",
     value: AGENTS[0].value,
     options: AGENTS,
+    read: () => store.getState().browserSniffer.userAgent,
     change: store.getState().setBrowserSniffer,
   };
-  // What the store holds first: the panel then hands over any value kept from an earlier page.
+  // What the store holds first, then each new pick.
   pick(store.getState().browserSniffer.userAgent);
   const unfollow = store.subscribe((state) => state.browserSniffer.userAgent, pick);
   const panel = new KnobPanel({

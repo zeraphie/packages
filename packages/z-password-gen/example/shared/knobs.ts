@@ -4,8 +4,8 @@
  * The password generator's knobs, written once for the plain, Lit and
  * React examples: a new password, its length and its character sets, and
  * what they come to. Each knob that holds a value is keyed by the public
- * option it sets, and the panel is named for the package, so a value set
- * on one example is still set on the others.
+ * option it sets, and reads and sets it in the package's slice of the
+ * store.
  */
 
 import type { ChoiceKnob, KnobGroup, NumberKnob } from "z-internal-knobs";
@@ -32,6 +32,7 @@ export function knobGroups(
     min: PasswordGen.minimum_length,
     max: 64,
     step: 1,
+    read: () => store.getState().passwordGen.length,
     change: (value) => setPasswordGen({ length: value }),
   };
   const sets: ChoiceKnob<string> = {
@@ -46,6 +47,7 @@ export function knobGroups(
       { label: "n", value: "n" },
       { label: "lunsw", value: "lunsw" },
     ],
+    read: () => store.getState().passwordGen.sets,
     change: (value) => setPasswordGen({ sets: value }),
   };
   return [

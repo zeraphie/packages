@@ -29,14 +29,14 @@ export function appliesNow(item: Conditional, values: HeldValues): boolean {
 }
 
 /**
- * The values every knob of some groups holds: what is kept for it, or its first value where
+ * The values every knob of some groups holds: what is given for it, or its first value where
  * nothing is.
  */
-export function heldBy(groups: readonly KnobGroup[], kept: HeldValues): HeldValues {
+export function heldBy(groups: readonly KnobGroup[], given: HeldValues): HeldValues {
   const knobs = groups.flatMap((group) => group.knobs.filter(holdsValue));
   return {
-    ...kept,
-    ...Object.fromEntries(knobs.map((knob) => [knob.key, kept[knob.key] ?? knob.value])),
+    ...given,
+    ...Object.fromEntries(knobs.map((knob) => [knob.key, given[knob.key] ?? knob.value])),
   };
 }
 

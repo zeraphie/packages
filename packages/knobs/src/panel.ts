@@ -4,13 +4,14 @@
  * An example lists its knobs once, in groups, and the panel draws them in a
  * shadow root of its own, so no page's styles reach it and it reaches none.
  * It goes where the example puts it, unless the page holds a knob home, as the
- * explorer does beside its preview. Values are kept per package and carry
- * from one of its example pages to the next; Reset puts every knob back.
+ * explorer does beside its preview. The panel holds no value: each knob
+ * says how its value is read and what a new one changes, and Reset hands
+ * every knob its first.
  */
 
-import { shownGroups } from "./applies.js";
-import { KNOB_HOME, showFailure } from "z-packages-example-helper";
+import { KNOB_HOME } from "z-packages-example-helper";
 
+import { shownGroups } from "./applies.js";
 import { chevron, make } from "./dom.js";
 import {
   checkGroups,
@@ -23,13 +24,12 @@ import {
 } from "./knob.js";
 import { drawAction, drawChoice, drawLog, drawNumber, drawReadouts, drawToggle } from "./rows.js";
 import type { LogRow, ValueRow } from "./rows.js";
-import { readValues, startingValue, valuesToKeep, writeValues, type KnobStorage } from "./store.js";
 import { PANEL_CSS } from "./styles.js";
 import { summaryOf } from "./summary.js";
 
 /** What a knob panel is made with. */
 export interface KnobPanelConfig {
-  /** The package the knobs are for: the panel's title, and the name its values are kept under. */
+  /** The package the knobs are for: the panel's title. */
   readonly name: string;
   /**
    * Rows of buttons shown under the panel's title, above its groups and apart from them: what
@@ -39,20 +39,6 @@ export interface KnobPanelConfig {
    */
   readonly actions?: readonly ActionKnob[];
   readonly groups: readonly KnobGroup[];
-  /** Where the values are kept: the browser's localStorage when left out. */
-  readonly storage?: KnobStorage;
-}
-
-/** A storage that keeps nothing, for a browser that will not keep anything for the page. */
-const NOWHERE: KnobStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-
-/** The browser's localStorage, or nothing when the browser refuses it, as a sandboxed frame does. */
-function browserStorage(): KnobStorage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
-  }
 }
 
 /** A group as drawn: its element, its summary, its logs, and each knob's own elements, in the knobs' order. */
@@ -70,21 +56,17 @@ export class KnobPanel {
   readonly element: HTMLElement;
 
   private readonly name: string;
-  private readonly storage: KnobStorage;
-  private readonly isKept: boolean;
   private readonly knobs: ValueKnob[];
-  private readonly values = new Map<string, KnobValue>();
+  // What each row shows now, so a row is drawn again only when its value has changed.
+  private readonly shown = new Map<string, KnobValue>();
   private readonly rows = new Map<string, ValueRow>();
   private readonly readers: (() => void)[] = [];
   private readonly groups: DrawnGroup[] = [];
   private readonly panel: HTMLElement;
   private isFolded = false;
-  private isRemoved = false;
 
   /**
-   * Draws a panel showing each value kept for a knob from an earlier page. The kept values are
-   * handed to the knobs a moment later, once whatever made the panel has finished its own start,
-   * so a knob's change may call on anything the example sets up, in any order.
+   * Draws a panel, each knob showing the value it reads.
    *
    * @throws {RangeError} When the groups are written wrong, as {@link checkGroups} says.
    */
@@ -93,52 +75,17 @@ export class KnobPanel {
     const top: KnobGroup = { name: "Actions", knobs: config.actions ?? [] };
     checkGroups([top, ...config.groups]);
     this.name = config.name;
-    const storage = config.storage ?? browserStorage();
-    this.storage = storage ?? NOWHERE;
-    this.isKept = storage !== undefined;
     this.knobs = config.groups.flatMap((group) => group.knobs.filter(holdsValue));
-
-    const kept = readValues(this.storage, this.name);
-    for (const knob of this.knobs) {
-      this.values.set(knob.key, startingValue(knob, kept[knob.key]));
-    }
 
     this.panel = make("section", "panel", { "aria-label": "Knobs", "data-open": true }, [
       this.drawTitle(),
       this.drawTop(top),
       ...config.groups.map((group) => this.drawGroup(group)),
-      make("p", "foot mono", {}, [
-        this.isKept ? "[prose: the foot, values kept]" : "[prose: the foot, values not kept]",
-      ]),
     ]);
     this.element = make("div", "", { "data-knobs": this.name });
     const root = this.element.attachShadow({ mode: "open" });
     root.append(make("style", "", {}, [PANEL_CSS]), this.panel);
 
-    for (const knob of this.knobs) {
-      this.rows.get(knob.key)?.show(this.values.get(knob.key) as KnobValue);
-    }
-    this.read();
-    queueMicrotask(() => this.handKept());
-  }
-
-  // Hands each knob the value kept for it, where that is not the knob's first. A knob that
-  // throws is said on the page, as an example that did not start is.
-  private handKept(): void {
-    if (this.isRemoved) {
-      return;
-    }
-    const kept = valuesToKeep(this.knobs, Object.fromEntries(this.values));
-    try {
-      for (const knob of this.knobs) {
-        if (knob.key in kept) {
-          (knob.change as (value: KnobValue) => void)(kept[knob.key] as KnobValue);
-        }
-      }
-    } catch (error) {
-      reportError(error);
-      showFailure(error);
-    }
     this.read();
   }
 
@@ -151,14 +98,21 @@ export class KnobPanel {
   }
 
   /**
-   * Reads every readout again, and every shut group's values, and shows only what has something
-   * to do with the values held now; for a change the panel did not see.
+   * Reads every knob's value again, every readout, and every shut group's values, and shows only
+   * what has something to do with the values as they are now; for a change the panel did not see.
    */
   read(): void {
+    const values = this.held();
+    for (const knob of this.knobs) {
+      const value = values[knob.key] as KnobValue;
+      if (this.shown.get(knob.key) !== value) {
+        this.shown.set(knob.key, value);
+        this.rows.get(knob.key)?.show(value);
+      }
+    }
     for (const read of this.readers) {
       read();
     }
-    const values = Object.fromEntries(this.values);
     const shown = shownGroups(
       this.groups.map((drawn) => drawn.group),
       values
@@ -184,16 +138,11 @@ export class KnobPanel {
     for (const drawn of this.groups) {
       const heard = drawn.logs.reduce((sum, log) => sum + log.count(), 0);
       const isOpen = drawn.element.hasAttribute("data-open");
-      drawn.summary.textContent = summaryOf(
-        drawn.group,
-        isOpen,
-        Object.fromEntries(this.values),
-        heard
-      );
+      drawn.summary.textContent = summaryOf(drawn.group, isOpen, values, heard);
     }
   }
 
-  /** Puts every knob back to its first value, and clears what is kept for the package. */
+  /** Hands every knob its first value. */
   reset(): void {
     for (const knob of this.knobs) {
       this.set(knob, knob.value);
@@ -202,21 +151,24 @@ export class KnobPanel {
 
   /** Takes the panel off the page, and stops its logs listening. */
   remove(): void {
-    this.isRemoved = true;
     for (const log of this.groups.flatMap((drawn) => drawn.logs)) {
       log.stop();
     }
     this.element.remove();
   }
 
+  // The value each knob reads now, by its key.
+  private held(): Record<string, KnobValue> {
+    return Object.fromEntries(this.knobs.map((knob) => [knob.key, knob.read()]));
+  }
+
+  // Hands a knob a new value, then draws whatever the example made of it.
   private set(knob: ValueKnob, value: KnobValue): void {
-    if (this.values.get(knob.key) === value) {
-      return;
+    if (knob.read() !== value) {
+      (knob.change as (value: KnobValue) => void)(value);
     }
-    this.values.set(knob.key, value);
-    this.rows.get(knob.key)?.show(value);
-    writeValues(this.storage, this.name, valuesToKeep(this.knobs, Object.fromEntries(this.values)));
-    (knob.change as (value: KnobValue) => void)(value);
+    // A value the example did not take leaves its row showing what was asked for; show it again.
+    this.shown.delete(knob.key);
     this.read();
   }
 
@@ -233,7 +185,6 @@ export class KnobPanel {
       const isOpen = this.panel.toggleAttribute("data-open");
       fold.setAttribute("aria-expanded", String(isOpen));
       this.isFolded = !isOpen;
-      this.panel.querySelector(".foot")?.toggleAttribute("hidden", !isOpen);
       this.read();
     });
     return make("div", "title", {}, [

@@ -12,6 +12,7 @@ const kind: ChoiceKnob = {
     { label: "Flat", value: "flat" },
     { label: "Depth", value: "depth" },
   ],
+  read: () => "flat",
   change: () => {},
 };
 
@@ -24,6 +25,7 @@ const time: NumberKnob = {
   max: 2000,
   step: 50,
   applies: (values) => values["kind"] === "flat",
+  read: () => 600,
   change: () => {},
 };
 

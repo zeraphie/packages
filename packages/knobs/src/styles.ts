@@ -126,7 +126,6 @@ input[type="range"]:hover::-moz-range-thumb, input[type="range"]:focus-visible::
 .log li.quiet { color: var(--faint); }
 .clear { align-self: flex-start; height: 24px; padding: 0; background: none; border: 0; color: var(--blue); font-size: 11px; }
 
-.foot { margin: 0; padding: 8px 12px; border-top: 1px solid var(--rule-faint); font-size: 10px; color: var(--faint); }
 
 @media (prefers-reduced-motion: reduce) {
   button, .row, .fold svg, .group-head svg, .switch::after { transition: none; }

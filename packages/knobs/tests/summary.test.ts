@@ -15,6 +15,7 @@ const ANIMATION: KnobGroup = {
         { label: "Arc", value: "arc" },
         { label: "Peel", value: "peel" },
       ],
+      read: () => "arc",
       change: () => {},
     },
     {
@@ -26,6 +27,7 @@ const ANIMATION: KnobGroup = {
       max: 4000,
       step: 20,
       unit: "ms",
+      read: () => 760,
       change: () => {},
     },
     {
@@ -36,6 +38,7 @@ const ANIMATION: KnobGroup = {
       min: 0,
       max: 0.6,
       step: 0.02,
+      read: () => 0.2,
       change: () => {},
     },
   ],
@@ -45,7 +48,14 @@ const MIXED: KnobGroup = {
   name: "Mixed",
   knobs: [
     { kind: "action", label: "Turn", actions: [{ label: "Next", run: () => {} }] },
-    { kind: "toggle", key: "onePage", label: "One page", value: false, change: () => {} },
+    {
+      kind: "toggle",
+      key: "onePage",
+      label: "One page",
+      value: false,
+      read: () => false,
+      change: () => {},
+    },
     { kind: "readout", label: "Shown", read: () => "Pages 1 and 2" },
     { kind: "log", label: "Events", target: new EventTarget(), events: ["x"] },
   ],
@@ -117,6 +127,7 @@ describe("a shut group with a knob that has nothing to do", () => {
           { label: "Spring", value: "spring" },
           { label: "Friction", value: "friction" },
         ],
+        read: () => "spring",
         change: () => {},
       },
       {
@@ -129,6 +140,7 @@ describe("a shut group with a knob that has nothing to do", () => {
         step: 50,
         unit: "ms",
         applies: (values) => values["slowing"] === "spring",
+        read: () => 550,
         change: () => {},
       },
     ],

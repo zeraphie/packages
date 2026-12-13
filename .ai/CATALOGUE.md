@@ -71,7 +71,7 @@ here first, then search the source, then write.
 - `ShownKnob`: A knob as the panel shows it now: whether it is on show, and for a row of buttons, which of them are.
 - `ShownGroup`: A group as the panel shows it now: whether it is on show, and each of its knobs.
 - `appliesNow()`: Whether something has anything to do with the values held now; it has when it does not say.
-- `heldBy()`: The values every knob of some groups holds: what is kept for it, or its first value where nothing is.
+- `heldBy()`: The values every knob of some groups holds: what is given for it, or its first value where nothing is.
 - `shownGroups()`: What a panel shows of its groups for the values held now: each group, knob and button that has something to do.
 
 **packages/knobs/src/dom.ts**
@@ -79,7 +79,7 @@ here first, then search the source, then write.
 - `chevron()`: A chevron drawn as a line, at a size and stroke; the panel turns it with CSS.
 
 **packages/knobs/src/knob.ts** (packages/knobs)
-- `KnobValue`: A value a knob holds and the panel keeps.
+- `KnobValue`: A value a knob sets.
 - `HeldValues`: The values a panel's knobs hold, by each knob's key.
 - `Conditional`: What a group, a knob and a button each may say: when it has anything to do.
 - `KnobAction`: One button of an action knob: its words, what it does, and whether it is the row's main one.
@@ -90,11 +90,11 @@ here first, then search the source, then write.
 - `ToggleKnob`: A switch, on or off.
 - `ReadoutKnob`: A value the example reports, read again after every knob and every heard event.
 - `LogKnob`: The events the panel listens for on the example, newest first, with Clear.
-- `ValueKnob`: A knob that holds a value the panel keeps.
+- `ValueKnob`: A knob that sets a value the example holds.
 - `Knob`: Any of the six kinds of knob.
 - `KnobGroup`: A titled group of knobs, which folds away and shows its values when shut; hidden while none of its knobs has anything to do.
 - `knobNameSlot()`: The slot a value knob's name is drawn in.
-- `holdsValue()`: Whether a knob holds a value the panel keeps.
+- `holdsValue()`: Whether a knob sets a value the example holds.
 - `checkGroups()`: Checks a panel's groups before it is drawn, so a mistake shows where the knobs are written.
 
 **packages/knobs/src/number.ts** (packages/knobs)
@@ -119,15 +119,6 @@ here first, then search the source, then write.
 - `drawReadouts()`: Readouts side by side in one list, each one's own two elements, and how to read them again.
 - `LogRow`: A drawn log: its element, how many lines it holds, and how to stop it listening.
 - `drawLog()`: A log of the events heard on the example, newest first, with Clear.
-
-**packages/knobs/src/store.ts** (packages/knobs)
-- `KnobValues`: The values a package's knobs hold, by each knob's key.
-- `KnobStorage`: The part of the browser's storage the panel uses, so a test can hand in its own.
-- `storeKey()`: The storage key a package's values are kept under.
-- `readValues()`: The values kept for a package; none when nothing is kept or what is kept cannot be read.
-- `writeValues()`: Keeps a package's values, or clears them when there are none to keep.
-- `startingValue()`: The value a knob starts at: the one kept for it if it still fits the knob, or else its first.
-- `valuesToKeep()`: The values worth keeping: those that differ from their knob's first value.
 
 **packages/knobs/src/styles.ts**
 - `PANEL_CSS`: The panel's stylesheet, for its shadow root.

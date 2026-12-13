@@ -14,7 +14,3 @@ order: 1
 <!-- api doc KnobPanelConfig -->
 
 <!-- api table KnobPanelConfig -->
-
-## KnobStorage
-
-<!-- api doc KnobStorage -->

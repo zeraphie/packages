@@ -3,10 +3,11 @@
  *
  * A panel is groups of knobs, and a knob is one of six kinds. Four kinds hold
  * nothing: an action runs, a readout reads, a log listens. Choice, number and
- * toggle hold a value, which the panel keeps for the package between pages.
+ * toggle set a value the example holds: the panel reads it to draw it, and
+ * hands back each new one.
  */
 
-/** A value a knob holds and the panel keeps. */
+/** A value a knob sets. */
 export type KnobValue = string | number | boolean;
 
 /** The values a panel's knobs hold, by each knob's key. */
@@ -45,14 +46,16 @@ export interface ActionKnob extends Conditional {
   readonly actions: readonly KnobAction[];
 }
 
-/** What every knob that holds a value has: a key it is kept by, its words, its first value, and what it changes. */
+/** What every knob that holds a value has: a key it is known by, its words, its first value, how it is read, and what it changes. */
 interface ValueKnobBase<T extends KnobValue> extends Conditional {
-  /** The name the value is kept by, unique among the package's knobs. */
+  /** The name the value is known by, unique among the package's knobs. */
   readonly key: string;
   readonly label: string;
   /** The value it starts at, and goes back to on Reset. */
   readonly value: T;
-  /** Called with each new value, and with a kept one when the panel starts. */
+  /** The value as it is now, read from wherever the example holds it. */
+  read(): T;
+  /** Called with each new value the panel is given, and with the first on Reset. */
   change(value: T): void;
   /**
    * A few words shown at the right of the knob's name, such as what its value comes to with
@@ -119,7 +122,7 @@ export interface LogKnob extends Conditional {
   say?(event: Event): string;
 }
 
-/** A knob that holds a value the panel keeps. */
+/** A knob that sets a value the example holds. */
 export type ValueKnob = ChoiceKnob | NumberKnob | ToggleKnob;
 
 /** Any of the six kinds of knob. */
@@ -152,7 +155,7 @@ export function knobNameSlot(key: string): string {
   return `name:${key}`;
 }
 
-/** Whether a knob holds a value the panel keeps. */
+/** Whether a knob sets a value the example holds. */
 export function holdsValue(knob: Knob): knob is ValueKnob {
   return knob.kind === "choice" || knob.kind === "number" || knob.kind === "toggle";
 }
@@ -185,7 +188,7 @@ export function checkGroups(groups: readonly KnobGroup[]): void {
     }
     if (holdsValue(knob)) {
       if (keys.has(knob.key)) {
-        throw new RangeError(`Two knobs are kept by the key "${knob.key}"; give each its own.`);
+        throw new RangeError(`Two knobs are known by the key "${knob.key}"; give each its own.`);
       }
       keys.add(knob.key);
     }

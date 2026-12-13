@@ -126,6 +126,7 @@ export function knobGroups(
       { label: "Infinite Canvas", value: "flat" },
       { label: "Infinite Dive", value: "depth" },
     ],
+    read: () => store.getState().infiniteCanvas.kind,
     change: (value) => {
       set((settings) => {
         settings.kind = value;
@@ -144,6 +145,7 @@ export function knobGroups(
       { label: "Zoom with Ctrl", value: "zoom-with-ctrl" },
       { label: "Ctrl zooms, plain pans", value: "zoom-with-ctrl-else-pan" },
     ],
+    read: () => store.getState().infiniteCanvas.wheel.mode,
     change: (value) => {
       set((settings) => {
         settings.wheel.mode = value;
@@ -160,6 +162,7 @@ export function knobGroups(
       { label: "Spring", value: "spring" },
       { label: "Friction", value: "friction" },
     ],
+    read: () => store.getState().infiniteCanvas.coast.slowing,
     change: (value) => {
       set((settings) => {
         settings.coast.slowing = value;
@@ -175,6 +178,7 @@ export function knobGroups(
     max: 2000,
     step: 50,
     unit: "ms",
+    read: () => store.getState().infiniteCanvas.glide.ms,
     change: (value) => {
       set((settings) => {
         settings.glide.ms = value;
@@ -196,6 +200,7 @@ export function knobGroups(
             { label: "SVG", value: "svg" },
           ],
           applies: (values) => hasElements && isFlat(values),
+          read: () => store.getState().infiniteCanvas.drawsTo,
           change: (value) => {
             set((settings) => {
               settings.drawsTo = value as Settings["drawsTo"];
@@ -222,6 +227,7 @@ export function knobGroups(
           step: 10,
           unit: "px",
           applies: isScrollOn,
+          read: () => store.getState().infiniteCanvas.wheel.doublingPx,
           change: (value) => {
             set((settings) => {
               settings.wheel.doublingPx = value;
@@ -243,6 +249,7 @@ export function knobGroups(
           // than this is counted, at the rate above.
           aside: () =>
             `x${wheelZoomFactor(-MOUSE_TICK_PX, store.getState().infiniteCanvas.wheel).toFixed(2)}`,
+          read: () => String(store.getState().infiniteCanvas.wheel.eventMostPx),
           change: (value) => {
             set((settings) => {
               settings.wheel.eventMostPx = Number(value);
@@ -259,6 +266,7 @@ export function knobGroups(
           step: 10,
           unit: "ms",
           applies: isScrollOn,
+          read: () => store.getState().infiniteCanvas.wheel.smoothMs,
           change: (value) => {
             set((settings) => {
               settings.wheel.smoothMs = value;
@@ -274,6 +282,7 @@ export function knobGroups(
           max: 2,
           step: 0.05,
           unit: "x",
+          read: () => store.getState().infiniteCanvas.zoomStep,
           change: (value) => {
             set((settings) => {
               settings.zoomStep = value;
@@ -290,6 +299,7 @@ export function knobGroups(
           step: 0.05,
           unit: "x",
           applies: isFlat,
+          read: () => store.getState().infiniteCanvas.limits.min,
           change: (value) => {
             set((settings) => {
               settings.limits.min = value;
@@ -306,6 +316,7 @@ export function knobGroups(
           step: 1,
           unit: "x",
           applies: isFlat,
+          read: () => store.getState().infiniteCanvas.limits.max,
           change: (value) => {
             set((settings) => {
               settings.limits.max = value;
@@ -321,6 +332,7 @@ export function knobGroups(
           max: 12,
           step: 0.5,
           applies: isDepth,
+          read: () => store.getState().infiniteCanvas.travelRange,
           change: (value) => {
             set((settings) => {
               settings.travelRange = value;
@@ -343,6 +355,7 @@ export function knobGroups(
             { label: "Top left", value: "top-left" },
             { label: "Centre", value: "centre" },
           ],
+          read: () => store.getState().infiniteCanvas.resizeKeeps,
           change: (value) => {
             set((settings) => {
               settings.resizeKeeps = value as ResizeKeeps;
@@ -358,6 +371,7 @@ export function knobGroups(
           max: 3000,
           step: 100,
           unit: "ms",
+          read: () => store.getState().infiniteCanvas.lostAfterMs,
           change: (value) => {
             set((settings) => {
               settings.lostAfterMs = value;
@@ -388,6 +402,7 @@ export function knobGroups(
               icon: mouseIcon({ left: true, middle: true, right: true }),
             },
           ],
+          read: () => store.getState().infiniteCanvas.press.panButtons,
           change: (value) => {
             set((settings) => {
               settings.press.panButtons = value as PanButtons;
@@ -403,6 +418,7 @@ export function knobGroups(
           max: 12,
           step: 1,
           unit: "px",
+          read: () => store.getState().infiniteCanvas.press.dragAfterPx,
           change: (value) => {
             set((settings) => {
               settings.press.dragAfterPx = value;
@@ -418,6 +434,7 @@ export function knobGroups(
             { label: "On drag start", value: "on-drag" },
             { label: "On press", value: "on-press" },
           ],
+          read: () => store.getState().infiniteCanvas.press.hold,
           change: (value) => {
             set((settings) => {
               settings.press.hold = value as PointerHold;
@@ -434,6 +451,7 @@ export function knobGroups(
             { label: "Off", value: "leave" },
           ],
           applies: () => hasElements,
+          read: () => store.getState().infiniteCanvas.press.controls,
           change: (value) => {
             set((settings) => {
               settings.press.controls = value as ControlPresses;
@@ -449,6 +467,7 @@ export function knobGroups(
             { label: "Swallow", value: "swallow" },
             { label: "Keep", value: "keep" },
           ],
+          read: () => store.getState().infiniteCanvas.press.clickAfterDrag,
           change: (value) => {
             set((settings) => {
               settings.press.clickAfterDrag = value as DragClick;
@@ -464,6 +483,7 @@ export function knobGroups(
             { label: "On release, Escape or blur", value: "on-escape-or-blur" },
             { label: "On release", value: "on-release" },
           ],
+          read: () => store.getState().infiniteCanvas.dragEnds,
           change: (value) => {
             set((settings) => {
               settings.dragEnds = value as DragEnds;
@@ -480,6 +500,7 @@ export function knobGroups(
             { label: "Zoom", value: "zoom" },
             { label: "Nothing", value: "none" },
           ],
+          read: () => store.getState().infiniteCanvas.pinch,
           change: (value) => {
             set((settings) => {
               settings.pinch = value as PinchMode;
@@ -491,6 +512,7 @@ export function knobGroups(
           key: "keys",
           label: "Keys",
           value: first.keys.isOn,
+          read: () => store.getState().infiniteCanvas.keys.isOn,
           change: (value) => {
             set((settings) => {
               settings.keys.isOn = value;
@@ -507,6 +529,7 @@ export function knobGroups(
           step: 10,
           unit: "px",
           applies: (values) => values["keys"] === true,
+          read: () => store.getState().infiniteCanvas.keys.panPx,
           change: (value) => {
             set((settings) => {
               settings.keys.panPx = value;
@@ -529,6 +552,7 @@ export function knobGroups(
           step: 50,
           unit: "ms",
           applies: (values) => values[slowing.key] === "spring",
+          read: () => store.getState().infiniteCanvas.coast.smoothMs,
           change: (value) => {
             set((settings) => {
               settings.coast.smoothMs = value;
@@ -544,6 +568,7 @@ export function knobGroups(
           max: 0.995,
           step: 0.005,
           applies: (values) => values[slowing.key] === "friction",
+          read: () => store.getState().infiniteCanvas.coast.friction,
           change: (value) => {
             set((settings) => {
               settings.coast.friction = value;
@@ -569,6 +594,7 @@ export function knobGroups(
             { label: "Out Exponential", value: "out-expo" },
           ],
           applies: (values) => Number(values[glideMs.key]) > 0,
+          read: () => store.getState().infiniteCanvas.glide.ease,
           change: (value) => {
             set((settings) => {
               settings.glide.ease = value as Settings["glide"]["ease"];
@@ -585,6 +611,7 @@ export function knobGroups(
             { label: "Linear", value: "linear" },
           ],
           applies: (values) => Number(values[glideMs.key]) > 0,
+          read: () => store.getState().infiniteCanvas.glide.interpolation,
           change: (value) => {
             set((settings) => {
               settings.glide.interpolation = value as GlideInterpolation;
@@ -607,6 +634,7 @@ export function knobGroups(
           max: 120,
           step: 4,
           unit: "px",
+          read: () => store.getState().infiniteCanvas.fit.padding,
           change: (value) => {
             set((settings) => {
               settings.fit.padding = value;
@@ -618,6 +646,7 @@ export function knobGroups(
           key: "fit.isCapped",
           label: "Stop zooming in at max",
           value: first.fit.isCapped,
+          read: () => store.getState().infiniteCanvas.fit.isCapped,
           change: (value) => {
             set((settings) => {
               settings.fit.isCapped = value;
@@ -634,6 +663,7 @@ export function knobGroups(
           step: 0.25,
           unit: "x",
           applies: (values) => values["fit.isCapped"] === true,
+          read: () => store.getState().infiniteCanvas.fit.most,
           change: (value) => {
             set((settings) => {
               settings.fit.most = value;
@@ -645,6 +675,7 @@ export function knobGroups(
           key: "fit.isFloored",
           label: "Stop zooming out at min",
           value: first.fit.isFloored,
+          read: () => store.getState().infiniteCanvas.fit.isFloored,
           change: (value) => {
             set((settings) => {
               settings.fit.isFloored = value;
@@ -661,6 +692,7 @@ export function knobGroups(
           step: 0.1,
           unit: "x",
           applies: (values) => values["fit.isFloored"] === true,
+          read: () => store.getState().infiniteCanvas.fit.least,
           change: (value) => {
             set((settings) => {
               settings.fit.least = value;
@@ -679,6 +711,7 @@ export function knobGroups(
           })),
           // A box is only ever too big to fit when the fit may not zoom out as far as it needs.
           applies: (values) => values["fit.isFloored"] === true,
+          read: () => store.getState().infiniteCanvas.fit.whenTooBig,
           change: (value) => {
             set((settings) => {
               settings.fit.whenTooBig = value as FitLocation;
