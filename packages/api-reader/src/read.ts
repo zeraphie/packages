@@ -76,8 +76,9 @@ export async function readApi(entry: string): Promise<ApiModel> {
 
 class Reader {
   private readonly checker: Checker;
-  // The entry point's folder, in the lower case TypeScript gives paths in: a type written under it
-  // is the package's own.
+  // The entry point's folder, in lower case: a type written under it is the package's own.
+  // TypeScript gives a path in lower case where the file system ignores case and as written where
+  // it does not, so both sides are lowered before they are compared.
   private readonly home: string;
 
   constructor(checker: Checker, home: string) {
@@ -158,7 +159,9 @@ class Reader {
     return (
       properties.length > 0 &&
       properties.every((property) =>
-        property.declarations.every((declaration) => declaration.path.startsWith(this.home))
+        property.declarations.every((declaration) =>
+          declaration.path.toLowerCase().startsWith(this.home)
+        )
       )
     );
   }
