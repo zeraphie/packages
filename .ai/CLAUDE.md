@@ -38,6 +38,17 @@ unprompted.**
   its start to `runExample` from z-packages-example-helper; the start
   returns what stops it: every listener, panel, attachment and root
   gone. It still runs alone from its own page.
+- **An example's settings live in its package's slice.** The slice
+  is written in `packages/<name>/example/shared/state/slices/`, holds
+  its settings under one field named for the package, and is tested.
+  An example gets its store from `exampleStore` in
+  z-packages-example-helper: the explorer's, which holds every
+  package's slice and is kept between visits, or one of its own when
+  run alone, kept nowhere. A new slice is added to
+  `src/state/store.ts`.
+- **The knob panel holds no value.** A value knob gives `read` and
+  `change`, both on the slice; the example calls `panel.read()` after
+  a change the panel did not make.
 - **Knobs come from the package's public options.** A value knob's key
   is the option's path, written as a string, such as `key:
   "turnAnimation.duration"`; the explorer links the knob and the
@@ -85,6 +96,10 @@ unprompted.**
 - `.ai/CATALOGUE.md`: what's shared, written by `bun run catalogue`
 - `tsconfig.base.json`: the compiler options every package extends
 - `tools/build-package.ts`: the bundle every package's `build` script runs, before `tsc` writes its types
+- `src/state/store.ts`: the explorer's store, a slice from each
+  package, kept in the browser; `src/state/kept.ts` reads it back
+- `packages/z-packages-example-helper/src/`: `runExample` and
+  `exampleStore`, what every example is run through
 - `src/content.config.ts`: the site's content, each package's docs pages
 - `packages/<name>/docs/`: a package's docs pages, Markdown
 - `.plan/`: local-only research, ADRs and plans (gitignored)

@@ -207,6 +207,15 @@ export default {
   ],
   table: [
     {
+      what: "a zustand store made by hand",
+      pattern: /createStore</u,
+      home: `${EXAMPLE_HELPER}/src/store.ts`,
+      instead: "exampleStore, which hands an example the page's store or one of its own",
+      excused: {
+        "src/state/store.ts": "the explorer's store is the one that is kept, so it adds persist",
+      },
+    },
+    {
       what: "a package's bundle built by hand",
       pattern: /Bun\.build\(/u,
       home: "tools/build-package.ts",
