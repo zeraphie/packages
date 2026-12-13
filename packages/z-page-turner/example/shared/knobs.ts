@@ -9,6 +9,7 @@
  */
 
 import type { ChoiceKnob, KnobGroup, NumberKnob } from "z-internal-knobs";
+import type { ExampleStore } from "z-packages-example-helper";
 import {
   PageTurner,
   type PageTurnerLayoutDetail,
@@ -16,12 +17,21 @@ import {
   type PageTurnerTurnDetail,
 } from "../../src/index.js";
 import { eventLine, pagesShown, viewShown } from "./shown.js";
+import type { PageTurnerSlice } from "./state/slices/page-turner.js";
 
 /** The events the panel's log hears on the book. */
 const HEARD = ["zpt-turn-start", "zpt-turn-end", "zpt-layout"] as const;
 
-/** The page turner's knobs for a turner and the book it is attached to, in the panel's groups. */
-export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
+/**
+ * The page turner's knobs for a turner and the book it is attached to, in the panel's groups. A
+ * knob that holds a value sets it in the store.
+ */
+export function knobGroups(
+  turner: PageTurner,
+  book: HTMLElement,
+  store: ExampleStore<PageTurnerSlice>
+): KnobGroup[] {
+  const { setPageTurner } = store.getState();
   const shape: ChoiceKnob<PageTurnerShape> = {
     kind: "choice",
     key: "turnAnimation.shape",
@@ -31,7 +41,7 @@ export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
       { label: "Arc", value: "arc" },
       { label: "Peel", value: "peel" },
     ],
-    change: (value) => turner.set("turnAnimation", { shape: value }),
+    change: (value) => setPageTurner({ shape: value }),
   };
   const time: NumberKnob = {
     kind: "number",
@@ -42,7 +52,7 @@ export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
     max: 4000,
     step: 20,
     unit: "ms",
-    change: (value) => turner.set("turnAnimation", { duration: value }),
+    change: (value) => setPageTurner({ duration: value }),
   };
   const fan: NumberKnob = {
     kind: "number",
@@ -52,7 +62,7 @@ export function knobGroups(turner: PageTurner, book: HTMLElement): KnobGroup[] {
     min: 0,
     max: 0.6,
     step: 0.02,
-    change: (value) => turner.set("turnAnimation", { fanGap: value }),
+    change: (value) => setPageTurner({ fanGap: value }),
   };
   return [
     {
