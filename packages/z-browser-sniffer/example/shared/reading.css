@@ -1,10 +1,16 @@
+/* The knob panel stands clear of the reading under it. Where the page offers the panel a home of
+ * its own, as the explorer does, its place here is empty and takes no room. */
+.knobs:not(:empty) {
+  margin-bottom: 16px;
+}
+
 /* What the sniffer read, as every example draws it: the browser, its name and version, and the names it matches. */
 
 .reading {
   display: grid;
   gap: 16px;
   max-width: 560px;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 20px;
   background: var(--example-card);
   border-radius: 8px;

@@ -24,6 +24,11 @@ a {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 20px;
+}
+
+/* The bench stands clear of the words above it; where they are shown elsewhere, as the explorer
+ * shows them, it starts at the top. */
+p + .bench {
   margin-top: 20px;
 }
 

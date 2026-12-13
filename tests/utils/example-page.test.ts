@@ -110,6 +110,19 @@ describe("reading an example page", () => {
     ).toThrow(Error);
   });
 
+  test("takes where what the page is made with lives, when it says", () => {
+    expect(readExamplePage(page("", ""), PLAIN).madeWithLink).toBeUndefined();
+    const head = '<meta content=" https://lit.dev " name="made-with-link">';
+    expect(readExamplePage(page(head, ""), PLAIN).madeWithLink).toBe("https://lit.dev");
+  });
+
+  test("refuses a made-with link that is not an https address", () => {
+    for (const link of ["", "lit.dev", "http://lit.dev", "javascript:alert(1)"]) {
+      const head = `<meta name="made-with-link" content="${link}" />`;
+      expect(() => readExamplePage(page(head, ""), PLAIN)).toThrow(Error);
+    }
+  });
+
   test("takes the height the page expects its example to take", () => {
     expect(readExamplePage(page("", ""), PLAIN).expectedHeight).toBe("668px");
     expect(

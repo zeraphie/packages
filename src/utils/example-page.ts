@@ -23,8 +23,10 @@ export interface ExamplePage {
   entries: string[];
   /** The framework the page names in its `<meta name="made-with">`, such as `Lit`. */
   madeWith: string;
-  /** The height the page's body takes once its example has started, from its `<meta name="expected-height">`, such as `668px`. */
+  /** The height the example's content takes once it has started, without the page's own padding, from its `<meta name="expected-height">`, such as `636px`. */
   expectedHeight: string;
+  /** Where what the page is made with lives, from its `<meta name="made-with-link">`, such as `https://lit.dev`; a plain page has none. */
+  madeWithLink?: string;
 }
 
 const BODY = /<body[^>]*>([\s\S]*)<\/body>/iu;
@@ -32,6 +34,7 @@ const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/giu;
 const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
 const MADE_WITH = /<meta\b[^>]*\bname="made-with"[^>]*>/iu;
 const EXPECTED_HEIGHT = /<meta\b[^>]*\bname="expected-height"[^>]*>/iu;
+const MADE_WITH_LINK = /<meta\b[^>]*\bname="made-with-link"[^>]*>/iu;
 // A length a page can be held at before its example draws: a number and an absolute or font unit.
 const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/u;
 // The heading a body opens on, and the paragraph right after it.
@@ -46,7 +49,8 @@ const TAG = /<[^>]*>/gu;
  *   `/packages/z-page-turner/example/plain/index.html`.
  * @throws {Error} When the page has no body, a script with no `src` or of another type than
  *   `module`, which the explorer could not run, no `<meta name="made-with">` naming its
- *   framework, or no `<meta name="expected-height">` giving its height as a length.
+ *   framework, no `<meta name="expected-height">` giving its height as a length, or a
+ *   `<meta name="made-with-link">` that is not an https address.
  */
 export function readExamplePage(html: string, path: string): ExamplePage {
   const body = BODY.exec(html)?.[1];
@@ -79,7 +83,14 @@ export function readExamplePage(html: string, path: string): ExamplePage {
   const expectedHeight = attributeOf(EXPECTED_HEIGHT.exec(html)?.[0] ?? "", "content")?.trim();
   if (expectedHeight === undefined || !LENGTH.test(expectedHeight)) {
     throw new Error(
-      `${path} does not say how tall its example is once started; give its head <meta name="expected-height" content="600px" />, the body's height with its padding, in px, rem or em (it has ${JSON.stringify(expectedHeight ?? "none")}).`
+      `${path} does not say how tall its example is once started; give its head <meta name="expected-height" content="600px" />, the height of its content without the page's padding, in px, rem or em (it has ${JSON.stringify(expectedHeight ?? "none")}).`
+    );
+  }
+
+  const madeWithLink = attributeOf(MADE_WITH_LINK.exec(html)?.[0] ?? "", "content")?.trim();
+  if (madeWithLink !== undefined && !/^https:\/\/\S+$/u.test(madeWithLink)) {
+    throw new Error(
+      `${path} gives a made-with link the explorer cannot follow; give its head <meta name="made-with-link" content="https://lit.dev" />, an https address (it has ${JSON.stringify(madeWithLink)}).`
     );
   }
 
@@ -93,6 +104,7 @@ export function readExamplePage(html: string, path: string): ExamplePage {
     entries,
     madeWith,
     expectedHeight,
+    ...(madeWithLink === undefined ? {} : { madeWithLink }),
   };
 }
 

@@ -29,6 +29,14 @@ p a {
   color: inherit;
 }
 
+/* The example stands clear of the words above it, whatever holds it: an element of the page, or
+ * a custom element. Where the words are shown elsewhere, as the explorer shows them, it starts
+ * at the top. */
+body > p + * {
+  display: block;
+  margin-top: 16px;
+}
+
 /* The password alone, with "?bare" on the address: the page's own heading and words step aside. */
 body[data-bare] > :is(h1, p) {
   display: none;

@@ -16,6 +16,7 @@ import { getCollection } from "astro:content";
 
 import ColouredCode from "../../../atoms/ColouredCode.astro";
 import PageTitle from "../../../atoms/PageTitle.astro";
+import DependsOn from "../../../molecules/DependsOn.astro";
 import DocsContents from "../../../components/DocsContents.astro";
 import Layout from "../../../components/Layout.astro";
 import ApiEntry from "../../../molecules/ApiEntry.astro";
@@ -62,6 +63,7 @@ const { name, page, knobs } = Astro.props;
   <div class="docs-page">
   <main class="docs">
     <PageTitle>{page.label}</PageTitle>
+    <DependsOn folder={Astro.params.folder ?? ""} />
     {
       page.pieces.map((piece) => {
         if (piece.kind === "markdown") {

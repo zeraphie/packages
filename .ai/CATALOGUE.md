@@ -467,6 +467,9 @@ here first, then search the source, then write.
 **src/utils/base-url.ts** (src/components, src/molecules, src/pages)
 - `BASE_URL`: The site's base path without its trailing slash, for links built as `${BASE_URL}/path/`.
 
+**src/utils/dependency.ts** (src/molecules)
+- `packageDependencies()`: What a package needs once it is installed, from its manifest: its dependencies, then its peer dependencies, each in the manifest's order.
+
 **src/utils/docs/blocks.ts** (src/molecules)
 - `TableBlock`: An object type's table.
 - `BlockThrow`: What a member or function throws: the error's type where the tag names one, and when.
@@ -530,10 +533,11 @@ here first, then search the source, then write.
 - `scopedToPreview()`: An example's stylesheet scoped to the element that holds it, its rules for the page on that element.
 - `stoppingAtPreview()`: A stylesheet for the whole site that stops at the preview, so an example shows without it.
 
-**src/utils/repo.ts** (src/components, src/pages)
+**src/utils/repo.ts** (src/components, src/molecules, src/pages)
 - `EXAMPLE_PAGES`: Each example's `index.html`, as text, by its path from the repo root.
 - `EXAMPLE_SCRIPTS`: Each example's scripts, its shared ones too, as text, by its path from the repo root.
 - `examplePagePath()`: The path of an example's `index.html` from the repo root, as EXAMPLE_PAGES holds it.
+- `manifestOf()`: A package's manifest, its package.json as read, by the package's folder.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
 
 **src/utils/sidebar-tree.ts** (src/components, src/pages)

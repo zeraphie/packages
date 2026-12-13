@@ -1,0 +1,64 @@
+---
+/**
+ * What a published package needs once it is installed, as a note under a page's description:
+ * each dependency its manifest names, with the range asked for and a link to it on npm. A
+ * package that needs nothing, or is kept inside the repo, shows nothing.
+ */
+import { packageDependencies } from "../utils/dependency.js";
+import { manifestOf } from "../utils/repo.js";
+
+interface Props {
+  /** The package's folder under `packages/`. */
+  folder: string;
+}
+
+const dependencies = packageDependencies(manifestOf(Astro.props.folder));
+---
+
+{
+  dependencies.length > 0 && (
+    <hp-banner class="depends-on" tone="neutral" label="Depends on">
+      <ul>
+        {dependencies.map(({ name, range, isPeer }) => (
+          <li>
+            <a
+              href={`https://www.npmjs.com/package/${name}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {name}
+            </a>
+            <code>{range}</code>
+            {isPeer && <span class="peer">Peer</span>}
+          </li>
+        ))}
+      </ul>
+      [prose: what the package needs these for]
+    </hp-banner>
+  )
+}
+
+<style>
+  .depends-on ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0 0 4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .depends-on code {
+    margin-left: 6px;
+    font-family: var(--hp-typo-mono-sm-font-family);
+  }
+
+  .peer {
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+</style>

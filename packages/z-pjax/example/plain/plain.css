@@ -23,6 +23,11 @@ a {
   margin: 16px 0;
 }
 
+/* Where the page offers the panel a home of its own, as the explorer does, its place here stays empty. */
+.knobs:empty {
+  display: none;
+}
+
 .frame {
   max-width: 640px;
   padding: 20px 24px;

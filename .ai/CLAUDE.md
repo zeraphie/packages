@@ -26,9 +26,11 @@ unprompted.**
 ## Examples and the explorer
 
 - **An example's page is its own index.html.** It opens on an h1 and
-  a p, says what it is made with in `<meta name="made-with">` and its
-  body's height once started in `<meta name="expected-height">`; the
-  explorer shows it as it is, with no second copy.
+  a p, says what it is made with in `<meta name="made-with">` and the
+  height of its content once started, without the page's padding, in
+  `<meta name="expected-height">`; the explorer shows it as it is,
+  with no second copy. A page made with something other than plain
+  markup gives its site in `<meta name="made-with-link">`.
 - **An example sets its own type and colour on its body.** The
   explorer's preview resets nothing it inherits.
 - **An example knows nothing of the explorer.** No Astro event names

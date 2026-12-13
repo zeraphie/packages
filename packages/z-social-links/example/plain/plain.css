@@ -23,7 +23,13 @@ p a {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 24px 0 16px;
+  margin: 0 0 16px;
+}
+
+/* The links stand clear of the words above them; where those are shown elsewhere, as the explorer
+ * shows them, the links start at the top. */
+p + .share {
+  margin-top: 24px;
 }
 
 /* The icons come at the size they were drawn; each is held to the button. */

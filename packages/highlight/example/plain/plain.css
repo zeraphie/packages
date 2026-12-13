@@ -20,7 +20,16 @@ a {
 }
 
 .bench {
-  margin-top: 20px;
+}
+
+/* The bench stands clear of the words above it; where they are shown elsewhere, as the explorer
+ * shows them, it starts at the top. */
+p + .bench {
+  margin-top: 40px;
+}
+
+.bench h2:first-child {
+  margin-top: 0;
 }
 
 .bench h2 {

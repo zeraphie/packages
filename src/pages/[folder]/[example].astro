@@ -18,6 +18,7 @@ import ColouredCode from "../../atoms/ColouredCode.astro";
 import "../../atoms/small-label.css";
 import HexShape from "../../atoms/HexShape.astro";
 import PageTitle from "../../atoms/PageTitle.astro";
+import DependsOn from "../../molecules/DependsOn.astro";
 import Layout from "../../components/Layout.astro";
 import { BASE_URL } from "../../utils/base-url.js";
 import { docPagesOfSite } from "../../utils/docs/collection.js";
@@ -94,12 +95,28 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
       </div>
       <p class="made-with">
         <span class="small-label">Made with</span>
-        <span class="made-with-hex">
-          <HexShape stroke={5} />
-          <span class="made-with-name">{page.madeWith}</span>
-        </span>
+        {
+          page.madeWithLink === undefined ? (
+            <span class="made-with-hex">
+              <HexShape stroke={5} />
+              <span class="made-with-name">{page.madeWith}</span>
+            </span>
+          ) : (
+            <a
+              class="made-with-hex"
+              href={page.madeWithLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${page.madeWith}, at ${new URL(page.madeWithLink).host}`}
+            >
+              <HexShape stroke={5} />
+              <span class="made-with-name">{page.madeWith}</span>
+            </a>
+          )
+        }
       </p>
     </div>
+    <DependsOn folder={folder} />
     <div class="bench">
     <section class="stage" aria-label="The example">
       <hp-demo caption={page.title}>
@@ -180,6 +197,23 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
     --hex-stroke: var(--hp-secondary);
   }
 
+  /* The mark as a link to what the example is made with: it lifts to the brighter tone under
+   * the pointer and the keyboard's focus. */
+  a.made-with-hex {
+    text-decoration: none;
+    outline: none;
+  }
+
+  a.made-with-hex:hover,
+  a.made-with-hex:focus-visible {
+    --hex-fill: var(--hp-secondary);
+  }
+
+  a.made-with-hex:hover .made-with-name,
+  a.made-with-hex:focus-visible .made-with-name {
+    color: var(--hp-on-secondary);
+  }
+
   .made-with-hex :global(.hex-shape) {
     position: absolute;
     inset: 0;
@@ -256,8 +290,12 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 
   /* hp-demo lays its preview out as a row; the example takes the whole of it. */
   /* The example's body. It holds the height the example expects from the first paint, so the page
-   * does not jump once the example draws; what is shorter sits in its middle. */
+   * does not jump once the example draws; what is shorter sits in its middle. hp-demo's preview
+   * is padded and has a ground of its own, so the padding and ground an example gives its page,
+   * for when it is shown alone, are left off here. */
   .example {
+    padding: 0;
+    background: none;
     flex: 1 1 100%;
     min-width: 0;
     box-sizing: border-box;

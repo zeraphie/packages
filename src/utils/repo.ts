@@ -38,6 +38,11 @@ const INDEX_PAGES = import.meta.glob<string>("/packages/*/example/index.html", {
   import: "default",
 });
 
+/** A package's manifest, its package.json as read, by the package's folder. */
+export function manifestOf(folder: string): unknown {
+  return MANIFESTS[`/packages/${folder}/package.json`];
+}
+
 /** The repo's packages, each with its examples, in the order the explorer shows them. */
 export const PACKAGES = findPackages(
   MANIFESTS,
