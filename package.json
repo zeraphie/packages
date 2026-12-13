@@ -26,13 +26,15 @@
     "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
     "@types/bun": "^1.4.5",
     "astro": "7.4.14",
+    "immer": "^11.2.14",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "typescript": "7.1.1-rc",
     "z-astro-helpers": "workspace:*",
     "z-infinite-canvas": "workspace:*",
     "z-internal-api-reader": "workspace:*",
-    "z-internal-highlight": "workspace:*"
+    "z-internal-highlight": "workspace:*",
+    "zustand": "^5.1.0"
   },
   "trustedDependencies": [
     "@hexpunk/core"

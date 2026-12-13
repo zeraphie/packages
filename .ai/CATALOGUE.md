@@ -11,12 +11,6 @@ here first, then search the source, then write.
 **src/content.config.ts**
 - Also: `collections`
 
-## packages/api-reader
-
-**packages/api-reader/example/shared/state/slices/api-reader.ts** (src/state)
-- `ApiReaderSlice`: The reader example's slice of example state: the tags kept, and how one is kept or taken out.
-- `createApiReaderSlice`: Makes the reader example's slice, starting with every kind of tag kept.
-
 ## packages/api-reader/src
 
 **packages/api-reader/src/events.ts** (packages/api-reader)

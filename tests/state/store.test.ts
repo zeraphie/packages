@@ -8,6 +8,7 @@ import { createExampleStore } from "../../packages/z-packages-example-helper/src
 import { createPageTurnerSlice } from "../../packages/z-page-turner/example/shared/state/slices/page-turner.js";
 import { createPasswordGenSlice } from "../../packages/z-password-gen/example/shared/state/slices/password-gen.js";
 import { createExplorerStore } from "../../src/state/store.js";
+import { memoryStorage } from "./memory-storage.js";
 
 /** The names each package's slice holds when it is a store of its own. */
 const ALONE = [
@@ -21,7 +22,7 @@ const ALONE = [
 
 describe("the explorer's store", () => {
   test("holds every package's slice, each as it starts alone", () => {
-    const state = createExplorerStore().getState();
+    const state = createExplorerStore(memoryStorage()).getState();
     expect(Object.keys(state).toSorted()).toEqual(ALONE.flat().toSorted());
     expect(state.pageTurner).toEqual(
       createExampleStore(createPageTurnerSlice).getState().pageTurner
@@ -34,7 +35,7 @@ describe("the explorer's store", () => {
   });
 
   test("changes one package's slice through its own action, and no other's", () => {
-    const store = createExplorerStore();
+    const store = createExplorerStore(memoryStorage());
     const before = store.getState();
     before.setPageTurner({ duration: 1200 });
     before.setInfiniteCanvas((settings) => {
@@ -48,7 +49,7 @@ describe("the explorer's store", () => {
   });
 
   test("tells a subscriber of one package's slice only when that slice changes", () => {
-    const store = createExplorerStore();
+    const store = createExplorerStore(memoryStorage());
     let heard = 0;
     store.subscribe(
       (state) => state.passwordGen,
