@@ -9,11 +9,21 @@
  */
 
 import type { ChoiceKnob, KnobGroup, NumberKnob } from "z-internal-knobs";
+import type { ExampleStore } from "z-packages-example-helper";
 import { PasswordGen } from "../../src/index.js";
+import type { PasswordGenSlice } from "./state/slices/password-gen.js";
 import { strengthOf } from "./strength.js";
 
-/** The generator's knobs, in the panel's groups; `show` draws a new password where it is seen. */
-export function knobGroups(generator: PasswordGen, show: () => void): KnobGroup[] {
+/**
+ * The generator's knobs, in the panel's groups; `show` draws a new password where it is seen. A
+ * knob that holds a value sets it in the store.
+ */
+export function knobGroups(
+  generator: PasswordGen,
+  show: () => void,
+  store: ExampleStore<PasswordGenSlice>
+): KnobGroup[] {
+  const { setPasswordGen } = store.getState();
   const length: NumberKnob = {
     kind: "number",
     key: "length",
@@ -22,10 +32,7 @@ export function knobGroups(generator: PasswordGen, show: () => void): KnobGroup[
     min: PasswordGen.minimum_length,
     max: 64,
     step: 1,
-    change: (value) => {
-      generator.setLength(value);
-      show();
-    },
+    change: (value) => setPasswordGen({ length: value }),
   };
   const sets: ChoiceKnob<string> = {
     kind: "choice",
@@ -39,10 +46,7 @@ export function knobGroups(generator: PasswordGen, show: () => void): KnobGroup[
       { label: "n", value: "n" },
       { label: "lunsw", value: "lunsw" },
     ],
-    change: (value) => {
-      generator.generateKeyspace(value);
-      show();
-    },
+    change: (value) => setPasswordGen({ sets: value }),
   };
   return [
     {
