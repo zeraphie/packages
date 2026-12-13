@@ -27,6 +27,7 @@
         "vite": "^8.4.1",
         "z-internal-highlight": "workspace:*",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
       "peerDependencies": {
         "typescript": "7.1.1-rc",
@@ -42,11 +43,15 @@
         "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
     "packages/knobs": {
       "name": "z-internal-knobs",
       "version": "0.0.0",
+      "dependencies": {
+        "z-packages-example-helper": "workspace:*",
+      },
       "devDependencies": {
         "vite": "^8.4.1",
       },
@@ -69,6 +74,7 @@
         "react-dom": "^19.3.1",
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
     "packages/z-infinite-canvas": {
@@ -83,7 +89,12 @@
         "react-dom": "^19.3.1",
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
+    },
+    "packages/z-packages-example-helper": {
+      "name": "z-packages-example-helper",
+      "version": "0.0.0",
     },
     "packages/z-page-turner": {
       "name": "z-page-turner",
@@ -97,6 +108,7 @@
         "vite": "^8.4.1",
         "z-internal-api-reader": "workspace:*",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
     "packages/z-password-gen": {
@@ -110,6 +122,7 @@
         "react-dom": "^19.3.1",
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
     "packages/z-pjax": {
@@ -118,6 +131,7 @@
       "devDependencies": {
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
     "packages/z-social-links": {
@@ -126,6 +140,7 @@
       "devDependencies": {
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
+        "z-packages-example-helper": "workspace:*",
       },
     },
   },
@@ -896,6 +911,8 @@
     "z-internal-highlight": ["z-internal-highlight@workspace:packages/highlight"],
 
     "z-internal-knobs": ["z-internal-knobs@workspace:packages/knobs"],
+
+    "z-packages-example-helper": ["z-packages-example-helper@workspace:packages/z-packages-example-helper"],
 
     "z-page-turner": ["z-page-turner@workspace:packages/z-page-turner"],
 

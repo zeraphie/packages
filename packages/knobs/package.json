@@ -13,6 +13,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test"
   },
+  "dependencies": {
+    "z-packages-example-helper": "workspace:*"
+  },
   "devDependencies": {
     "vite": "^8.4.1"
   }

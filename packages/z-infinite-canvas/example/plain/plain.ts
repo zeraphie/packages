@@ -6,7 +6,7 @@
  * with the knob panel above it; stopping takes both away.
  */
 
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 import { depthScene, flatScene } from "../shared/scene.js";

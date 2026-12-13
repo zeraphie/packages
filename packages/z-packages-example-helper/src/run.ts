@@ -18,7 +18,7 @@ export type ExampleStart = () => () => void;
 export type ExampleHost = (start: ExampleStart) => void;
 
 // Kept on the global under a shared symbol, so a host and an example built apart still meet.
-const HOST = Symbol.for("z-internal-knobs:example-host");
+const HOST = Symbol.for("z-packages-example-helper:example-host");
 
 interface WithHost {
   [HOST]?: ExampleHost;

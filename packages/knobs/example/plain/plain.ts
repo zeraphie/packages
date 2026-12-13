@@ -8,7 +8,8 @@
  * Stopping the example takes the panel away.
  */
 
-import { runExample } from "../../src/index.js";
+import { runExample } from "z-packages-example-helper";
+
 // #region snippet
 import { KnobPanel, type ActionKnob, type KnobGroup } from "../../src/index.js";
 

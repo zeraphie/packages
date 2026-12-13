@@ -6,7 +6,7 @@
  * panel would be: a short notice with the error's own words.
  */
 
-import { KNOB_HOME, make } from "./dom.js";
+import { KNOB_HOME } from "./home.js";
 
 const NOTICE_CSS = `
   .failed {
@@ -36,16 +36,19 @@ export function failureText(error: unknown): string {
  * @returns What takes the notice away.
  */
 export function showFailure(error: unknown): () => void {
-  const element = make("div", "", { "data-knobs-failed": true, role: "alert" });
-  element
-    .attachShadow({ mode: "open" })
-    .append(
-      make("style", "", {}, [NOTICE_CSS]),
-      make("p", "failed", {}, [
-        make("strong", "", {}, ["The example did not start"]),
-        make("code", "", {}, [failureText(error)]),
-      ])
-    );
+  const element = document.createElement("div");
+  element.setAttribute("data-knobs-failed", "");
+  element.setAttribute("role", "alert");
+  const style = document.createElement("style");
+  style.textContent = NOTICE_CSS;
+  const title = document.createElement("strong");
+  title.textContent = "The example did not start";
+  const words = document.createElement("code");
+  words.textContent = failureText(error);
+  const notice = document.createElement("p");
+  notice.className = "failed";
+  notice.append(title, words);
+  element.attachShadow({ mode: "open" }).append(style, notice);
   (document.querySelector(`[${KNOB_HOME}]`) ?? document.body).append(element);
   return () => element.remove();
 }

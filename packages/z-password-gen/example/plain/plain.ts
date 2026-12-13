@@ -6,7 +6,7 @@
  * Stopping takes the panel and the password away.
  */
 
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 import { startDemo } from "../shared/demo.js";
 import { markBare } from "../shared/knobs.js";
 // #region snippet

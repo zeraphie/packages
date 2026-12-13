@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { failureText } from "../src/failure.js";
 import { guarded, offerExampleHost, runExample, type ExampleStart } from "../src/run.js";
 
-const HOST = Symbol.for("z-internal-knobs:example-host");
+const HOST = Symbol.for("z-packages-example-helper:example-host");
 
 afterEach(() => {
   delete (globalThis as Record<symbol, unknown>)[HOST];

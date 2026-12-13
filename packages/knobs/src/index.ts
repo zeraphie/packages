@@ -6,9 +6,7 @@
  * package, and goes where the example puts it or into the page's knob home.
  */
 
-export { KNOB_HOME } from "./dom.js";
 export { KnobPanel, type KnobPanelConfig } from "./panel.js";
-export { offerExampleHost, runExample, type ExampleHost, type ExampleStart } from "./run.js";
 export type {
   ActionKnob,
   ChoiceKnob,

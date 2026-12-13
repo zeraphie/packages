@@ -35,9 +35,9 @@ unprompted.**
   explorer's preview resets nothing it inherits.
 - **An example knows nothing of the explorer.** No Astro event names
   and no explorer imports under `packages/*/example`. An entry hands
-  its start to `runExample` from z-internal-knobs; the start returns
-  what stops it: every listener, panel, attachment and root gone. It
-  still runs alone from its own page.
+  its start to `runExample` from z-packages-example-helper; the start
+  returns what stops it: every listener, panel, attachment and root
+  gone. It still runs alone from its own page.
 - **Knobs come from the package's public options.** A value knob's key
   is the option's path, written as a string, such as `key:
   "turnAnimation.duration"`; the explorer links the knob and the
@@ -65,6 +65,8 @@ unprompted.**
   `package.json`, `LICENSE` and `mise.toml`.
 - `packages/api-reader/` and `packages/knobs/`: internal packages, not
   published. The same folders, an `example/` too, but no `LICENSE`.
+- `packages/z-packages-example-helper/`: internal too; what every
+  example is run through. It draws no example of its own.
 - `src/`: the explorer, the Astro site that shows every package's
   examples and docs.
 - `tools/`: scripts that run across the whole repo, the reuse check

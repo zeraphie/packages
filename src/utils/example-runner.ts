@@ -8,8 +8,8 @@
  * shows, and stops them before the page goes.
  */
 
-// The knobs package is not a dependency of the site, which takes its file from the repo.
-import type { ExampleStart } from "../../packages/knobs/src/run.js";
+// The example helper is not a dependency of the site, which takes its file from the repo.
+import type { ExampleStart } from "../../packages/z-packages-example-helper/src/run.js";
 
 /** Loads an example's entry script, given its path. */
 export type LoadEntry = (entry: string) => Promise<unknown>;

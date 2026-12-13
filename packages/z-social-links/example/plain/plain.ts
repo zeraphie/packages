@@ -6,7 +6,7 @@
  * Under them, where each link goes. Stopping takes the links away.
  */
 
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 // #region snippet
 import SocialLinks from "../../src/index.js";
 

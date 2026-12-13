@@ -10,6 +10,7 @@ const SOCIAL_LINKS = "packages/z-social-links";
 const ASTRO_HELPERS = "packages/z-astro-helpers";
 const HIGHLIGHT = "packages/highlight";
 const INFINITE_CANVAS = "packages/z-infinite-canvas";
+const EXAMPLE_HELPER = "packages/z-packages-example-helper";
 
 /** What the reuse check reads: every package's source, the explorer's, the shared pieces, and the import rules. */
 export default {
@@ -33,6 +34,7 @@ export default {
       `${ASTRO_HELPERS}/src`,
       `${HIGHLIGHT}/src`,
       `${INFINITE_CANVAS}/src`,
+      `${EXAMPLE_HELPER}/src`,
     ],
   },
   // Every package stands alone: what one takes from another it imports by the package's name.
@@ -49,6 +51,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -63,6 +66,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -77,6 +81,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -91,6 +96,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -105,6 +111,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -119,6 +126,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -133,6 +141,7 @@ export default {
         ASTRO_HELPERS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -147,6 +156,7 @@ export default {
         SOCIAL_LINKS,
         HIGHLIGHT,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -161,6 +171,7 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         INFINITE_CANVAS,
+        EXAMPLE_HELPER,
       ],
     },
     {
@@ -175,6 +186,22 @@ export default {
         SOCIAL_LINKS,
         ASTRO_HELPERS,
         HIGHLIGHT,
+        EXAMPLE_HELPER,
+      ],
+    },
+    {
+      from: EXAMPLE_HELPER,
+      mayNotTake: [
+        PAGE_TURNER,
+        KNOBS,
+        API_READER,
+        PASSWORD_GEN,
+        BROWSER_SNIFFER,
+        PJAX,
+        SOCIAL_LINKS,
+        ASTRO_HELPERS,
+        HIGHLIGHT,
+        INFINITE_CANVAS,
       ],
     },
   ],

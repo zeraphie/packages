@@ -9,8 +9,9 @@
  */
 
 import { shownGroups } from "./applies.js";
-import { chevron, KNOB_HOME, make } from "./dom.js";
-import { showFailure } from "./failure.js";
+import { KNOB_HOME, showFailure } from "z-packages-example-helper";
+
+import { chevron, make } from "./dom.js";
 import {
   checkGroups,
   holdsValue,

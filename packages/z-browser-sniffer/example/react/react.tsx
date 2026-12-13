@@ -8,7 +8,7 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 import { SniffReading } from "./SniffReading.js";
 
 runExample(() => {

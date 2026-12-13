@@ -11,7 +11,8 @@
 
 import { HpCode } from "@hexpunk/core";
 import { colouredBlock, themedLines } from "z-internal-highlight";
-import { KnobPanel, runExample, type KnobGroup } from "z-internal-knobs";
+import { KnobPanel, type KnobGroup } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 
 import type { ApiModel } from "../../src/model.js";
 import snapshot from "./lamp.json";

@@ -63,13 +63,8 @@ here first, then search the source, then write.
 - `shownGroups()`: What a panel shows of its groups for the values held now: each group, knob and button that has something to do.
 
 **packages/knobs/src/dom.ts**
-- `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
 - `make()`: Makes an element with a class, attributes and children: the one shape every part of the panel is built from.
 - `chevron()`: A chevron drawn as a line, at a size and stroke; the panel turns it with CSS.
-
-**packages/knobs/src/failure.ts** (packages/knobs)
-- `failureText()`: What went wrong, in the error's own words: an error's message, or anything else as text.
-- `showFailure()`: Says on the page that an example did not start, in the page's knob home if it has one, or else at the end of the page.
 
 **packages/knobs/src/knob.ts** (packages/knobs)
 - `KnobValue`: A value a knob holds and the panel keeps.
@@ -112,14 +107,6 @@ here first, then search the source, then write.
 - `drawReadouts()`: Readouts side by side in one list, each one's own two elements, and how to read them again.
 - `LogRow`: A drawn log: its element, how many lines it holds, and how to stop it listening.
 - `drawLog()`: A log of the events heard on the example, newest first, with Clear.
-
-**packages/knobs/src/run.ts** (packages/knobs, src/utils)
-- `ExampleStart`: What sets an example going, returning what stops it: every listener, panel and attachment gone.
-- `ExampleHost`: What a page that runs examples offers them: it is handed each example's start, to call itself.
-- `FailureReport`: What is told of a start that threw: it says so somewhere, and returns what takes that away.
-- `guarded()`: A start that cannot throw: when the start does, the error is reported in its place, and what the report returns stands in for the example's stop.
-- `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
-- `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
 
 **packages/knobs/src/store.ts** (packages/knobs)
 - `KnobValues`: The values a package's knobs hold, by each knob's key.
@@ -320,6 +307,23 @@ here first, then search the source, then write.
 - `wheelDeltaToPixels()`: A scroll's delta in pixels, whatever it was reported in.
 - `wheelZoomFactor()`: The zoom a scroll of so many pixels asks for: scrolling up, or pinching out, zooms in.
 - `wheelIntent()`: What a scroll asks of a camera, by the mode.
+
+## packages/z-packages-example-helper/src
+
+**packages/z-packages-example-helper/src/failure.ts** (packages/z-packages-example-helper)
+- `failureText()`: What went wrong, in the error's own words: an error's message, or anything else as text.
+- `showFailure()`: Says on the page that an example did not start, in the page's knob home if it has one, or else at the end of the page.
+
+**packages/z-packages-example-helper/src/home.ts**
+- `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
+
+**packages/z-packages-example-helper/src/run.ts** (packages/z-packages-example-helper, src/utils)
+- `ExampleStart`: What sets an example going, returning what stops it: every listener, panel and attachment gone.
+- `ExampleHost`: What a page that runs examples offers them: it is handed each example's start, to call itself.
+- `FailureReport`: What is told of a start that threw: it says so somewhere, and returns what takes that away.
+- `guarded()`: A start that cannot throw: when the start does, the error is reported in its place, and what the report returns stands in for the example's stop.
+- `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
+- `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
 
 ## packages/z-page-turner/src
 

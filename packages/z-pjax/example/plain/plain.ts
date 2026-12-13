@@ -11,7 +11,8 @@
  * links, gives the window its onload back and takes the panel away.
  */
 
-import { KnobPanel, runExample, type KnobGroup } from "z-internal-knobs";
+import { KnobPanel, type KnobGroup } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 import one from "./pages/one.html?url";
 import three from "./pages/three.html?url";
 import two from "./pages/two.html?url";

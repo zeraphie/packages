@@ -18,7 +18,8 @@
     "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
     "vite": "^8.4.1",
     "z-internal-highlight": "workspace:*",
-    "z-internal-knobs": "workspace:*"
+    "z-internal-knobs": "workspace:*",
+    "z-packages-example-helper": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "7.1.1-rc"

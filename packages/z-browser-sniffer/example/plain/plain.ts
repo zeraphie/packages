@@ -5,7 +5,7 @@
  * knob picks is written into the page each time the pick changes.
  */
 
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 import { startDemo } from "../shared/demo.js";
 import { readingOf } from "../shared/reading.js";
 // #region snippet

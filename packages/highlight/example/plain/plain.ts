@@ -8,7 +8,7 @@
  */
 
 import { HpCode } from "@hexpunk/core";
-import { runExample } from "z-internal-knobs";
+import { runExample } from "z-packages-example-helper";
 
 // #region snippet
 import { colouredBlock, colouredCode, themedLines, type CodeLanguage } from "../../src/index.js";

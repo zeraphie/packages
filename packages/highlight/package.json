@@ -19,6 +19,7 @@
   "devDependencies": {
     "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
     "vite": "^8.4.1",
-    "z-internal-knobs": "workspace:*"
+    "z-internal-knobs": "workspace:*",
+    "z-packages-example-helper": "workspace:*"
   }
 }

@@ -18,23 +18,3 @@ order: 1
 ## KnobStorage
 
 <!-- api doc KnobStorage -->
-
-## KNOB_HOME
-
-<!-- api doc KNOB_HOME -->
-
-## runExample
-
-<!-- api doc runExample -->
-
-## offerExampleHost
-
-<!-- api doc offerExampleHost -->
-
-## ExampleStart
-
-<!-- api doc ExampleStart -->
-
-## ExampleHost
-
-<!-- api doc ExampleHost -->
