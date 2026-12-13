@@ -443,7 +443,7 @@ const { id, tree } = Astro.props;
     width: 260px;
     height: 100%;
     overflow-y: auto;
-    padding: var(--site-bar) var(--hp-sm) var(--hp-md) var(--hp-md);
+    padding: var(--site-bar) var(--hp-sm) calc(var(--site-foot) + var(--hp-md)) var(--hp-md);
     border-right: 1px solid var(--hp-outline-faint);
     border-bottom: none;
   }

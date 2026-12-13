@@ -63,7 +63,10 @@ const groups: HomeGroup[] = shown.map((group) => ({
     sections: sections.map(({ kind, links }) => ({ kind, pages: links.length })),
   })),
 }));
-const drawing = homeDrawing(groups, startingPicks(groups));
+const starting = startingPicks(groups);
+const drawing = homeDrawing(groups, starting);
+// The package the page starts on, for the footer.
+const firstInHand = shown[starting.group]?.packages[starting.package ?? -1]?.found;
 const drawnByKey = new Map(drawing.hexes.map((hex) => [hex.key, hex]));
 
 /** A hex's attributes as the page starts: its level and place for the script, and where it sits if it is on show. */
@@ -119,7 +122,15 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
 );
 ---
 
-<Layout title="Packages" isSidebarOver>
+<Layout title="Packages" isSidebarOver inHand={firstInHand}>
+  <Fragment slot="foot-actions">
+    <button type="button" class="foot-open" data-foot-open>Open</button>
+    <ul class="foot-keys" aria-label="Keys">
+      <li><kbd>&larr; &rarr;</kbd> Level</li>
+      <li><kbd>&uarr; &darr;</kbd> Move</li>
+      <li><kbd>Esc</kbd> Back</li>
+    </ul>
+  </Fragment>
   <ol slot="crumbs">
     {
       // The picked path, a step for each level, in words only: on this page no step goes anywhere.
@@ -140,7 +151,22 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
       })
     }
   </ol>
-  <main class="home" data-home data-groups={JSON.stringify(groups)}>
+  <main
+    class="home"
+    data-home
+    data-groups={JSON.stringify(groups)}
+    data-packages={JSON.stringify(
+      shown.map((group) =>
+        group.packages.map(({ found }) => ({
+          title: found.title,
+          name: found.name,
+          version: found.version ?? "",
+          tagline: found.tagline,
+          isPrivate: found.isPrivate,
+        }))
+      )
+    )}
+  >
     <h1>Packages</h1>
     <div class="world" data-world>
     <ul>
@@ -314,6 +340,17 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     const hexes = [...home.querySelectorAll<HTMLElement>("[data-key]")];
     const crumbs = [...document.querySelectorAll<HTMLElement>("[data-crumbs] [data-crumb]")];
     const sidebar = document.getElementById("package-sidebar");
+    // The footer's parts, and what each package gives them, by its group and its place in it.
+    const footParts = new Map(
+      [...document.querySelectorAll<HTMLElement>("[data-foot] [data-foot-part]")].map((part) => [
+        part.dataset["footPart"],
+        part,
+      ])
+    );
+    const footPackages = JSON.parse(home.dataset["packages"] ?? "[]") as Record<
+      string,
+      string | boolean
+    >[][];
     const middle = homeMiddle(HOME_RADIUS);
     let picks = startingPicks(groups);
     let wheels = wheelsAt(picks);
@@ -368,6 +405,15 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
       for (const tether of tethers) {
         if (!placed.has(tether)) {
           tether.place(undefined, middle);
+        }
+      }
+      // The footer is for the picked package.
+      const inHand = footPackages[picks.group]?.[picks.package ?? -1];
+      for (const [name, part] of footParts) {
+        if (name === "internal") {
+          part.hidden = inHand?.["isPrivate"] !== true;
+        } else {
+          part.textContent = String(inHand?.[name ?? ""] ?? "");
         }
       }
       // The header's breadcrumbs read the picked path, a step for each level that has a pick.
@@ -458,6 +504,10 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
       },
       { signal, passive: false }
     );
+    // The footer's Open goes to the picked page, as Enter does.
+    document
+      .querySelector("[data-foot-open]")
+      ?.addEventListener("click", () => elementAt("page")?.click(), { signal });
     home.addEventListener(
       "focusin",
       (event) => {
@@ -529,11 +579,11 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     transform-origin: 0 0;
   }
 
-  /* The zoom buttons sit at the page's bottom right, clear of the levels. */
+  /* The zoom buttons sit at the page's bottom right, over the footer and clear of the levels. */
   .zoom {
     position: absolute;
     right: 20px;
-    bottom: 20px;
+    bottom: calc(var(--site-foot) + 12px);
   }
 
   /* The page's heading, for a screen reader: the site's Packages button already says it on screen. */
@@ -559,6 +609,48 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     left: 0;
     margin: calc(-0.866 * var(--flat-hex-radius)) 0 0 calc(-1 * var(--flat-hex-radius));
     translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+  }
+
+  /* The home page's own controls in the footer: Open, and the keys. */
+  :global(.foot-open) {
+    padding: 8px 14px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px var(--hp-secondary);
+    color: var(--hp-secondary);
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  :global(ul.foot-keys) {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.foot-keys li) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :global(.foot-keys kbd) {
+    padding: 5px 9px;
+    box-shadow: inset 0 0 0 1px var(--hp-outline-variant);
+    font: inherit;
+  }
+
+  @media (max-width: 1000px) {
+    :global(ul.foot-keys) {
+      display: none;
+    }
   }
 
   /* The tethers lie over the hexes, each counted from the same middle. */

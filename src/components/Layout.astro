@@ -24,20 +24,25 @@ import { pageCrumbs } from "../utils/breadcrumbs.js";
 import { docPagesOfSite } from "../utils/docs/collection.js";
 import { docLinks } from "../utils/docs/links.js";
 import { exampleLinks } from "../utils/example-links.js";
+import { neighbours } from "../utils/page-order.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
+import type { FoundPackage } from "../utils/packages.js";
 import { PACKAGES } from "../utils/repo.js";
 import { DOCS, EXAMPLES, INTERNAL, sidebarTree } from "../utils/sidebar-tree.js";
 import Sidebar from "./Sidebar.astro";
+import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 
-/** What a page gives the shell: its title, whether the sidebar opens over it rather than beside it, and whether it stays open beside it on a wide screen. */
+/** What a page gives the shell: its title, whether the sidebar opens over it rather than beside it, whether it stays open beside it on a wide screen, and the package its footer starts on. */
 interface Props {
   title: string;
   isSidebarOver?: boolean;
   isSidebarPinned?: boolean;
+  /** The package the footer starts on, for a page that is no package's own: the home page's first pick. */
+  inHand?: FoundPackage;
 }
 
-const { title, isSidebarOver = false, isSidebarPinned = false } = Astro.props;
+const { title, isSidebarOver = false, isSidebarPinned = false, inHand } = Astro.props;
 // An example's or a docs page's package is open in the sidebar, the page's own row current.
 const { folder, example, page } = Astro.params;
 const place = folder !== undefined ? { folder, example, page } : undefined;
@@ -45,13 +50,17 @@ const docs = await docPagesOfSite();
 // Where the page sits, for the header: a page of a package has its group, package, section and
 // itself; the home page draws its own, from what is picked.
 const found = PACKAGES.find((each) => each.folder === folder);
+const sections =
+  found === undefined
+    ? []
+    : [
+        { label: EXAMPLES, links: exampleLinks(found, example) },
+        { label: DOCS, links: docLinks(docs.get(found.folder) ?? [], page) },
+      ];
 const crumbs =
   found === undefined
     ? []
-    : pageCrumbs(found.isPrivate ? INTERNAL : "Packages", found.title, [
-        { label: EXAMPLES, links: exampleLinks(found, example) },
-        { label: DOCS, links: docLinks(docs.get(found.folder) ?? [], page) },
-      ]);
+    : pageCrumbs(found.isPrivate ? INTERNAL : "Packages", found.title, sections);
 
 // hexpunk's element styles, underneath the repo's, and stopping at an example's preview: the
 // preview shows the example as it is alone, without hexpunk's headings, buttons and code.
@@ -127,6 +136,15 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       <div class="site-main">
         <slot />
       </div>
+      {
+        Astro.slots.has("foot-actions") ? (
+          <SiteFooter found={found ?? inHand}>
+            <slot name="foot-actions" slot="actions" />
+          </SiteFooter>
+        ) : (
+          <SiteFooter found={found} pages={neighbours(sections.map((section) => section.links))} />
+        )
+      }
     </div>
     <script>
       // This runs once for the document, which every page the router shows shares.
@@ -156,6 +174,8 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
    * scrolls to lands below it. */
   :root {
     --site-bar: 96px;
+    /* The footer's height: 22px to its top edge, and its row under that. */
+    --site-foot: 112px;
   }
 
   @media (min-width: 641px) {
@@ -189,6 +209,24 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     min-width: 0;
   }
 
+  /* What a page holds keeps under the header, whatever it raises within itself: a demo lifted
+   * under the pointer does not come over the header or the footer. */
+  .site-main {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+  }
+
+  /* Under an example or a docs page the footer is the page's last row, and scrolls with it. */
+  .site:not([data-sidebar-over]) > :global(.site-foot) {
+    flex: 0 0 100%;
+  }
+
+  .site[data-sidebar-over] > :global(.site-foot) {
+    position: fixed;
+    inset: auto 0 0;
+  }
+
   /* Over the explorer's grid the header lies over the page, and the grid takes the pointer
    * wherever the header holds nothing. */
   .site[data-sidebar-over] > :global(.site-bar) {
@@ -206,6 +244,7 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
   @media (max-width: 640px) {
     .site {
       --site-bar: 132px;
+      --site-foot: 88px;
     }
 
     .site:not([data-sidebar-over]) > :global(.site-bar) {

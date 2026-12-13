@@ -23,12 +23,13 @@ import type { Level } from "./levels.js";
 import { levelsOfPick, levelsRect, openingLevels } from "./view.js";
 
 /**
- * What covers the view's edges: the site's header, across the top, as tall as it is on this
- * screen; a footer would be named here.
+ * What covers the view's edges: the site's header across the top and its footer along the
+ * foot, each as tall as it is on this screen.
  */
 function clearOf(home: HTMLElement): Insets {
-  const header = home.ownerDocument.querySelector(".site-bar");
-  return { top: header?.getBoundingClientRect().height ?? 0 };
+  const heightOf = (selector: string): number =>
+    home.ownerDocument.querySelector(selector)?.getBoundingClientRect().height ?? 0;
+  return { top: heightOf(".site-bar"), bottom: heightOf(".site-foot") };
 }
 
 /** What the home page asks of its camera; everything else is left as the camera has it. */

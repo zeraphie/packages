@@ -1,0 +1,277 @@
+---
+/**
+ * ─ The site's footer ─
+ *
+ * A chamfered bar along the foot of every page, for the package in
+ * hand: its title, the Internal mark for one kept in the repo, its
+ * install name and version, and its tagline. A page of a package adds
+ * a way to the page before and the page after; the home page gives its
+ * own controls in the `actions` slot, and fills the package in as one
+ * is picked. At its end, the way to the repo.
+ */
+import InternalMark from "../atoms/InternalMark.astro";
+import { BASE_URL } from "../utils/base-url.js";
+import type { Neighbours } from "../utils/page-order.js";
+import type { FoundPackage } from "../utils/packages.js";
+
+interface Props {
+  /** The package in hand; the home page's script fills it in from what is picked. */
+  found?: Pick<FoundPackage, "title" | "name" | "version" | "tagline" | "isPrivate"> | undefined;
+  /** The pages either side of the one shown, on a page of a package. */
+  pages?: Neighbours;
+}
+
+const { found, pages } = Astro.props;
+---
+
+<footer class="site-foot" data-foot>
+  <div class="strip" aria-hidden="true"></div>
+  <svg class="edges" aria-hidden="true">
+    <path d="M0 22 H56 L70 8 H640 L654 22 H9999"></path>
+  </svg>
+  <div class="row">
+    <div class="names">
+      <p class="title">
+        <span data-foot-part="title">{found?.title}</span>
+        <span class="mark" data-foot-part="internal" hidden={found?.isPrivate !== true}>
+          <InternalMark />
+        </span>
+      </p>
+      <p class="install">
+        <span data-foot-part="name">{found?.name}</span>
+        <span data-foot-part="version">{found?.version}</span>
+      </p>
+    </div>
+    <span class="rule" aria-hidden="true"></span>
+    <p class="tagline" data-foot-part="tagline">{found?.tagline}</p>
+    <div class="actions">
+      <slot name="actions">
+        {
+          pages !== undefined && (
+            <nav class="pages" aria-label="Pages of this package">
+              {pages.previous === undefined ? (
+                <span class="step" aria-disabled="true">
+                  Previous
+                </span>
+              ) : (
+                <a class="step" href={`${BASE_URL}${pages.previous.path}`} rel="prev">
+                  Previous
+                </a>
+              )}
+              {pages.next === undefined ? (
+                <span class="step" aria-disabled="true">
+                  Next
+                </span>
+              ) : (
+                <a class="step" href={`${BASE_URL}${pages.next.path}`} rel="next">
+                  Next
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </slot>
+      <a class="repo" href="https://github.com/zeraphie/packages" aria-label="The packages repo on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+          ></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--site-foot);
+    z-index: 3;
+  }
+
+  /* The footer's fill: under its top edge, which steps up over the package's names. */
+  .strip {
+    position: absolute;
+    inset: 0;
+    background: var(--hp-surface-container-lowest);
+    clip-path: polygon(0 22px, 56px 22px, 70px 8px, 640px 8px, 654px 22px, 100% 22px, 100% 100%, 0 100%);
+  }
+
+  .edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--hp-outline-variant);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  .row {
+    position: absolute;
+    inset: 24px 32px 0;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .names {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 300px;
+  }
+
+  /* The names keep to a line each, and are cut short where there is no room. */
+  .title > :first-child,
+  .install {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .title,
+  .install {
+    min-width: 0;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hp-secondary);
+  }
+
+  .mark[hidden] {
+    display: none;
+  }
+
+  .install {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .rule {
+    flex: none;
+    width: 1px;
+    height: 56px;
+    background: var(--hp-outline-variant);
+  }
+
+  .tagline {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--hp-on-surface);
+  }
+
+  .actions,
+  .pages {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .actions {
+    flex: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .step {
+    padding: 8px 14px;
+    box-shadow: inset 0 0 0 1px var(--hp-outline-variant);
+    color: var(--hp-on-surface);
+    text-decoration: none;
+  }
+
+  a.step:is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--hp-secondary);
+    color: var(--hp-secondary);
+  }
+
+  .step[aria-disabled] {
+    color: var(--hp-on-surface-variant);
+    opacity: 0.55;
+  }
+
+  .repo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .repo:is(:hover, :focus-visible) {
+    color: var(--hp-on-surface);
+  }
+
+  .repo svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  /* A narrower page: the tagline gives way first. */
+  @media (max-width: 1000px) {
+    .rule,
+    .tagline {
+      display: none;
+    }
+
+    .names {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  /* A phone: the names and the controls, close in; the top edge steps up over less. */
+  @media (max-width: 640px) {
+    .strip {
+      clip-path: polygon(0 22px, 16px 22px, 30px 8px, 240px 8px, 254px 22px, 100% 22px, 100% 100%, 0 100%);
+    }
+
+    .edges path {
+      d: path("M0 22 H16 L30 8 H240 L254 22 H9999");
+    }
+
+    .row {
+      inset: 24px 16px 0;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: 16px;
+    }
+
+    .names {
+      gap: 2px;
+    }
+
+    .actions,
+    .pages {
+      gap: 8px;
+    }
+  }
+</style>
