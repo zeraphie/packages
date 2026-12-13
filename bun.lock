@@ -74,6 +74,7 @@
       "name": "z-infinite-canvas",
       "version": "0.1.0",
       "devDependencies": {
+        "lit": "^3.3.3",
         "vite": "^8.4.1",
         "z-internal-knobs": "workspace:*",
       },

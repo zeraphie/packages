@@ -1,7 +1,10 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    // Lit's decorators. Kept here so the package's own build never reads them.
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false
   },
   "include": ["."]
 }
