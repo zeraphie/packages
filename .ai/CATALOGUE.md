@@ -11,6 +11,12 @@ here first, then search the source, then write.
 **src/content.config.ts**
 - Also: `collections`
 
+## packages/api-reader
+
+**packages/api-reader/example/shared/state/slices/api-reader.ts** (src/state)
+- `ApiReaderSlice`: The reader example's slice of example state: the tags kept, and how one is kept or taken out.
+- `createApiReaderSlice`: Makes the reader example's slice, starting with every kind of tag kept.
+
 ## packages/api-reader/src
 
 **packages/api-reader/src/events.ts** (packages/api-reader)
@@ -52,6 +58,12 @@ here first, then search the source, then write.
 **packages/highlight/src/page.ts**
 - `themedLines()`: The lines hp-code draws for a block, read from the block's own template for the theme it sits in; hand it to `HpCode.setHighlighter`.
 - `colouredBlock()`: An hp-code block of code coloured ahead, built in the browser: its text, with a template of lines for each theme that `themedLines` reads.
+
+## packages/knobs
+
+**packages/knobs/example/shared/state/slices/knobs.ts** (src/state)
+- `KnobsSlice`: The knobs example's slice of example state: the beacon's look, and how it is set.
+- `createKnobsSlice`: Makes the knobs example's slice, at the look the beacon starts with.
 
 ## packages/knobs/src
 
@@ -149,6 +161,18 @@ here first, then search the source, then write.
 - `Teardown`: Releases what a visit took that its signal cannot.
 - `VisitSetup`: Wires one visit of a page.
 - `onPageVisit()`: Runs `setup` on every arrival at a page and its teardown on every departure.
+
+## packages/z-browser-sniffer
+
+**packages/z-browser-sniffer/example/shared/state/slices/browser-sniffer.ts** (src/state)
+- `BrowserSnifferSlice`: The sniffer's slice of example state: the user agent picked, and how it is picked.
+- `createBrowserSnifferSlice`: Makes the sniffer's slice, starting at the browser the example runs in.
+
+## packages/z-infinite-canvas
+
+**packages/z-infinite-canvas/example/shared/state/slices/infinite-canvas.ts** (src/state)
+- `InfiniteCanvasSlice`: The canvas demo's slice of example state: its settings, and how they are changed.
+- `createInfiniteCanvasSlice`: Makes the canvas demo's slice, at the settings the demo starts with.
 
 ## packages/z-infinite-canvas/src
 
@@ -325,13 +349,19 @@ here first, then search the source, then write.
 - `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
 - `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
 
-**packages/z-packages-example-helper/src/store.ts** (packages/z-packages-example-helper)
+**packages/z-packages-example-helper/src/store.ts** (packages/z-packages-example-helper, src/state)
 - `ExampleSlice`: How a package's slice of example state is made: its fields and its actions, under immer.
 - `ExampleDraft`: A draft of a slice's state, as an action is handed it under immer: the same shape, written in place.
 - `ExampleStore`: A store an example reads its slice from, writes it through and subscribes to by selector.
 - `createExampleStore()`: A store of an example's own, made from its package's slice.
 - `exampleStore()`: The store an example holds its settings in: the one the page offers, which holds the package's slice among the others, or else a store of the example's own, made from the slice.
 - `offerExampleStore()`: Offers a page's store to the examples it starts from now on.
+
+## packages/z-page-turner
+
+**packages/z-page-turner/example/shared/state/slices/page-turner.ts** (src/state)
+- `PageTurnerSlice`: The page turner's slice of example state: its settings, and how they are set.
+- `createPageTurnerSlice`: Makes the page turner's slice, starting at the package's own defaults.
 
 ## packages/z-page-turner/src
 
@@ -432,6 +462,12 @@ here first, then search the source, then write.
 - `WHEEL_REST`: A wheel turns once per notch: what comes within this many milliseconds is the same notch.
 - `WHEEL_LEAST`: The least a wheel must move to count, so a resting trackpad turns nothing.
 - `scrollsFurther()`: Whether something under a wheel event, inside an element, still scrolls the way the wheel is going: a page that scrolls inside itself, short of its end.
+
+## packages/z-password-gen
+
+**packages/z-password-gen/example/shared/state/slices/password-gen.ts** (src/state)
+- `PasswordGenSlice`: The password generator's slice of example state: its settings, and how they are set.
+- `createPasswordGenSlice`: Makes the password generator's slice, starting at the package's own defaults.
 
 ## packages/z-password-gen/src
 

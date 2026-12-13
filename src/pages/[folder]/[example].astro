@@ -322,6 +322,8 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 <script>
   import { knobNameSlot } from "../../../packages/knobs/src/knob.js";
   import { offerExampleHost } from "../../../packages/z-packages-example-helper/src/run.js";
+  import { offerExampleStore } from "../../../packages/z-packages-example-helper/src/store.js";
+  import { createExplorerStore } from "../../state/store.js";
   import { knobAnchor } from "../../utils/docs/knob-links.js";
   import { ExampleRunner } from "../../utils/example-runner.js";
   import { onPageVisit } from "z-astro-helpers";
@@ -333,6 +335,8 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
   // on every page that shows one and stopped before it goes.
   const runner = new ExampleRunner();
   offerExampleHost(runner.host);
+  // One store for every example the explorer runs, so a package's examples share their settings.
+  offerExampleStore(createExplorerStore());
 
   onPageVisit(() => {
     const example = document.querySelector<HTMLElement>("[data-entries]");

@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    // The store takes each package's slice, and so its source, which is written for ES2023.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "noEmit": true,
     "jsx": "preserve",
     "jsxImportSource": "astro"
