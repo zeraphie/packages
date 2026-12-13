@@ -12,12 +12,15 @@
  * opens the picked page, and Escape steps back a level. A wheel turns
  * with the scroll, the one nearest the pointer, and wraps round; what
  * it brings to its centre row is picked. A page's hex is a link. The
+ * whole is a world seen through a camera: a drag pans it, and Ctrl with
+ * a scroll, a pinch or the zoom buttons zoom it. The
  * page is drawn as it starts at build time, so it shows before its
  * script runs; without scripts it is a plain list.
  */
 
 import FlatHex from "../atoms/FlatHex.astro";
 import NodeTether from "../atoms/NodeTether.astro";
+import ZoomButtons from "../atoms/ZoomButtons.astro";
 import Layout from "../components/Layout.astro";
 import { BASE_URL } from "../utils/base-url.js";
 import { docPagesOfSite } from "../utils/docs/collection.js";
@@ -102,6 +105,7 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
 <Layout title="Packages" isSidebarOver>
   <main class="home" data-home data-groups={JSON.stringify(groups)}>
     <h1>Packages</h1>
+    <div class="world" data-world>
     <ul>
       {
         shown.map((group, groupAt) => (
@@ -168,6 +172,8 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
         })
       }
     </div>
+    </div>
+    <div class="zoom"><ZoomButtons /></div>
     <noscript>
       <style is:inline>
         /* Without scripts nothing can be picked, so the levels are a plain list of every page. */
@@ -194,8 +200,13 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
           opacity: 1 !important;
           cursor: auto;
         }
+        .home .world {
+          position: static !important;
+          transform: none !important;
+        }
         .home .flat-hex .edge,
         .home .flat-hex .fill,
+        .home .zoom,
         .home .tethers {
           display: none !important;
         }
@@ -213,6 +224,7 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
   import "../atoms/node-tether.js";
   import type { NodeTether } from "../atoms/node-tether.js";
   import { hexKey, HOME_RADIUS, homeDrawing, homeMiddle, placeOf } from "../utils/home/drawing.js";
+  import { startHomeCamera } from "../utils/home/home-camera.js";
   import { LEVELS, type Level, nearestWheel } from "../utils/home/levels.js";
   import { type HomeGroup, pickedLevels, type Picks, startingPicks } from "../utils/home/picks.js";
   import { tetherBetween } from "../utils/home/tether.js";
@@ -252,9 +264,11 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
   // The page swaps in and out under the router, so the home page is wired on every visit.
   onPageVisit((signal) => {
     const home = document.querySelector<HTMLElement>("[data-home]");
-    if (!home) {
+    const world = home?.querySelector<HTMLElement>("[data-world]");
+    if (!home || !world) {
       return undefined;
     }
+    const camera = startHomeCamera(home, world);
     const tethers = [...home.querySelectorAll<NodeTether>("node-tether")];
     const tetherTo = new Map(tethers.map((tether) => [tether.dataset["for"], tether]));
     const pickedTetherAt = new Map(tethers.map((tether) => [tether.dataset["level"], tether]));
@@ -351,11 +365,17 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
       }
       active = level;
       elementAt(level)?.focus({ preventScroll: true });
+      camera.bring(level);
     };
 
     home.addEventListener(
       "click",
       (event) => {
+        const zoom = (event.target as Element).closest<HTMLElement>("[data-zoom]");
+        if (zoom !== null) {
+          camera.zoomBy(Number(zoom.dataset["zoom"]));
+          return;
+        }
         const element = (event.target as Element).closest<HTMLElement>("button[data-key]");
         const level = element?.dataset["level"] as Level | undefined;
         const at = element?.dataset["at"];
@@ -365,20 +385,19 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
         const value = level === "section" ? (at as "examples" | "docs") : Number(at);
         show(turnedToPick(groups, picks, wheels, level, value));
         active = level;
+        camera.bring(level);
       },
       { signal }
     );
     home.addEventListener(
       "wheel",
       (event) => {
-        // With Ctrl or the command key held, a scroll is the browser's zoom.
+        // With Ctrl or the command key held, a scroll is the camera's zoom.
         if (event.ctrlKey || event.metaKey) {
           return;
         }
         event.preventDefault();
-        const box = home.getBoundingClientRect();
-        const across = event.clientX - (box.left + box.width / 2) + middle.x;
-        const level = nearestWheel(across, HOME_RADIUS);
+        const level = nearestWheel(camera.across(event.clientX) + middle.x, HOME_RADIUS);
         const rows = scrollRows(event.deltaY, event.deltaMode, HOME_RADIUS);
         scrolledAt = performance.now();
         show(turned(groups, picks, wheels, level, rows));
@@ -423,7 +442,10 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
       },
       { signal }
     );
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      camera.stop();
+    };
   });
 </script>
 
@@ -433,6 +455,32 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     position: relative;
     height: 100dvh;
     overflow: hidden;
+    container-type: size;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .home[data-dragging] {
+    cursor: grabbing;
+  }
+
+  /* The world the camera moves: its origin is the middle of the four levels. Before the page's
+   * script takes it over it sits at the page's middle, so the page shows as it will start. */
+  .world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform: translate(50cqw, 50cqh);
+    transform-origin: 0 0;
+  }
+
+  /* The zoom buttons sit at the page's bottom right, clear of the levels. */
+  .zoom {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
   }
 
   /* The page's heading, for a screen reader: the site's Packages button already says it on screen. */
@@ -451,11 +499,11 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
     display: contents;
   }
 
-  /* Each hex is put by its centre, counted from the page's middle. */
+  /* Each hex is put by its centre, counted from the world's origin. */
   .home :global(.flat-hex) {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 0;
+    left: 0;
     margin: calc(-0.866 * var(--flat-hex-radius)) 0 0 calc(-1 * var(--flat-hex-radius));
     translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
   }
@@ -463,7 +511,7 @@ const tetherKeys = shown.flatMap((group, groupAt) =>
   /* The tethers lie over the hexes, each counted from the same middle. */
   .tethers {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 0;
+    left: 0;
   }
 </style>
