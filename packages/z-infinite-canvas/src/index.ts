@@ -96,3 +96,13 @@ export {
   type WheelOptions,
 } from "./wheel.js";
 export type { CameraClock } from "./motion.js";
+export { cssTransform, layerCamera, svgTransform } from "./transform.js";
+export { cellOf, splitByCell, withinCell, type CellSplit } from "./cells.js";
+export {
+  writeTo,
+  writeToElement,
+  writeToLayer,
+  writeToSvg,
+  type LayerOptions,
+  type TargetOptions,
+} from "./targets.js";

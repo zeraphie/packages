@@ -27,6 +27,7 @@ import { mouseIcon } from "./mouse-icon.js";
 /** What the knobs hold, as the demo reads it. */
 export interface Settings {
   kind: "flat" | "depth";
+  drawsTo: "dom" | "svg";
   wheel: { mode: WheelMode; doublingPx: number; eventMostPx: number; smoothMs: number };
   press: {
     panButtons: PanButtons;
@@ -60,6 +61,7 @@ export interface Settings {
 /** What the knobs' buttons do, and what their readout says. */
 export interface DemoActions {
   kindChanged(): void;
+  drawsToChanged(): void;
   fitAll(): void;
   fitOne(): void;
   intoView(): void;
@@ -78,6 +80,7 @@ export interface DemoActions {
 export function startingSettings(): Settings {
   return {
     kind: "flat",
+    drawsTo: "dom",
     wheel: { mode: "zoom", doublingPx: 100, eventMostPx: 20, smoothMs: 150 },
     press: {
       panButtons: "left",
@@ -221,6 +224,21 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
       name: "Camera",
       knobs: [
         kind,
+        {
+          kind: "choice",
+          key: "drawsTo",
+          label: "Draws to",
+          value: settings.drawsTo,
+          options: [
+            { label: "DOM", value: "dom" },
+            { label: "SVG", value: "svg" },
+          ],
+          applies: isFlat,
+          change: (value) => {
+            settings.drawsTo = value as Settings["drawsTo"];
+            actions.drawsToChanged();
+          },
+        },
         { kind: "readout", label: "Now", read: actions.read },
         { kind: "readout", label: "Last tap", read: actions.tap },
       ],

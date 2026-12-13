@@ -14,6 +14,10 @@ import {
   Camera,
   DepthCamera,
   listenTo,
+  writeTo,
+  writeToElement,
+  writeToLayer,
+  writeToSvg,
   type CameraOptions,
   type CameraState,
   type CoastOptions,
@@ -104,21 +108,21 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   const clock = browserClock();
   const camera = new Camera(clock, flatOptions(settings), start);
   const deepCamera = new DepthCamera(clock, depthOptions(settings));
-  camera.onChange(draw);
-  deepCamera.onChange(draw);
+  // Each world is written to by its camera: the flat one as a DOM element and as an SVG group,
+  // and each layer of the deep one at its own depth.
+  const writers = [
+    writeToElement(camera, flat.world),
+    writeToSvg(camera, flat.group),
+    ...deep.layers.map(({ depth, element }) =>
+      writeToLayer(deepCamera, element, { depth, view: size, nearest: 0.05 })
+    ),
+    writeTo(camera, () => made.panel?.read()),
+    writeTo(deepCamera, () => made.panel?.read()),
+  ];
+  // Which world shows, and which drawing of the flat one, is the view's own state.
   function draw(): void {
-    const isFlat = settings.kind === "flat";
     view.dataset["kind"] = settings.kind;
-    for (const element of view.querySelectorAll<HTMLElement>(".world")) {
-      element.hidden = !isFlat;
-    }
-    if (isFlat) {
-      flat.show(camera.current);
-    }
-    deep.show(deepCamera.current, size());
-    for (const element of view.querySelectorAll<HTMLElement>(".layer")) {
-      element.hidden = isFlat || element.hidden;
-    }
+    view.dataset["drawsTo"] = settings.drawsTo;
     made.panel?.read();
   }
 
@@ -137,6 +141,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
     centre: () => camera.centreOn({ x: 80, y: 50 }, size()),
     zoomIn: () => camera.zoomBy(1, size()),
     zoomOut: () => camera.zoomBy(-1, size()),
+    drawsToChanged: draw,
     reset: () => made.panel?.reset(),
     home: () => {
       deepCamera.hold();
@@ -201,6 +206,8 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   // Until the camera is first moved it keeps the boxes fitted, whatever size the view turns out to be.
   let fitted = start;
   const resizing = new ResizeObserver(() => {
+    // A layer is placed from the view's middle, so a view of a new size places it again.
+    deepCamera.set(deepCamera.current);
     if (camera.current === start || camera.current === fitted) {
       fitted = camera.fitted(size(), ALL_BOXES);
       camera.set(fitted);
@@ -213,6 +220,9 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
     camera.hold();
     deepCamera.hold();
     stopListening();
+    for (const stop of writers) {
+      stop();
+    }
     made.panel?.remove();
     flat.remove();
     deep.remove();

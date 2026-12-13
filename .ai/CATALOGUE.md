@@ -175,6 +175,12 @@ here first, then search the source, then write.
 - `CameraListener`: What hears of each place a camera comes to.
 - `Camera`: A camera over a flat world: where it looks, and every way of moving it.
 
+**packages/z-infinite-canvas/src/cells.ts** (packages/z-infinite-canvas)
+- `CellSplit`: A position in two parts: the cell of a grid it sits in, and where it sits inside that cell.
+- `cellOf()`: Which cell of a grid `size` world units wide a coordinate falls in.
+- `withinCell()`: Where a coordinate sits inside its cell, from 0 up to `size`.
+- `splitByCell()`: A position split by a grid of square cells `size` world units wide.
+
 **packages/z-infinite-canvas/src/coast.ts** (packages/z-infinite-canvas)
 - `SpringCoast`: A coast that slows as a spring does.
 - `FrictionCoast`: A coast that slows by friction.
@@ -272,9 +278,22 @@ here first, then search the source, then write.
 - `isDoubleTap()`: Whether a tap doubles the one before it: soon enough after it, and near enough to it.
 - `tapToHold()`: The tap to keep for the next one to be held against: none after a double, so a third tap is a single.
 
+**packages/z-infinite-canvas/src/targets.ts**
+- `TargetOptions`: How a camera is written to an element.
+- `LayerOptions`: How a layer of a deep world is written to an element.
+- `writeTo()`: Writes a camera's every change to a function of the caller's own, starting with where it is now: for a canvas, pixi.js, WebGL or anything else the caller draws.
+- `writeToElement()`: Writes a flat camera to an element's CSS transform, from the element's top left: the element holds the world, in the world's own pixels.
+- `writeToSvg()`: Writes a flat camera to an SVG group's `transform` attribute: the group holds the world, in the world's own units.
+- `writeToLayer()`: Writes a depth camera to one layer of its world: an element that holds what is at one depth, moved and scaled as that depth is seen, and hidden once the camera has reached it.
+
 **packages/z-infinite-canvas/src/trail.ts** (packages/z-infinite-canvas)
 - `TrailOptions`: How a trail measures a drag's speed at its release.
 - `PointerTrail`: The last places of one drag, with their times.
+
+**packages/z-infinite-canvas/src/transform.ts** (packages/z-infinite-canvas)
+- `cssTransform()`: A flat camera as a CSS transform, for an element whose transform origin is its top left: the world's origin moved to its place on screen, then the world scaled.
+- `svgTransform()`: A flat camera as an SVG `transform` attribute, for a group drawn in the world's own units.
+- `layerCamera()`: The flat camera a layer of a deep world is seen through: where the layer's own origin lands on screen, and how many screen pixels one of its units takes.
 
 **packages/z-infinite-canvas/src/wheel.ts** (packages/z-infinite-canvas)
 - `WheelInput`: The parts of a wheel event a scroll is read from.

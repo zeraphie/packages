@@ -4,17 +4,11 @@
  * Two things to look at through a camera, built into a view: a flat
  * world of a few boxes, one of them a button so a click can be seen to
  * reach it, and a deep one of dots in layers at different distances.
- * Each says how to show itself for a camera.
+ * The flat one is built twice, as DOM and as SVG, to be written to
+ * either way.
  */
 
-import {
-  layerToScreen,
-  scaleAt,
-  type CameraState,
-  type DepthState,
-  type ViewSize,
-  type WorldRect,
-} from "../../src/index.js";
+import type { WorldRect } from "../../src/index.js";
 
 /** The flat world's boxes, by name, in the world's own pixels. */
 export const BOXES = {
@@ -45,23 +39,35 @@ const LAYERS = [
 // How many dots a layer holds.
 const DOTS = 60;
 
-/** Something a view shows: its elements, and how to take them away. */
-interface Scene {
+/** The flat world in a view, built twice over: as DOM elements, and as an SVG drawing. */
+export interface FlatScene {
+  /** The element that holds the world's boxes, in the world's own pixels. */
+  readonly world: HTMLElement;
+  /** The SVG group that holds the same boxes drawn, in the world's own units. */
+  readonly group: SVGGElement;
   readonly remove: () => void;
 }
 
-/** The flat world in a view, and how to show it for a camera. */
-export interface FlatScene extends Scene {
-  show(camera: CameraState): void;
+/** The deep world in a view: an element for each layer, and how far ahead it starts. */
+export interface DepthScene {
+  readonly layers: readonly { readonly depth: number; readonly element: HTMLElement }[];
+  readonly remove: () => void;
 }
 
-/** The deep world in a view, and how to show it for a camera in a view of a size. */
-export interface DepthScene extends Scene {
-  show(camera: DepthState, size: ViewSize): void;
+const SVG = "http://www.w3.org/2000/svg";
+
+/** Counts the clicks on box B in its own words. */
+function counting(element: Element, label: Element): void {
+  let clicks = 0;
+  element.addEventListener("click", (event) => {
+    event.preventDefault();
+    clicks += 1;
+    label.textContent = `B: ${clicks}`;
+  });
 }
 
-/** Builds the flat world into a view. Box B is a button that counts its clicks. */
-export function flatScene(view: HTMLElement): FlatScene {
+/** The flat world's boxes as DOM elements. Box B is a button that counts its clicks. */
+function domWorld(): HTMLElement {
   const world = document.createElement("div");
   world.className = "world";
   for (const [name, box] of Object.entries(BOXES)) {
@@ -74,21 +80,55 @@ export function flatScene(view: HTMLElement): FlatScene {
     element.style.width = `${box.right - box.left}px`;
     element.style.height = `${box.bottom - box.top}px`;
     if (element instanceof HTMLButtonElement) {
-      let clicks = 0;
       element.type = "button";
-      element.addEventListener("click", () => {
-        clicks += 1;
-        element.textContent = `B: ${clicks}`;
-      });
+      counting(element, element);
     }
     world.append(element);
   }
-  view.append(world);
+  return world;
+}
+
+/** The same boxes drawn in SVG, inside a group. Box B is a link that counts its clicks. */
+function svgWorld(): { root: SVGSVGElement; group: SVGGElement } {
+  const root = document.createElementNS(SVG, "svg");
+  root.setAttribute("class", "world-svg");
+  const group = document.createElementNS(SVG, "g");
+  for (const [name, box] of Object.entries(BOXES)) {
+    const holder = document.createElementNS(SVG, name === "B" ? "a" : "g");
+    const rect = document.createElementNS(SVG, "rect");
+    rect.setAttribute("class", "box");
+    rect.toggleAttribute("data-mark", name === "C" || name === "F");
+    rect.setAttribute("x", String(box.left));
+    rect.setAttribute("y", String(box.top));
+    rect.setAttribute("width", String(box.right - box.left));
+    rect.setAttribute("height", String(box.bottom - box.top));
+    const label = document.createElementNS(SVG, "text");
+    label.setAttribute("x", String((box.left + box.right) / 2));
+    label.setAttribute("y", String((box.top + box.bottom) / 2));
+    label.textContent = name;
+    if (name === "B") {
+      holder.setAttribute("href", "#");
+      counting(holder, label);
+    }
+    holder.append(rect, label);
+    group.append(holder);
+  }
+  root.append(group);
+  return { root, group };
+}
+
+/** Builds the flat world into a view, as DOM elements and as an SVG drawing. */
+export function flatScene(view: HTMLElement): FlatScene {
+  const world = domWorld();
+  const { root, group } = svgWorld();
+  view.append(world, root);
   return {
-    show: ({ x, y, zoom }) => {
-      world.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+    world,
+    group,
+    remove: () => {
+      world.remove();
+      root.remove();
     },
-    remove: () => world.remove(),
   };
 }
 
@@ -114,17 +154,7 @@ export function depthScene(view: HTMLElement): DepthScene {
     return { depth: layer.depth, element };
   });
   return {
-    show: (camera, size) => {
-      for (const layer of layers) {
-        const distance = layer.depth - camera.travel;
-        // A layer the camera has reached is behind it.
-        layer.element.hidden = distance <= 0.05;
-        if (!layer.element.hidden) {
-          const origin = layerToScreen(camera, size, { x: 0, y: 0 }, distance);
-          layer.element.style.transform = `translate(${origin.x}px, ${origin.y}px) scale(${scaleAt(distance)})`;
-        }
-      }
-    },
+    layers,
     remove: () => {
       for (const layer of layers) {
         layer.element.remove();
