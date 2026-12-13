@@ -39,7 +39,7 @@
   background: var(--hp-surface-container);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1000px) {
   .docs-table,
   .docs-table tbody,
   .docs-table tr,

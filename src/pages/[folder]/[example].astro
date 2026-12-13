@@ -15,6 +15,7 @@
  */
 
 import ColouredCode from "../../atoms/ColouredCode.astro";
+import "../../atoms/colour-fade.css";
 import "../../atoms/small-label.css";
 import HexShape from "../../atoms/HexShape.astro";
 import PageTitle from "../../atoms/PageTitle.astro";
@@ -99,7 +100,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
           page.madeWithLink === undefined ? (
             <span class="made-with-hex">
               <HexShape stroke={5} />
-              <span class="made-with-name">{page.madeWith}</span>
+              <span class="made-with-name colour-fade">{page.madeWith}</span>
             </span>
           ) : (
             <a
@@ -110,7 +111,7 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
               aria-label={`${page.madeWith}, at ${new URL(page.madeWithLink).host}`}
             >
               <HexShape stroke={5} />
-              <span class="made-with-name">{page.madeWith}</span>
+              <span class="made-with-name colour-fade">{page.madeWith}</span>
             </a>
           )
         }
@@ -247,6 +248,18 @@ const exampleCss = `@layer example {\n${scopedToPreview(linkedCss.join("\n"), ".
 
   .knob-home:empty {
     display: none;
+  }
+
+  /* On a tablet and below the panel sits under the example, as wide as it. */
+  @media (max-width: 1000px) {
+    .knob-home {
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .knob-home :global([data-knobs]) {
+      max-width: none;
+    }
   }
 
   /* A knob's name as a link to its option's docs row: the name's own colour and face, marked as a

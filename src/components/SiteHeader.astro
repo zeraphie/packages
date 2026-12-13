@@ -4,11 +4,12 @@
  *
  * A chamfered bar across every page. Its left block is a flat-top hex
  * with hexpunk's menu icon, the word Packages and, under it, the repo's
- * owner; the whole block, out to the slanted edge, opens the sidebar. A slanted
+ * owner; all of the header that is not the strip opens the sidebar. A slanted
  * edge steps up from under the block to a strip that holds the page's
- * breadcrumbs and the search box, whose results drop under it. Behind the left block the header is
- * clear, so the site's background shows; only the strip is filled.
+ * breadcrumbs and the search box, whose results drop under it. What is not the strip is filled
+ * a step lighter than it. On a tablet and below the breadcrumbs go and the box is an icon.
  */
+import "../atoms/colour-fade.css";
 import { BASE_URL } from "../utils/base-url.js";
 import type { Crumb } from "../utils/breadcrumbs.js";
 
@@ -30,7 +31,7 @@ const { controls, crumbs = [] } = Astro.props;
   </svg>
   <button
     type="button"
-    class="brand"
+    class="brand colour-fade"
     aria-expanded="false"
     aria-controls={controls}
     aria-label="Packages menu"
@@ -55,6 +56,7 @@ const { controls, crumbs = [] } = Astro.props;
                 <span class="nowhere">{crumb.label}</span>
               ) : (
                 <a
+                  class="colour-fade"
                   href={`${BASE_URL}${crumb.path}`}
                   aria-current={crumb.isCurrent ? "page" : undefined}
                 >
@@ -68,7 +70,7 @@ const { controls, crumbs = [] } = Astro.props;
     </slot>
   </nav>
   <div class="search-box" data-search-box>
-    <label class="search">
+    <label class="search colour-fade">
       <svg viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="7.5" cy="7.5" r="5.5"></circle>
         <path d="M12 12 L16.5 16.5"></path>
@@ -80,7 +82,7 @@ const { controls, crumbs = [] } = Astro.props;
       <p data-search-none hidden>No pages found</p>
     </div>
   </div>
-  <button type="button" class="search icon" data-search-open aria-label="Search">
+  <button type="button" class="search icon colour-fade" data-search-open aria-label="Search">
     <svg viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="7.5" cy="7.5" r="5.5"></circle>
       <path d="M12 12 L16.5 16.5"></path>
@@ -115,29 +117,38 @@ const { controls, crumbs = [] } = Astro.props;
     stroke: var(--hp-outline-variant);
     stroke-width: 2;
     pointer-events: none;
+    /* Over the button's fill, which meets the strip along these lines. */
+    z-index: 1;
   }
 
-  /* The left block is one button, as far as the slanted edge and down to the bar's foot. */
+  .crumbs,
+  .search-box,
+  .search.icon {
+    z-index: 2;
+  }
+
+  /* Everything of the header that is not the strip is one button: the left block as far as the
+   * slanted edge, and the band over the strip. It stops at the header's foot line. */
   .brand {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 14px;
-    width: 298px;
-    height: 88px;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    padding: 0 0 0 24px;
-    background: none;
+    padding: 0 0 8px 24px;
     border: 0;
     border-radius: 0;
     color: var(--hp-on-surface);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    clip-path: polygon(0 0, 298px 0, 286px 22px, 250px 88px, 0 88px);
+    /* Filled a step lighter than the strip beside it. */
+    background: var(--hp-surface);
+    clip-path: polygon(0 0, 100% 0, 100% 22px, 286px 22px, 250px 88px, 0 88px);
   }
 
   /* A flat-top hex, drawn as an edge and a fill over it, with the menu icon in its middle. */
@@ -170,6 +181,12 @@ const { controls, crumbs = [] } = Astro.props;
 
   .menu hp-pixel {
     position: relative;
+  }
+
+  /* Under the pointer or the keyboard's focus the whole shape lifts a step, to show it is one
+   * thing to press. */
+  .brand:is(:hover, :focus-visible) {
+    background: var(--hp-surface-container-high);
   }
 
   .brand:is(:hover, :focus-visible) hp-pixel {
@@ -416,40 +433,17 @@ const { controls, crumbs = [] } = Astro.props;
     cursor: pointer;
   }
 
-  /* A narrower page: the box gives the breadcrumbs its room, and its icon stands in for it. */
+  /* A tablet and below: the left block and the search icon alone. The breadcrumbs go, and the
+   * box gives way to its icon, which opens the palette. */
   @media (max-width: 1000px) {
-    .crumbs {
-      right: 96px;
-    }
-
+    .crumbs,
     .search-box {
       display: none;
     }
 
     .search.icon {
       display: flex;
-    }
-  }
-
-  /* A phone: the breadcrumbs take a row of their own under the bar, and scroll sideways. */
-  @media (max-width: 640px) {
-    .strip {
-      clip-path: polygon(286px 22px, 100% 22px, 100% 88px, 250px 88px, 0 88px, 0 100%, 100% 100%, 100% 88px);
-    }
-
-    .search.icon {
       right: 16px;
-    }
-
-    .crumbs {
-      top: 88px;
-      left: 0;
-      right: 0;
-      height: 44px;
-      padding: 0 24px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      font-size: 13px;
     }
   }
 </style>

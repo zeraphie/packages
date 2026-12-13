@@ -1,4 +1,6 @@
 ---
+import "./colour-fade.css";
+
 /**
  * ─ A flat-top hex ─
  *
@@ -21,9 +23,9 @@ const Tag = href === undefined ? "button" : "a";
 const words = label.split(" ");
 ---
 
-<Tag class="flat-hex" href={href} type={href === undefined ? "button" : undefined} {...attributes}>
-  <span class="edge" aria-hidden="true"></span>
-  <span class="fill" aria-hidden="true"></span>
+<Tag class="flat-hex colour-fade" href={href} type={href === undefined ? "button" : undefined} {...attributes}>
+  <span class="edge colour-fade" aria-hidden="true"></span>
+  <span class="fill colour-fade" aria-hidden="true"></span>
   <span class="words">
     {
       words.map((word, at) => (

@@ -1,0 +1,30 @@
+/*
+ * ─ The colour fade ─
+ *
+ * What the site gives anything whose colour changes with a state, such
+ * as under the pointer, with the focus or when it is the current one:
+ * the change takes 0.15 seconds, and the browser is told ahead
+ * which colours will change. A filter that brightens under the pointer
+ * fades with them, but is not named ahead: naming it would give every
+ * such element a layer of its own. Where less motion is asked for, the
+ * change is at once.
+ */
+
+.colour-fade {
+  --colour-fade: 0.15s;
+  transition:
+    color var(--colour-fade),
+    background-color var(--colour-fade),
+    border-color var(--colour-fade),
+    box-shadow var(--colour-fade),
+    fill var(--colour-fade),
+    stroke var(--colour-fade),
+    filter var(--colour-fade);
+  will-change: color, background-color, border-color, box-shadow, fill, stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colour-fade {
+    transition: none;
+  }
+}

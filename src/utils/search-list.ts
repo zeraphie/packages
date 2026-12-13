@@ -46,6 +46,8 @@ export function wireSearch(
         const row = document.createElement("a");
         row.href = `${base}${entry.path}`;
         row.setAttribute("role", "option");
+        // The site's fade, for the marked and hovered row.
+        row.className = "colour-fade";
         const title = document.createElement("span");
         title.className = "title";
         title.textContent = entry.title;

@@ -58,7 +58,7 @@ const { id, tree } = Astro.props;
 
   const SIDEBAR = "nav.sidebar";
   // The widths where the sidebar is a rail beside the page rather than a strip above it.
-  const WIDE = "(min-width: 641px)";
+  const WIDE = "(min-width: 1001px)";
   let turn = 0;
 
   /** Whether the page shown keeps its sidebar open: it asks to, and the screen is wide. */
@@ -199,10 +199,16 @@ const { id, tree } = Astro.props;
    * the page narrows with it. */
   .sidebar {
     flex: 0 0 260px;
+    /* Never quite no width: with none at all, at the first and last moment of its slide, it
+     * fits on the header's row above, stretches that row to its own height and throws the page
+     * down under it for a frame. */
+    min-width: 1px;
     position: sticky;
     top: var(--site-bar);
     align-self: flex-start;
-    height: calc(100vh - var(--site-bar));
+    /* As tall as the window leaves between the header and the footer, so opening it never makes
+     * a page that fits the window taller than the window. */
+    height: calc(100vh - var(--site-bar) - var(--site-foot));
     overflow: hidden;
     transition: flex-basis var(--hp-duration-medium) var(--hp-ease-default);
   }
@@ -212,7 +218,7 @@ const { id, tree } = Astro.props;
   }
 
   /* Kept open beside a page that asks, on a wide screen, however it was left. */
-  @media (min-width: 641px) {
+  @media (min-width: 1001px) {
     :global([data-sidebar-pinned]) > .sidebar[hidden] {
       display: block;
     }
@@ -397,7 +403,7 @@ const { id, tree } = Astro.props;
 
   /* hp-sidebar's small screens: a strip above the page, its edge below it, not sticky. It slides
    * down as it grows from no height, where the browser can grow to a height of auto. */
-  @media (max-width: 640px) {
+  @media (max-width: 1000px) {
     .sidebar {
       flex-basis: 100%;
       height: auto;

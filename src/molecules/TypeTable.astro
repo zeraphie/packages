@@ -236,7 +236,7 @@ const hasDefaults = table.rows.some((row) => row.default !== undefined);
   }
 
   /* On a narrow screen a closed row keeps its key and type; the default waits in the fold. */
-  @media (max-width: 640px) {
+  @media (max-width: 1000px) {
     .type-table[data-defaults] {
       --columns: minmax(0, 1fr) minmax(0, 1fr);
     }

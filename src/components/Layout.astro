@@ -192,10 +192,16 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     --site-foot: 112px;
   }
 
-  @media (min-width: 641px) {
+  @media (min-width: 1001px) {
     :root {
       scroll-padding-top: var(--site-bar);
     }
+  }
+
+  /* A page that scrolls keeps room for its scrollbar whether or not it has one, so nothing moves
+   * sideways when a change makes the page taller than the window. The home page never scrolls. */
+  :root:has(.site:not([data-sidebar-over])) {
+    scrollbar-gutter: stable;
   }
 </style>
 
@@ -258,16 +264,16 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     pointer-events: auto;
   }
 
-  /* On a small screen the header holds a second row, for the breadcrumbs; and on a page whose
-   * sidebar opens above it, the header scrolls away with the page. */
-  @media (max-width: 640px) {
+  /* On a tablet and below the footer is shorter, and on a page whose sidebar opens above it the
+   * header scrolls away with the page. It keeps a place of its own, since its fill and edges are
+   * laid out against it. */
+  @media (max-width: 1000px) {
     .site {
-      --site-bar: 132px;
       --site-foot: 88px;
     }
 
     .site:not([data-sidebar-over]) > :global(.site-bar) {
-      position: static;
+      position: relative;
     }
   }
 </style>
