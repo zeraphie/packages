@@ -3,13 +3,14 @@
  * ─ The site's header ─
  *
  * A chamfered bar across every page. Its left block is a flat-top hex
- * with hexpunk's menu icon, the word Packages and, under it, the repo's
- * owner; all of the header that is not the strip opens the sidebar. A slanted
+ * with hexpunk's menu icon, the word Packages with a mark beside it that
+ * the site is a work in progress and, under it, the repo's owner; all of the header that is not the strip opens the sidebar. A slanted
  * edge steps up from under the block to a strip that holds the page's
  * breadcrumbs and the search box, whose results drop under it. What is not the strip is filled
  * a step lighter than it. On a tablet and below the breadcrumbs go and the box is an icon.
  */
 import "../atoms/colour-fade.css";
+import "../atoms/mark.css";
 import { BASE_URL } from "../utils/base-url.js";
 import type { Crumb } from "../utils/breadcrumbs.js";
 
@@ -42,7 +43,7 @@ const { controls, crumbs = [] } = Astro.props;
       <hp-pixel type="menu"></hp-pixel>
     </span>
     <span class="names" aria-hidden="true">
-      <span class="name">Packages</span>
+      <span class="name">Packages <span class="mark">WIP</span></span>
       <span class="owner">@zeraphie</span>
     </span>
   </button>
@@ -213,6 +214,9 @@ const { controls, crumbs = [] } = Astro.props;
   }
 
   .name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-size: 20px;
     font-weight: 700;
     line-height: 1.2;
