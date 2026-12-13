@@ -49,7 +49,7 @@ export async function lampSnapshot(): Promise<LampSnapshot> {
       const path = join(folder, "lamp.ts");
       const keptSource = withTags(source, kept);
       await Bun.write(path, keptSource);
-      const model: ApiModel = { ...readApi(path), entry: "lamp.ts" };
+      const model: ApiModel = { ...(await readApi(path)), entry: "lamp.ts" };
       models[keyOf(kept)] = model;
       coloured[keyOf(kept)] = pool.add(await colouredCode(keptSource, "typescript"));
     }

@@ -6,8 +6,8 @@ import { readApi } from "../src/read.js";
 
 let model: ApiModel;
 
-beforeAll(() => {
-  model = readApi(join(import.meta.dir, "fixtures", "lamp.ts"));
+beforeAll(async () => {
+  model = await readApi(join(import.meta.dir, "fixtures", "lamp.ts"));
 });
 
 function exported(name: string): ApiExport {

@@ -81,7 +81,7 @@ async function loadAll(context: LoaderContext): Promise<void> {
     if (files.length === 0) {
       continue;
     }
-    const model = readApi(join(packagesDir, folder, "src", "index.ts"));
+    const model = await readApi(join(packagesDir, folder, "src", "index.ts"));
     for (const name of files) {
       const path = join(docsDir, name);
       const file = relative(root, path).replaceAll("\\", "/");

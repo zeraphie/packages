@@ -37,8 +37,8 @@ function leavesOf(value: object, path = ""): [string, unknown][] {
 describe("the @default tags", () => {
   let model: ApiModel;
 
-  beforeAll(() => {
-    model = readApi(join(import.meta.dir, "..", "src", "index.ts"));
+  beforeAll(async () => {
+    model = await readApi(join(import.meta.dir, "..", "src", "index.ts"));
   });
 
   for (const name of ["PageTurnerOptions", "PageTurnerConfig"]) {
