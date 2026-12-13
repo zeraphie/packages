@@ -6,7 +6,7 @@
  * with hexpunk's menu icon, the word Packages and, under it, the repo's
  * owner; the whole block, out to the slanted edge, opens the sidebar. A slanted
  * edge steps up from under the block to a strip that holds the page's
- * breadcrumbs and the search box. Behind the left block the header is
+ * breadcrumbs and the search box, whose results drop under it. Behind the left block the header is
  * clear, so the site's background shows; only the strip is filled.
  */
 import { BASE_URL } from "../utils/base-url.js";
@@ -67,13 +67,25 @@ const { controls, crumbs = [] } = Astro.props;
       </ol>
     </slot>
   </nav>
-  <label class="search">
+  <div class="search-box" data-search-box>
+    <label class="search">
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <circle cx="7.5" cy="7.5" r="5.5"></circle>
+        <path d="M12 12 L16.5 16.5"></path>
+      </svg>
+      <input type="search" placeholder="Search" aria-label="Search" autocomplete="off" />
+    </label>
+    <div class="drop">
+      <ul role="listbox" aria-label="Pages" data-search-drop></ul>
+      <p data-search-none hidden>No pages found</p>
+    </div>
+  </div>
+  <button type="button" class="search icon" data-search-open aria-label="Search">
     <svg viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="7.5" cy="7.5" r="5.5"></circle>
       <path d="M12 12 L16.5 16.5"></path>
     </svg>
-    <input type="search" placeholder="Search" aria-label="Search" />
-  </label>
+  </button>
 </header>
 
 <style>
@@ -264,19 +276,33 @@ const { controls, crumbs = [] } = Astro.props;
   }
 
   /* The search box, its ends pointed as a flat-top hex's are: an edge, and a fill over it. */
-  .search {
+  .search-box {
     position: absolute;
     top: 33px;
     right: 32px;
+    width: 360px;
+  }
+
+  .search {
+    position: relative;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 360px;
+    width: 100%;
     height: 44px;
+    margin: 0;
     padding: 0 28px;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
     background: var(--hp-outline-variant);
     clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  }
+
+  .search:focus-within,
+  .search.icon:is(:hover, :focus-visible) {
+    background: var(--hp-primary);
   }
 
   .search::before {
@@ -317,23 +343,91 @@ const { controls, crumbs = [] } = Astro.props;
     color: var(--hp-on-surface-variant);
   }
 
-  /* A narrower page: the search box gives the breadcrumbs its room, and is its icon alone. */
+  /* The box's results drop under it, over the page. */
+  .drop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    max-height: min(60dvh, 420px);
+    overflow-y: auto;
+    background: var(--hp-surface);
+    border: 2px solid var(--hp-outline-variant);
+  }
+
+  .drop:not(:has(li, p:not([hidden]))) {
+    display: none;
+  }
+
+  .drop ul {
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+  }
+
+  .drop ul:empty {
+    display: none;
+  }
+
+  .drop p {
+    margin: 0;
+    padding: 16px 20px;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .drop :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--hp-on-surface);
+    text-decoration: none;
+  }
+
+  .drop :global(a[aria-selected="true"]),
+  .drop :global(a:hover) {
+    background: var(--hp-surface-container-high);
+    box-shadow: inset 2px 0 0 var(--hp-secondary);
+  }
+
+  .drop :global(.title) {
+    font-weight: 700;
+  }
+
+  .drop :global(.trail) {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+
+  /* The icon alone, for where the box has no room: it opens the palette. */
+  .search.icon {
+    display: none;
+    position: absolute;
+    top: 33px;
+    right: 32px;
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* A narrower page: the box gives the breadcrumbs its room, and its icon stands in for it. */
   @media (max-width: 1000px) {
     .crumbs {
       right: 96px;
     }
 
-    .search {
-      width: 44px;
-      padding: 0;
-      justify-content: center;
+    .search-box {
+      display: none;
     }
 
-    .search input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
+    .search.icon {
+      display: flex;
     }
   }
 
@@ -343,7 +437,7 @@ const { controls, crumbs = [] } = Astro.props;
       clip-path: polygon(286px 22px, 100% 22px, 100% 88px, 250px 88px, 0 88px, 0 100%, 100% 100%, 100% 88px);
     }
 
-    .search {
+    .search.icon {
       right: 16px;
     }
 

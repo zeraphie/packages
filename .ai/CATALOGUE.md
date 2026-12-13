@@ -551,6 +551,10 @@ here first, then search the source, then write.
 - `manifestOf()`: A package's manifest, its package.json as read, by the package's folder.
 - `PACKAGES`: The repo's packages, each with its examples, in the order the explorer shows them.
 
+**src/utils/search.ts** (src/components)
+- `SearchEntry`: A page as the search knows it.
+- `searchEntries()`: Every page the search can find, in the site's order: each package, which goes to its first page, then each of its pages.
+
 **src/utils/sidebar-tree.ts** (src/components, src/pages)
 - `EXAMPLES`: The label of the group that holds a package's examples.
 - `DOCS`: The label of the group that holds a package's docs pages.

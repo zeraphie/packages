@@ -1,0 +1,232 @@
+---
+/**
+ * ─ The search palette ─
+ *
+ * A dialog that finds a page by its words: Ctrl+K opens it, or the
+ * header's search icon where the header has no room for its box. Each
+ * key typed lists the pages that answer, the arrows move through them
+ * and Enter goes. The header's own box does the same under itself,
+ * from the same list of pages, which is written into the page at
+ * build; nothing is fetched.
+ */
+import { BASE_URL } from "../utils/base-url.js";
+import type { SearchEntry } from "../utils/search.js";
+
+interface Props {
+  /** Every page the search can find. */
+  entries: readonly SearchEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<dialog class="palette" aria-label="Search" data-search data-base={BASE_URL}>
+  <label class="query">
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="7.5" cy="7.5" r="5.5"></circle>
+      <path d="M12 12 L16.5 16.5"></path>
+    </svg>
+    <input type="search" placeholder="Search" aria-label="Search" autocomplete="off" />
+  </label>
+  <ul class="results" role="listbox" aria-label="Pages"></ul>
+  <p class="none" hidden>No pages found</p>
+  <script type="application/json" set:html={JSON.stringify(entries)} />
+</dialog>
+
+<script>
+  import type { SearchEntry } from "../utils/search.js";
+  import { wireSearch } from "../utils/search-list.js";
+  import { onPageVisit } from "z-astro-helpers";
+
+  // Each page brings its own palette and header, so they are wired on every visit.
+  onPageVisit((signal) => {
+    const palette = document.querySelector<HTMLDialogElement>("[data-search]");
+    const input = palette?.querySelector("input");
+    const results = palette?.querySelector<HTMLElement>(".results");
+    const none = palette?.querySelector<HTMLElement>(".none");
+    if (!palette || !input || !results || !none) {
+      return;
+    }
+    const entries = JSON.parse(palette.querySelector("script")?.textContent ?? "[]") as SearchEntry[];
+    const base = palette.dataset["base"] ?? "";
+    const empty = wireSearch({ input, results, none }, entries, base, signal);
+
+    const open = (): void => {
+      if (palette.open) {
+        return;
+      }
+      empty();
+      palette.showModal();
+      input.focus();
+    };
+
+    // A click on the backdrop lands on the dialog itself, and shuts it; one on a result goes
+    // there, and the palette shuts behind it.
+    palette.addEventListener(
+      "click",
+      (event) => {
+        if (event.target === palette || (event.target as Element).closest("a") !== null) {
+          palette.close();
+        }
+      },
+      { signal }
+    );
+    // Where the header has no room for its box, its icon opens the palette.
+    for (const icon of document.querySelectorAll<HTMLElement>("[data-search-open]")) {
+      icon.addEventListener("click", open, { signal });
+    }
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (palette.open) {
+            palette.close();
+          } else {
+            open();
+          }
+        }
+      },
+      { signal }
+    );
+
+    // The header's own box lists its results under itself, from the same pages.
+    const box = document.querySelector<HTMLElement>("[data-search-box]");
+    const boxInput = box?.querySelector("input");
+    const boxResults = box?.querySelector<HTMLElement>("[data-search-drop]");
+    const boxNone = box?.querySelector<HTMLElement>("[data-search-none]");
+    if (box && boxInput && boxResults && boxNone) {
+      const emptyBox = wireSearch(
+        { input: boxInput, results: boxResults, none: boxNone },
+        entries,
+        base,
+        signal
+      );
+      // Its results go when the box is left, by the keys, the pointer or Escape, or once one
+      // of them is taken.
+      box.addEventListener(
+        "focusout",
+        (event) => {
+          if (!box.contains(event.relatedTarget as Node | null)) {
+            emptyBox();
+          }
+        },
+        { signal }
+      );
+      box.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape") {
+            emptyBox();
+            boxInput.blur();
+          }
+        },
+        { signal }
+      );
+      boxResults.addEventListener("click", () => emptyBox(), { signal });
+    }
+    return () => palette.close();
+  });
+</script>
+
+<style>
+  .palette {
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(70dvh, 520px);
+    margin: 96px auto auto;
+    padding: 0;
+    overflow: hidden;
+    background: var(--hp-surface);
+    border: 2px solid var(--hp-outline-variant);
+    border-radius: 0;
+    color: var(--hp-on-surface);
+  }
+
+  .palette[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .palette::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--hp-outline-variant);
+  }
+
+  .query svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--hp-primary-bright);
+    stroke-width: 2;
+  }
+
+  .query input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  .results {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .results:empty {
+    display: none;
+  }
+
+  .results :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .results :global(a[aria-selected="true"]),
+  .results :global(a:hover) {
+    background: var(--hp-surface-container-high);
+    box-shadow: inset 2px 0 0 var(--hp-secondary);
+  }
+
+  .results :global(.title) {
+    font-weight: 700;
+  }
+
+  .results :global(.trail) {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hp-on-surface-variant);
+  }
+
+  .none {
+    margin: 0;
+    padding: 20px;
+    color: var(--hp-on-surface-variant);
+  }
+</style>

@@ -28,8 +28,10 @@ import { neighbours } from "../utils/page-order.js";
 import { PREVIEW, stoppingAtPreview } from "../utils/preview-css.js";
 import type { FoundPackage } from "../utils/packages.js";
 import { PACKAGES } from "../utils/repo.js";
+import { searchEntries } from "../utils/search.js";
 import { DOCS, EXAMPLES, INTERNAL, sidebarTree } from "../utils/sidebar-tree.js";
 import Sidebar from "./Sidebar.astro";
+import SearchPalette from "./SearchPalette.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 
@@ -50,6 +52,17 @@ const docs = await docPagesOfSite();
 // Where the page sits, for the header: a page of a package has its group, package, section and
 // itself; the home page draws its own, from what is picked.
 const found = PACKAGES.find((each) => each.folder === folder);
+// Every page the search can find: each package, and each of its examples and docs pages.
+const searchable = searchEntries(
+  PACKAGES.map((each) => ({
+    group: each.isPrivate ? INTERNAL : "Packages",
+    title: each.title,
+    sections: [
+      { label: EXAMPLES, links: exampleLinks(each) },
+      { label: DOCS, links: docLinks(docs.get(each.folder) ?? []) },
+    ],
+  }))
+);
 const sections =
   found === undefined
     ? []
@@ -136,6 +149,7 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
       <div class="site-main">
         <slot />
       </div>
+      <SearchPalette entries={searchable} />
       {
         Astro.slots.has("foot-actions") ? (
           <SiteFooter found={found ?? inHand}>
@@ -215,6 +229,11 @@ const themeInit = `(function(){var t='dark';try{t=localStorage.getItem('hp-theme
     position: relative;
     z-index: 0;
     isolation: isolate;
+  }
+
+  /* A page shorter than the window still has its footer at the window's foot. */
+  .site:not([data-sidebar-over]) > .site-main {
+    min-height: calc(100dvh - var(--site-bar) - var(--site-foot));
   }
 
   /* Under an example or a docs page the footer is the page's last row, and scrolls with it. */
