@@ -5,7 +5,7 @@
     "": {
       "name": "packages",
       "devDependencies": {
-        "@astrojs/ts-content-mapper": "0.2.0",
+        "@astrojs/ts-content-mapper": "0.2.1",
         "@changesets/cli": "^3.1.0",
         "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
         "@types/bun": "^1.4.5",
@@ -190,7 +190,7 @@
 
     "@astrojs/telemetry": ["@astrojs/telemetry@3.4.2", "", { "dependencies": { "ci-info": "^4.4.0", "dset": "^3.1.4", "is-docker": "^4.0.0", "package-manager-detector": "^1.9.0" } }, "sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA=="],
 
-    "@astrojs/ts-content-mapper": ["@astrojs/ts-content-mapper@0.2.0", "", { "dependencies": { "@astrojs/astro2tsx": "^0.1.0", "vscode-jsonrpc": "^9.0.1" } }, "sha512-+pfAziGnhsW/TBfeMeQewRID9UOXaAJVx+EJNBto0pZlQt9/p7wzr1YCD+PH9hfj8j/md6gEmmL6N/DeB4uxDg=="],
+    "@astrojs/ts-content-mapper": ["@astrojs/ts-content-mapper@0.2.1", "", { "dependencies": { "@astrojs/astro2tsx": "^0.1.6", "vscode-jsonrpc": "^10.0.2" } }, "sha512-RivmaL3S0R1I39rmCOiFJW/K511XXlDJMXyOrMeL/DPJpictXsT+F7qmRqSCYPghAj5sel65uqqR2vmmrkGrzQ=="],
 
     "@astrojs/vite-plugin-astro": ["@astrojs/vite-plugin-astro@0.1.6", "", { "dependencies": { "@astrojs/compiler-rs": "^0.6.0", "@astrojs/internal-helpers": "^0.14.0", "@astrojs/runtime": "^0.1.4", "common-ancestor-path": "^2.0.0", "devalue": "^6.0.4", "magic-string": "^1.4.5", "rolldown": "~1.4.0", "smol-toml": "^1.9.1", "zod": "^4.6.7" }, "peerDependencies": { "vite": "^8.3.3" } }, "sha512-9laWQl3bdFA9+toRDiETUiYIggNZvWy3GeP0Jf6tIpuueHo6DBvuZ1ss2Azsnhpgx7YYh4cdH/lwWXttbcdwXw=="],
 
@@ -902,7 +902,7 @@
 
     "vitefu": ["vitefu@1.1.4", "", { "peerDependencies": { "vite": "^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["vite"] }, "sha512-qbEIDswfXH3x3IYRMScl/bf1AVW0dn7Z8qkr7g7nohkusfuC7tcFa7t5EoTOz60AunosLM9sDrDjHxsX+Up+CQ=="],
 
-    "vscode-jsonrpc": ["vscode-jsonrpc@9.0.3", "", {}, "sha512-qETYf9PCl1lVfwR+oBmMfc4vP2nqLNA35ABxorw3j06+xlKRgDVxbLgKm4Y/xPL0YWdeDjLoI4ImICIT3nB0zQ=="],
+    "vscode-jsonrpc": ["vscode-jsonrpc@10.0.2", "", {}, "sha512-U6K7wa1t8jTZf7eoHJLKSNdHE0oi9r/+/4TSXWPSLQ2FSQVMYLR5TvzQHrYjwW/lLjq0eTm+pi8vWz4jSV7o4w=="],
 
     "xxhash-wasm": ["xxhash-wasm@1.1.0", "", {}, "sha512-147y/6YNh+tlp6nd/2pWq38i9h6mz/EuQ6njIrmW8D1BS5nCqs0P6DG+m6zTGnNz5I+uhZ0SHxBs9BsPrwcKDA=="],
 
