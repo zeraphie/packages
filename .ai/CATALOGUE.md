@@ -325,6 +325,13 @@ here first, then search the source, then write.
 - `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
 - `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
 
+**packages/z-packages-example-helper/src/store.ts** (packages/z-packages-example-helper)
+- `ExampleSlice`: How a package's slice of example state is made: its fields and its actions, under immer.
+- `ExampleStore`: A store an example reads its slice from, writes it through and subscribes to by selector.
+- `createExampleStore()`: A store of an example's own, made from its package's slice.
+- `exampleStore()`: The store an example holds its settings in: the one the page offers, which holds the package's slice among the others, or else a store of the example's own, made from the slice.
+- `offerExampleStore()`: Offers a page's store to the examples it starts from now on.
+
 ## packages/z-page-turner/src
 
 **packages/z-page-turner/src/book.ts**

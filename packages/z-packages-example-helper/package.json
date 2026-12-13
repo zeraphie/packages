@@ -11,5 +11,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test"
+  },
+  "dependencies": {
+    "immer": "^11.2.14",
+    "zustand": "^5.1.0"
   }
 }
