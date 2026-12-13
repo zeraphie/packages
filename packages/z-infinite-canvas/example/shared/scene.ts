@@ -28,8 +28,8 @@ export const ALL_BOXES: WorldRect = {
   bottom: Math.max(...Object.values(BOXES).map((box) => box.bottom)),
 };
 
-// The deep world's layers: how far ahead each is as the example starts, its colour and its dots' size.
-const LAYERS = [
+/** The deep world's layers: how far ahead each is as the example starts, its colour and its dots' size. */
+export const LAYERS = [
   { depth: 0.5, colour: "#eef3f6", size: 10 },
   { depth: 1, colour: "#00cc88", size: 8 },
   { depth: 2, colour: "#0088cc", size: 6 },
@@ -38,6 +38,31 @@ const LAYERS = [
 
 // How many dots a layer holds.
 const DOTS = 60;
+
+/** A dot of a layer: its middle from the layer's own, and how wide it is. */
+export interface Dot {
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
+}
+
+/**
+ * A layer's dots: the same scatter on every layer, a sunflower's spiral turned a little for
+ * each, wider and larger the farther off the layer starts.
+ *
+ * @param index - Which layer, counted from the nearest.
+ */
+export function sunflower(layer: (typeof LAYERS)[number], index: number): Dot[] {
+  return Array.from({ length: DOTS }, (_, at) => {
+    const angle = at * 2.399963 + index;
+    const reach = 30 * Math.sqrt(at + 1) * layer.depth;
+    return {
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach,
+      size: layer.size * layer.depth,
+    };
+  });
+}
 
 /** The flat world in a view, built twice over: as DOM elements, and as an SVG drawing. */
 export interface FlatScene {
@@ -137,16 +162,13 @@ export function depthScene(view: HTMLElement): DepthScene {
   const layers = LAYERS.map((layer, index) => {
     const element = document.createElement("div");
     element.className = "layer";
-    for (let at = 0; at < DOTS; at += 1) {
+    for (const { x, y, size } of sunflower(layer, index)) {
       const dot = document.createElement("span");
       dot.className = "dot";
-      // A sunflower's spiral, turned a little for each layer.
-      const angle = at * 2.399963 + index;
-      const reach = 30 * Math.sqrt(at + 1) * layer.depth;
-      dot.style.left = `${Math.cos(angle) * reach}px`;
-      dot.style.top = `${Math.sin(angle) * reach}px`;
-      dot.style.width = `${layer.size * layer.depth}px`;
-      dot.style.height = `${layer.size * layer.depth}px`;
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
       dot.style.background = layer.colour;
       element.append(dot);
     }

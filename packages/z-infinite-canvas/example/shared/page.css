@@ -40,6 +40,11 @@ p a {
   gap: 12px;
 }
 
+/* Where the page offers the panel a home of its own, as the explorer does, its place here stays empty. */
+.knobs:empty {
+  display: none;
+}
+
 /* The window onto the canvas. The browser's own panning and zooming of a touch are turned off
  * inside it, so a finger's moves reach the example. */
 .view {
@@ -55,6 +60,13 @@ p a {
 
 .view[data-dragging] {
   cursor: grabbing;
+}
+
+/* A canvas something else draws the worlds into, as pixi.js does: it fills the view. */
+.view canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
 /* The flat world, and each layer of the deep one: placed from the view's top left by the camera. */

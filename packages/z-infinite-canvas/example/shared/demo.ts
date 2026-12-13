@@ -109,12 +109,15 @@ export interface Demo {
  * Starts the demo on a view and its two cameras, with its knobs in a place: the cameras take
  * their options from the knobs, and the panel reads the cameras. What the knobs say of listening
  * and looking after is handed back, for the example to listen and look after by.
+ *
+ * @param hasElements - Whether the worlds are elements of the page; a canvas drawn some other way has no choice of drawing, and no button for a press to land on.
  */
 export function startDemo(
   view: HTMLElement,
   place: Element,
   camera: Camera,
-  deepCamera: DepthCamera
+  deepCamera: DepthCamera,
+  hasElements = true
 ): Demo {
   const settings = startingSettings();
   const size = () => ({ width: view.clientWidth, height: view.clientHeight });
@@ -231,7 +234,7 @@ export function startDemo(
   made.panel = new KnobPanel({
     name: "z-infinite-canvas",
     actions: demoButtons(actions),
-    groups: knobGroups(settings, actions),
+    groups: knobGroups(settings, actions, hasElements),
   });
   made.panel.show(place);
 

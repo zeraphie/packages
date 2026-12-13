@@ -167,8 +167,16 @@ export function demoButtons(actions: DemoActions): ActionKnob[] {
   ];
 }
 
-/** The camera's knobs over a demo's settings, in the panel's groups: one for each thing the camera does. */
-export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[] {
+/**
+ * The camera's knobs over a demo's settings, in the panel's groups: one for each thing the camera does.
+ *
+ * @param hasElements - Whether the worlds are elements of the page: then "Draws to" has two ways to choose from, and a press can land on a button.
+ */
+export function knobGroups(
+  settings: Settings,
+  actions: DemoActions,
+  hasElements = true
+): KnobGroup[] {
   const kind: ChoiceKnob<Settings["kind"]> = {
     kind: "choice",
     key: "kind",
@@ -239,7 +247,7 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
             { label: "DOM", value: "dom" },
             { label: "SVG", value: "svg" },
           ],
-          applies: isFlat,
+          applies: (values) => hasElements && isFlat(values),
           change: (value) => {
             settings.drawsTo = value as Settings["drawsTo"];
             actions.drawsToChanged();
@@ -450,6 +458,7 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
             { label: "On", value: "take" },
             { label: "Off", value: "leave" },
           ],
+          applies: () => hasElements,
           change: (value) => {
             settings.press.controls = value as ControlPresses;
           },
