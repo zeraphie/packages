@@ -14,6 +14,7 @@ import {
   Camera,
   DepthCamera,
   listenTo,
+  lookAfter,
   writeTo,
   writeToElement,
   writeToLayer,
@@ -90,6 +91,9 @@ function depthOptions(settings: Settings): DepthCameraOptions {
     get coast() {
       return coastOf(settings.coast);
     },
+    get zoomStep() {
+      return settings.zoomStep;
+    },
   };
 }
 
@@ -102,8 +106,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   const size = () => ({ width: view.clientWidth, height: view.clientHeight });
   const flat = flatScene(view);
   const deep = depthScene(view);
-  // The panel hands a kept value to its knob as it is made, and a knob may draw: so the drawing
-  // must not need the panel until there is one.
+  // What is drawn before the panel is made must not need it.
   const made: { panel?: KnobPanel } = {};
   const clock = browserClock();
   const camera = new Camera(clock, flatOptions(settings), start);
@@ -128,6 +131,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
 
   const fixed = (value: number, places: number): string => value.toFixed(places);
   let lastTap = "none yet";
+  let isLost = false;
   const actions: DemoActions = {
     kindChanged: () => {
       camera.hold();
@@ -139,8 +143,8 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
     fitOne: () => camera.fit(size(), BOXES.C),
     intoView: () => camera.bringIntoView(size(), BOXES.F),
     centre: () => camera.centreOn({ x: 80, y: 50 }, size()),
-    zoomIn: () => camera.zoomBy(1, size()),
-    zoomOut: () => camera.zoomBy(-1, size()),
+    zoomIn: () => (settings.kind === "flat" ? camera : deepCamera).zoomBy(1, size()),
+    zoomOut: () => (settings.kind === "flat" ? camera : deepCamera).zoomBy(-1, size()),
     drawsToChanged: draw,
     reset: () => made.panel?.reset(),
     home: () => {
@@ -148,6 +152,7 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
       deepCamera.set({ x: 0, y: 0, travel: 0 });
     },
     tap: () => lastTap,
+    content: () => (isLost ? "No" : "Yes"),
     read: () => {
       if (settings.kind === "flat") {
         const { x, y, zoom } = camera.current;
@@ -157,12 +162,6 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
       return `x ${fixed(x, 0)}, y ${fixed(y, 0)}, travel ${fixed(travel, 2)}`;
     },
   };
-  made.panel = new KnobPanel({
-    name: "z-infinite-canvas",
-    actions: demoButtons(actions),
-    groups: knobGroups(settings, actions),
-  });
-  made.panel.show(place);
 
   // The camera the knobs have chosen is the one listened for; the listening reads the knobs'
   // settings afresh at each use.
@@ -203,20 +202,47 @@ export function startDemo(view: HTMLElement, place: Element, start: CameraState)
   listen();
   draw();
 
-  // Until the camera is first moved it keeps the boxes fitted, whatever size the view turns out to be.
-  let fitted = start;
-  const resizing = new ResizeObserver(() => {
-    // A layer is placed from the view's middle, so a view of a new size places it again.
-    deepCamera.set(deepCamera.current);
-    if (camera.current === start || camera.current === fitted) {
-      fitted = camera.fitted(size(), ALL_BOXES);
-      camera.set(fitted);
-    }
+  // The view looks after itself: it opens on the boxes until the camera is first moved, keeps
+  // the point the knobs name when it changes size, and says when the boxes are out of view.
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "lost";
+  back.textContent = "Back to the boxes";
+  back.addEventListener("click", actions.fitAll);
+  view.append(back);
+  const stopLooking = [
+    lookAfter(view, camera, {
+      opening: (viewSize) => camera.fitted(viewSize, ALL_BOXES),
+      get resizeKeeps() {
+        return settings.resizeKeeps;
+      },
+      get lostAfterMs() {
+        return settings.lostAfterMs;
+      },
+      content: () => ALL_BOXES,
+      onLost: (lost) => {
+        isLost = lost;
+        view.toggleAttribute("data-lost", lost);
+        made.panel?.read();
+      },
+    }),
+    lookAfter(view, deepCamera),
+  ];
+
+  // The panel is made last: it hands each kept value to its knob as it is made, and a knob may
+  // then call on anything above.
+  made.panel = new KnobPanel({
+    name: "z-infinite-canvas",
+    actions: demoButtons(actions),
+    groups: knobGroups(settings, actions),
   });
-  resizing.observe(view);
+  made.panel.show(place);
 
   return () => {
-    resizing.disconnect();
+    for (const stop of stopLooking) {
+      stop();
+    }
+    back.remove();
     camera.hold();
     deepCamera.hold();
     stopListening();

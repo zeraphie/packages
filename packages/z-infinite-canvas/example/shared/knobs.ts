@@ -19,6 +19,7 @@ import {
   type PanButtons,
   type PinchMode,
   type PointerHold,
+  type ResizeKeeps,
   type WheelMode,
 } from "../../src/index.js";
 import { fitLocationIcon } from "./fit-location-icon.js";
@@ -38,6 +39,8 @@ export interface Settings {
   };
   pinch: PinchMode;
   dragEnds: DragEnds;
+  resizeKeeps: ResizeKeeps;
+  lostAfterMs: number;
   keys: { isOn: boolean; panPx: number };
   glide: {
     ms: number;
@@ -69,6 +72,8 @@ export interface DemoActions {
   zoomIn(): void;
   zoomOut(): void;
   home(): void;
+  /** Whether the boxes are in view. */
+  content(): string;
   /** What the last tap on the canvas was. */
   tap(): string;
   /** Puts every knob back to its first value. */
@@ -91,6 +96,8 @@ export function startingSettings(): Settings {
     },
     pinch: "pan-and-zoom",
     dragEnds: "on-escape-or-blur",
+    resizeKeeps: "top-left",
+    lostAfterMs: 500,
     keys: { isOn: true, panPx: 80 },
     glide: { ms: 600, ease: "in-out-cubic", interpolation: "geometric" },
     coast: { slowing: "spring", smoothMs: 550, friction: 0.98 },
@@ -145,7 +152,6 @@ export function demoButtons(actions: DemoActions): ActionKnob[] {
     {
       kind: "action",
       label: "Zoom",
-      applies: isFlat,
       actions: [
         { label: "Zoom out", run: actions.zoomOut },
         { label: "Zoom in", run: actions.zoomIn },
@@ -169,8 +175,8 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
     label: "Kind",
     value: settings.kind,
     options: [
-      { label: "Flat", value: "flat" },
-      { label: "Depth", value: "depth" },
+      { label: "Infinite Canvas", value: "flat" },
+      { label: "Infinite Dive", value: "depth" },
     ],
     change: (value) => {
       settings.kind = value;
@@ -303,7 +309,6 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
           max: 2,
           step: 0.05,
           unit: "x",
-          applies: isFlat,
           change: (value) => {
             settings.zoomStep = value;
           },
@@ -353,6 +358,39 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
       summary: (values) => String(values[mode.key]),
     },
     {
+      name: "View",
+      applies: isFlat,
+      knobs: [
+        {
+          kind: "choice",
+          key: "resizeKeeps",
+          label: "On resize",
+          value: settings.resizeKeeps,
+          options: [
+            { label: "Top left", value: "top-left" },
+            { label: "Centre", value: "centre" },
+          ],
+          change: (value) => {
+            settings.resizeKeeps = value as ResizeKeeps;
+          },
+        },
+        {
+          kind: "number",
+          key: "lostAfterMs",
+          label: "Back button delay",
+          value: settings.lostAfterMs,
+          min: 0,
+          max: 3000,
+          step: 100,
+          unit: "ms",
+          change: (value) => {
+            settings.lostAfterMs = value;
+          },
+        },
+        { kind: "readout", label: "Content visible", read: actions.content },
+      ],
+    },
+    {
       name: "Pan",
       knobs: [
         {
@@ -393,10 +431,10 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
         {
           kind: "choice",
           key: "press.hold",
-          label: "Hold the pointer",
+          label: "Pointer capture",
           value: settings.press.hold,
           options: [
-            { label: "On drag", value: "on-drag" },
+            { label: "On drag start", value: "on-drag" },
             { label: "On press", value: "on-press" },
           ],
           change: (value) => {
@@ -406,11 +444,11 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
         {
           kind: "choice",
           key: "press.controls",
-          label: "Press on a button or link",
+          label: "Bubble presses",
           value: settings.press.controls,
           options: [
-            { label: "Pans", value: "take" },
-            { label: "Left alone", value: "leave" },
+            { label: "On", value: "take" },
+            { label: "Off", value: "leave" },
           ],
           change: (value) => {
             settings.press.controls = value as ControlPresses;
@@ -468,7 +506,7 @@ export function knobGroups(settings: Settings, actions: DemoActions): KnobGroup[
         {
           kind: "number",
           key: "keys.panPx",
-          label: "Pan per arrow key",
+          label: "Pan per button press",
           value: settings.keys.panPx,
           min: 10,
           max: 320,

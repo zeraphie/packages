@@ -63,8 +63,13 @@ here first, then search the source, then write.
 - `shownGroups()`: What a panel shows of its groups for the values held now: each group, knob and button that has something to do.
 
 **packages/knobs/src/dom.ts**
+- `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
 - `make()`: Makes an element with a class, attributes and children: the one shape every part of the panel is built from.
 - `chevron()`: A chevron drawn as a line, at a size and stroke; the panel turns it with CSS.
+
+**packages/knobs/src/failure.ts** (packages/knobs)
+- `failureText()`: What went wrong, in the error's own words: an error's message, or anything else as text.
+- `showFailure()`: Says on the page that an example did not start, in the page's knob home if it has one, or else at the end of the page.
 
 **packages/knobs/src/knob.ts** (packages/knobs)
 - `KnobValue`: A value a knob holds and the panel keeps.
@@ -95,7 +100,6 @@ here first, then search the source, then write.
 
 **packages/knobs/src/panel.ts**
 - `KnobPanelConfig`: What a knob panel is made with.
-- `KNOB_HOME`: The attribute of the element a page offers as the knob panel's home.
 - `KnobPanel`: A panel of knobs for one package, drawn from its groups.
 
 **packages/knobs/src/rows.ts**
@@ -112,6 +116,8 @@ here first, then search the source, then write.
 **packages/knobs/src/run.ts** (packages/knobs, src/utils)
 - `ExampleStart`: What sets an example going, returning what stops it: every listener, panel and attachment gone.
 - `ExampleHost`: What a page that runs examples offers them: it is handed each example's start, to call itself.
+- `FailureReport`: What is told of a start that threw: it says so somewhere, and returns what takes that away.
+- `guarded()`: A start that cannot throw: when the start does, the error is reported in its place, and what the report returns stands in for the example's stop.
 - `runExample()`: Runs an example: at once on its own page, or through the host the page offers.
 - `offerExampleHost()`: Offers a page's host to the examples it loads from now on; each example's start goes to it.
 
@@ -251,6 +257,10 @@ here first, then search the source, then write.
 - `browserClock()`: A clock from the browser: its animation frames, and whether it asks for less motion.
 - `listenTo()`: Listens on an element and drives a camera of either kind by what it hears: presses pan and pinch, a scroll goes to the camera's own scroll options, keys move it while the element has the focus, and taps are told to the caller.
 
+**packages/z-infinite-canvas/src/look-after.ts**
+- `LookAfterConfig`: What a view is looked after by, read afresh at each use.
+- `lookAfter()`: Looks after a camera's view in an element until stopped.
+
 **packages/z-infinite-canvas/src/motion.ts** (packages/z-infinite-canvas)
 - `CameraClock`: What a camera is handed to pace itself by, so it names no browser.
 - `Moved`: What a motion moves: a camera that pans by screen pixels, and advances its zoom by an amount about a point.
@@ -294,6 +304,13 @@ here first, then search the source, then write.
 - `cssTransform()`: A flat camera as a CSS transform, for an element whose transform origin is its top left: the world's origin moved to its place on screen, then the world scaled.
 - `svgTransform()`: A flat camera as an SVG `transform` attribute, for a group drawn in the world's own units.
 - `layerCamera()`: The flat camera a layer of a deep world is seen through: where the layer's own origin lands on screen, and how many screen pixels one of its units takes.
+
+**packages/z-infinite-canvas/src/views.ts** (packages/z-infinite-canvas)
+- `ResizeKeeps`: The point of a view that stays where it is in the world when the view changes size.
+- `resized()`: The camera for a view that has changed size: the same as it was to keep the top left, or moved by half the change to keep what was at the middle there.
+- `isOutOfView()`: Whether none of the content is on show: its box and what the camera shows do not meet.
+- `ViewStore`: What views are kept in: a `Map` does, or anything else that gets and sets by key.
+- `KeptViews`: A view remembered for each key shown, so each is found again as it was left.
 
 **packages/z-infinite-canvas/src/wheel.ts** (packages/z-infinite-canvas)
 - `WheelInput`: The parts of a wheel event a scroll is read from.

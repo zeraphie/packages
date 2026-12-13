@@ -106,3 +106,5 @@ export {
   type LayerOptions,
   type TargetOptions,
 } from "./targets.js";
+export { isOutOfView, KeptViews, resized, type ResizeKeeps, type ViewStore } from "./views.js";
+export { lookAfter, type LookAfterConfig } from "./look-after.js";

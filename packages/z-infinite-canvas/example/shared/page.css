@@ -105,6 +105,25 @@ p a {
   display: none;
 }
 
+/* The way back, on show only while the boxes are out of view. */
+.lost {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 12px;
+  border: 1px solid var(--example-mark);
+  background: var(--example-box);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.view:not([data-lost]) .lost,
+.view[data-kind="depth"] .lost {
+  display: none;
+}
+
 .box {
   position: absolute;
   display: grid;
