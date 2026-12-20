@@ -39,7 +39,7 @@
     "test": "bun test"
   },
   "devDependencies": {
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "z-internal-knobs": "workspace:*",
     "z-packages-example-helper": "workspace:*"
   }
