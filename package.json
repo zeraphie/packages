@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "0.2.1",
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@hexpunk/core": "github:zeraphie/hexpunk#v0.3.4",
     "@types/bun": "^1.4.5",
     "astro": "7.5.0",
